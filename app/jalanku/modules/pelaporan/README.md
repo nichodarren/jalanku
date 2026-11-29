@@ -27,6 +27,14 @@ Semua endpoint 501 dengan skema lengkap. Cari `TODO(` di folder ini.
 - [ ] US-11: `GET /api/saya/laporan`
 - [ ] NFR-SAF-01: peringatan keselamatan sebelum laporan pertama
 
+## Catatan perilaku
+
+- Rate limit lapor (10/jam) dihitung sebelum validasi dan cek duplikat. Pelapor yang mendapat 409 lalu mengirim ulang dengan `abaikan_duplikat=true` memakai 2 jatah (sengaja, anti-spam).
+
+## Test
+
+Test modul ini dan `tests/penerimaan/test_us03_*` memakai batas kecamatan asli. Sekali per laptop, dari `app/`: `python -m jalanku.modules.wilayah.data.setup_wilayah`.
+
 ## Cara kerja di modul ini
 
 ```bash
