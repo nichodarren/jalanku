@@ -1,0 +1,38 @@
+/* Halaman #/lapor dan #/saya. Pemilik: M3. Warna lewat token di shared/gaya.css. */
+
+.pl { max-width: 640px; margin: 0 auto; }
+.pl [hidden] { display: none; }
+.pl h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.pl h2:focus { outline: none; }
+.pl h3 { font-size: 1rem; margin: 0 0 8px; }
+.pl p { margin: 4px 0 8px; }
+.pl-tebal { font-weight: 700; }
+
+.pl-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.pl-aksi > button { flex: 1 1 200px; }
+.pl button:disabled { opacity: 0.55; cursor: not-allowed; }
+.pl button.pl-sekunder { background: var(--warna-kartu); color: var(--warna-utama); border: 2px solid var(--warna-utama); }
+
+.pl-daftar { list-style: none; margin: 0; padding: 0; }
+.pl-item { display: flex; gap: 12px; align-items: flex-start; }
+.pl-isi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pl-foto { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid var(--warna-garis); }
+.pl-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pl-status { font-weight: 700; }
+
+.pl-hasil { border-left: 4px solid var(--warna-garis); padding-left: 10px; }
+.pl-hasil.terima { border-left-color: var(--warna-selesai); }
+.pl-hasil.tolak { border-left-color: var(--warna-rusak); }
+.pl-hasil.admin { border-left-color: var(--warna-kurang-baik); }
+
+.pl-awas { border: 2px solid var(--warna-kurang-baik); }
+.pl-tolak { border: 2px solid var(--warna-rusak); }
+.pl .pl-centang { display: flex; align-items: center; gap: 10px; margin: 0; min-height: var(--sentuh-min); }
+.pl .pl-centang input { width: 22px; height: 22px; min-height: 22px; margin: 0; flex: none; }
+
+.pl-peta { height: 45vh; min-height: 280px; }
+.pl-akurasi { stroke: var(--warna-dikerjakan); fill: var(--warna-dikerjakan); fill-opacity: 0.08; stroke-width: 1; }
+
+.pl-rincian { margin: 0 0 12px; }
+.pl-rincian dt { color: var(--warna-redup); font-size: 0.9rem; }
+.pl-rincian dd { margin: 0 0 8px; font-weight: 700; }
