@@ -15,10 +15,6 @@
 
 Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci di `app/kontrak/modul.json`; endpoint di `app/kontrak/openapi.json` (lihat juga `/api/docs` saat server jalan). Mengubah yang sudah ada = change request (issue template *Change request*); menambah sesuatu yang opsional cukup PR biasa + `python -m jalanku kontrak --tulis`.
 
-## Status stub (baseline 19 Nov 2026)
-
-Semua endpoint 501 dengan skema lengkap. Cari `TODO(` di folder ini.
-
 ## Pekerjaan
 
 - [x] US-03: `POST /api/laporan` (1–3 foto, maks 10 MB, rate limit 10/jam, 409 bila ada duplikat dan `abaikan_duplikat=false`)
@@ -33,7 +29,7 @@ Semua endpoint 501 dengan skema lengkap. Cari `TODO(` di folder ini.
 
 ## Test
 
-Test modul ini dan `tests/penerimaan/test_us03_*` memakai batas kecamatan asli. Sekali per laptop, dari `app/`: `python -m jalanku.modules.wilayah.data.setup_wilayah`.
+Test modul ini dan test penerimaan US-03, US-09, dan US-11 memakai batas kecamatan asli (`tests/data_wilayah.py`). Sekali per laptop, dari `app/`: `python -m jalanku.modules.wilayah.data.setup_wilayah`.
 
 ## Cara kerja di modul ini
 
