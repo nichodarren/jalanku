@@ -37,7 +37,7 @@ def daftar(nama: str, email: str, password: str, setuju: bool) -> None:
         raise TidakValid("Setujui kebijakan privasi untuk mendaftar.")
     if not nama or len(nama) > 40:
         raise TidakValid("Nama tampilan wajib diisi, maksimal 40 karakter.")
-    if not re.fullmatch(r"[^@\s<>(),;:\x00-\x1f]+@[^@\s<>(),;:\x00-\x1f]+\.[^@\s<>(),;:\x00-\x1f]+", email):
+    if not re.fullmatch(r"[^@\s<>(),;:\x00-\x1f]+@[^@\s<>(),;:\x00-\x1f.]+(?:\.[^@\s<>(),;:\x00-\x1f.]+)+", email):
         raise TidakValid("Format email tidak valid.")
     sandi = _hasher.hash(password)
     kini = sekarang()
