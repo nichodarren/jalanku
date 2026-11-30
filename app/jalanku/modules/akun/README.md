@@ -7,7 +7,7 @@
 | **Requirement** | FR-AKN-01..04, NFR-SEC-04, NFR-PRI-03 |
 | **Story** | US-01 (8), US-02 (3) |
 | **Boleh bergantung pada** | core |
-| **Tabel milik modul** | akun_pengguna, akun_sesi, akun_token |
+| **Tabel milik modul** | akun_pengguna, akun_sesi, akun_token, akun_gagal_masuk |
 | **Kejadian** | Menerbitkan `AkunDihapus`. |
 | **Frontend** | `app/jalanku/web/modules/akun/` |
 
@@ -15,17 +15,31 @@
 
 Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci di `app/kontrak/modul.json`; endpoint di `app/kontrak/openapi.json` (lihat juga `/api/docs` saat server jalan). Mengubah yang sudah ada = change request (issue template *Change request*); menambah sesuatu yang opsional cukup PR biasa + `python -m jalanku kontrak --tulis`.
 
-## Status stub (baseline 19 Nov 2026)
+## Mencoba alur akun (US-01)
 
-Sesi & `POST /api/dev/masuk` (dev/test) sudah bekerja. 501: daftar, verifikasi, kirim-ulang, masuk, hapus akun. CLI `peran` belum. Cari `TODO(` di folder ini.
+Di halaman Akun (`#/masuk`), daftar dengan nama tampilan, email, password, dan persetujuan privasi.
+Buka tautan email dan tekan **Verifikasi akun** untuk membuka sesi terverifikasi. Akun yang sudah masuk
+tetapi belum terverifikasi bisa meminta email baru. Semua tautan akun itu habis setelah verifikasi pertama.
+Tautan berlaku 24 jam. Pengiriman yang gagal dapat dicoba kembali lewat **Kirim ulang tautan verifikasi**.
+
+Atur `JALANKU_URL_DASAR` agar tautan mengarah ke alamat aplikasi. Untuk SMTP gunakan `JALANKU_SMTP_HOST`,
+`JALANKU_SMTP_PORT`, `JALANKU_EMAIL_PENGIRIM`, dan kredensial SMTP dari konfigurasi server.
+Di mode dev tanpa SMTP, tautan tampil di log lokal. Gunakan alamat SIMULASI seperti `warga@uji.test`.
+Test API mengganti pengirim email dengan pengirim tiruan.
+
+Port dari `jalanku-v0@65db419` karya Yosua: `app/jalanku/auth.py`, `app/jalanku/mailer.py`,
+`app/jalanku/web/js/views/akun.js`, `app/tests/unit/test_auth.py`, dan `app/tests/integration/test_api_akun.py`.
+UI akun mengenali perpindahan dari `#/lapor` ke `#/masuk` untuk kembali sesudah login.
+Pengalihan awal dari form laporan dikoordinasikan dengan M3, perintah CLI peran dengan M1,
+dan pengujian penerimaan lintas halaman dengan QA.
 
 ## Pekerjaan
 
-- [ ] US-01: daftar (nama, email, password ≥ 8, setuju_privasi wajib) → token verifikasi (hash) → email (SMTP, atau dicetak ke log di mode dev)
-- [ ] US-01: masuk dengan password argon2id; rate limit 10 gagal per IP per 15 menit (NFR-SEC-03)
+- [x] US-01: daftar dan verifikasi email, token sekali pakai disimpan sebagai hash.
+- [x] US-01: masuk dengan password argon2id; rate limit 10 gagal per IP per 15 menit (NFR-SEC-03).
 - [ ] US-01: CLI `python -m jalanku peran EMAIL admin|petugas --instansi ID` (FR-AKN-03)
 - [ ] US-02: hapus akun → hapus identitas, akhiri semua sesi, terbitkan `AkunDihapus`
-- [ ] Frontend `web/modules/akun/`: form daftar/masuk/verifikasi; masuk cepat hanya muncul bila `/api/dev/masuk` ada
+- [x] Frontend `web/modules/akun/`: form daftar/masuk/verifikasi; masuk cepat hanya muncul bila `/api/dev/masuk` ada.
 
 ## Cara kerja di modul ini
 
