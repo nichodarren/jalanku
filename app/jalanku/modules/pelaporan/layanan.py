@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-from jalanku.core import Konflik, TidakValid, batasi
+from jalanku.core import Konflik, TidakDitemukan, TidakValid, batasi
 from jalanku.modules.ai import periksa_foto, putuskan
 from jalanku.modules.akun import Pengguna
 from jalanku.modules.laporan import (
@@ -137,11 +137,16 @@ def dukung_laporan(pengguna: Pengguna, nomor: str) -> HasilDukung:
     """FR-PEL-06: "saya juga mengalami". Satu dukungan per akun per laporan.
 
     Laporan yang boleh didukung = laporan aktif (BR-02, termasuk yang menunggu verifikasi, karena
-    tawaran dukung dari ``pratinjau_lokasi`` bisa menunjuknya). Diport dari jalanku-v0@65db419
+    tawaran dukung dari ``pratinjau_lokasi`` bisa menunjuknya). Laporan Ditolak milik orang lain dijawab
+    404 seperti nomor yang tidak ada, supaya nomor berurutan tidak membocorkan penolakan (BR-06).
+
+    Diport dari jalanku-v0@65db419
     ``reports.py`` ``dukung`` (karya Yosua); hitungan dukungan lewat SQL diganti antarmuka publik laporan.
     """
     lap = ambil_laporan(nomor)  # 404 bila tidak ada
     if lap.status not in STATUS_AKTIF:
+        if lap.status == STATUS_DITOLAK and lap.pelapor_id != pengguna.id:
+            raise TidakDitemukan("Laporan tidak ditemukan.")
         raise Konflik("Laporan ini tidak bisa didukung (sudah selesai, ditolak, atau digabung).")
     if lap.pelapor_id == pengguna.id:
         raise Konflik("Ini laporanmu sendiri.")
