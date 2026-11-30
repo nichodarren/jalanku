@@ -1,7 +1,6 @@
 """Pendaftaran dan autentikasi US-01. Port dari auth.py MVP Yosua."""
 
 import hashlib
-import re
 import secrets
 import sqlite3
 from contextlib import closing, suppress
@@ -16,6 +15,19 @@ from . import _email, layanan
 from .tipe import Pengguna
 
 _hasher = PasswordHasher()
+_DILARANG_EMAIL = frozenset("@<>(),;:")
+
+
+def _bagian_email_bersih(bagian: str) -> bool:
+    """Bagian tidak kosong, tanpa karakter terlarang, spasi, atau karakter kontrol."""
+    return bool(bagian) and not any(c in _DILARANG_EMAIL or c.isspace() or ord(c) < 0x20 for c in bagian)
+
+
+def _email_sah(email: str) -> bool:
+    """Cek format email tanpa regex: satu "@", bagian lokal terisi, domain punya minimal dua label."""
+    lokal, pemisah, domain = email.partition("@")
+    label = domain.split(".")
+    return bool(pemisah) and _bagian_email_bersih(lokal) and len(label) >= 2 and all(map(_bagian_email_bersih, label))
 
 
 def _token_baru(kon: sqlite3.Connection, pengguna_id: int) -> str:
@@ -37,7 +49,7 @@ def daftar(nama: str, email: str, password: str, setuju: bool) -> None:
         raise TidakValid("Setujui kebijakan privasi untuk mendaftar.")
     if not nama or len(nama) > 40:
         raise TidakValid("Nama tampilan wajib diisi, maksimal 40 karakter.")
-    if not re.fullmatch(r"[^@\s<>(),;:\x00-\x1f]+@[^@\s<>(),;:\x00-\x1f.]+(?:\.[^@\s<>(),;:\x00-\x1f.]+)+", email):
+    if not _email_sah(email):
         raise TidakValid("Format email tidak valid.")
     sandi = _hasher.hash(password)
     kini = sekarang()
