@@ -26,9 +26,19 @@ def test_us13_penolakan_admin_tidak_bisa_dibanding(buat_klien):
     dan status tetap."""
     warga = buat_klien("pelapor", email="ditolak-admin@uji.test")
     pid = warga.get("/api/akun/saya").json()["id"]
-    lap = L.buat_laporan(L.LaporanBaru(pelapor_id=pid, lat=TITIK["monas"][0], lon=TITIK["monas"][1],
-                                       sumber_lokasi="gps", kota="Jakarta Pusat", kecamatan="Gambir",
-                                       instansi_id="SUDIN_JP", foto=[foto_bytes()], keputusan_ai="perlu_admin"))
+    lap = L.buat_laporan(
+        L.LaporanBaru(
+            pelapor_id=pid,
+            lat=TITIK["monas"][0],
+            lon=TITIK["monas"][1],
+            sumber_lokasi="gps",
+            kota="Jakarta Pusat",
+            kecamatan="Gambir",
+            instansi_id="SUDIN_JP",
+            foto=[foto_bytes()],
+            keputusan_ai="perlu_admin",
+        )
+    )
     L.ubah_status(lap.nomor, L.STATUS_DITOLAK, L.PELAKU_ADMIN, pengguna_id=99, catatan="Foto bukan jalan")
 
     r = warga.post(f"/api/laporan/{lap.nomor}/banding")
