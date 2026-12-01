@@ -1,6 +1,6 @@
 """US-03 Membuat laporan dengan foto (pemilik M3). Skenario penerimaan lewat API.
 
-Kalimat skenario dari backlog (panduan tim); story ini belum punya issue di board.
+Kalimat skenario sama dengan acceptance criteria di issue #74.
 """
 
 from __future__ import annotations
