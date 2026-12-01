@@ -29,6 +29,10 @@ Setiap baris timeline menyimpan `hash = sha256(hash_sebelumnya + JSON[dari, ke, 
 - `GET /api/laporan/{nomor}/jejak`: entri (status, pelaku, waktu, hash; tanpa catatan dan id pengguna) + `utuh`, dengan aturan visibilitas yang sama dengan detail (BR-06, 404 untuk yang tidak boleh melihat).
 - Halaman detail menampilkan lencana "Riwayat terverifikasi" bila `utuh` bernilai benar.
 
+## Metrik A3 dari halaman detail (US-24, milik M5)
+
+Setelah detail berhasil dimuat, halaman mengirim `POST /api/statistik/kejadian` `{jenis: "buka_status", nomor}` tanpa identitas apa pun; modul `statistik` sendiri yang menentukan dari sesi apakah pembukanya pelapor laporan itu. Panggilan tidak ditunggu dan galatnya ditelan, jadi halaman tetap tampil walau endpoint itu gagal atau masih 501.
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.
