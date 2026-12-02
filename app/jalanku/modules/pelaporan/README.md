@@ -21,11 +21,19 @@ Semua endpoint 501 dengan skema lengkap. Cari `TODO(` di folder ini.
 
 ## Pekerjaan
 
-- [ ] US-03: `POST /api/laporan` (1–3 foto, maks 10 MB, rate limit 10/jam, 409 bila ada duplikat dan `abaikan_duplikat=false`)
+- [x] US-03: `POST /api/laporan` (1–3 foto, maks 10 MB, rate limit 10/jam, 409 bila ada duplikat dan `abaikan_duplikat=false`)
 - [ ] US-04: frontend membaca GPS EXIF di perangkat (port `exif.js` dari jalanku-v0), GPS perangkat, pin manual; kompres ≤ 1 MB
 - [ ] US-09/US-10: `POST /api/lokasi` (wilayah + duplikat 25 m), `POST /api/laporan/{nomor}/dukung`
 - [ ] US-11: `GET /api/saya/laporan`
 - [ ] NFR-SAF-01: peringatan keselamatan sebelum laporan pertama
+
+## Catatan perilaku
+
+- Rate limit lapor (10/jam) dihitung sebelum validasi dan cek duplikat. Pelapor yang mendapat 409 lalu mengirim ulang dengan `abaikan_duplikat=true` memakai 2 jatah (sengaja, anti-spam).
+
+## Test
+
+Test modul ini dan `tests/penerimaan/test_us03_*` memakai batas kecamatan asli. Sekali per laptop, dari `app/`: `python -m jalanku.modules.wilayah.data.setup_wilayah`.
 
 ## Cara kerja di modul ini
 
