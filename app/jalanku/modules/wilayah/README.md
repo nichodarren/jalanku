@@ -54,7 +54,15 @@ Indeks spasial digunakan kembali selama path dan waktu modifikasi file sama.
 
 `GET /api/wilayah` menyajikan GeoJSON tersebut, termasuk atribusinya. Untuk server publik, gunakan data yang
 berizin untuk didistribusikan. Simpan data GADM untuk pengujian lokal sesuai [ketentuan GADM](https://gadm.org/license.html).
-Data hilang atau rusak menghasilkan galat 503. Perubahan kanal instansi dijadwalkan pada US-26.
+Data hilang atau rusak menghasilkan galat 503.
+
+## Kanal resmi instansi (US-26)
+
+Admin mengubah kanal di halaman `#/admin/instansi` atau lewat `PATCH /api/admin/instansi/{instansi_id}` dengan
+`kanal_nama` dan/atau `kanal_url`. Field yang tidak dikirim tidak berubah. Tautan wajib `http://` atau `https://`
+dengan nama situs, tanpa spasi; selain itu 400. Body tanpa perubahan atau nama kanal kosong juga 400. Instansi
+tak dikenal 404, belum masuk 401, bukan Admin 403. Setiap perubahan mengisi `wilayah_instansi.diubah_pada` dan
+mencatat id Admin di log aplikasi. Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`.
 
 ## Pekerjaan
 
@@ -67,7 +75,7 @@ Data hilang atau rusak menghasilkan galat 503. Perubahan kanal instansi dijadwal
 - [x] NFR-FUN-01: test 3 titik per kota + 5 titik luar cakupan di `tests/test_wilayah.py`.
   Dari `app/`, jalankan `python -m pytest jalanku/modules/wilayah/tests/test_wilayah.py -k titik_nyata -v`.
   Semua 20 kasus wajib berjalan. Jika setup belum dilakukan, pytest gagal dengan petunjuk setup.
-- [ ] US-26: PATCH kanal instansi (URL wajib http/https), halaman `web/modules/wilayah/`
+- [x] US-26: PATCH kanal instansi (URL wajib http/https), halaman `web/modules/wilayah/`
 
 ## Cara kerja di modul ini
 
