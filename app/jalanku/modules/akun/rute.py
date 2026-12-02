@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
-from jalanku.core import BelumDibuat, pengaturan
+from jalanku.core import pengaturan
 
 from . import _auth, layanan
 from .skema import (
@@ -77,8 +77,10 @@ def keluar(request: Request, respons: Response):
 
 
 @router.delete("/saya", response_model=Pesan, summary="FR-AKN-04 hapus akun")
-def hapus_akun(pengguna: Pengguna = Depends(layanan.wajib_masuk)):
-    raise BelumDibuat("US-02", "M2")
+def hapus_akun(respons: Response, pengguna: Pengguna = Depends(layanan.wajib_masuk)):
+    layanan.hapus_akun(pengguna)
+    respons.delete_cookie(layanan.NAMA_COOKIE, path="/")
+    return Pesan(detail="Akunmu sudah dihapus. Laporan yang pernah kamu buat tetap ada tanpa identitasmu.")
 
 
 @router_dev.post("/masuk", response_model=PenggunaKeluaran, summary="Masuk sebagai peran apa pun (dev/test)")
