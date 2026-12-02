@@ -153,6 +153,15 @@ async function isiLencanaJejak(wadah, nomor) {
   );
 }
 
+/**
+ * US-24 (FR-STAT-02, metrik hipotesis A3): catat bahwa halaman status dibuka. Anonim: kiriman hanya
+ * jenis + nomor; server (modul statistik) sendiri yang tahu dari sesi apakah pembukanya pelapor laporan
+ * ini, tanpa menyimpan identitas. Galat apa pun, termasuk 501 selama endpoint masih stub, ditelan.
+ */
+function catatBukaStatus(nomor) {
+  api.post("/api/statistik/kejadian", { jenis: "buka_status", nomor }).catch(() => {});
+}
+
 function kartuTimeline(d, jejak) {
   return el(
     "section",
@@ -213,6 +222,7 @@ async function tampilDetail(wadah, param) {
   const jejak = el("div", { "aria-live": "polite" });
   wadah.append(kembali, kartuUtama(d), kartu, kartuTimeline(d, jejak));
   isiLencanaJejak(jejak, d.nomor);
+  catatBukaStatus(d.nomor);
 
   const map = buatPeta(peta, { zoom: 17, pusat: [d.lat, d.lon] });
   window.L.circleMarker([d.lat, d.lon], { radius: 9, className: `detail-titik status-${d.status}` }).addTo(map);
