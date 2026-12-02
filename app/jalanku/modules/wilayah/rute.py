@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends
 
-from jalanku.core import BelumDibuat
 from jalanku.modules.akun import PERAN_ADMIN, Pengguna, wajib_peran
 
 from . import layanan
 from .skema import InstansiKeluaran, UbahInstansiMasukan
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["wilayah"])
 
 
@@ -25,4 +27,6 @@ def instansi():
 
 @router.patch("/api/admin/instansi/{instansi_id}", response_model=InstansiKeluaran, summary="FR-WIL-03 ubah kanal")
 def ubah_instansi(instansi_id: str, masukan: UbahInstansiMasukan, admin: Pengguna = Depends(wajib_peran(PERAN_ADMIN))):
-    raise BelumDibuat("US-26", "M2")
+    hasil = layanan.ubah_instansi(instansi_id, masukan.kanal_nama, masukan.kanal_url)
+    log.info("Admin %s mengubah kanal instansi %s", admin.id, hasil.id)
+    return InstansiKeluaran(**hasil.__dict__)
