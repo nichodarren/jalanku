@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 
 from jalanku.core import BelumDibuat, pengaturan
 
-from . import layanan
+from . import _auth, layanan
 from .skema import (
     DaftarMasukan,
     EmailMasukan,
@@ -45,22 +45,28 @@ def saya(pengguna: Pengguna | None = Depends(layanan.pengguna_opsional)):
 
 @router.post("/daftar", response_model=Pesan, status_code=status.HTTP_201_CREATED, summary="FR-AKN-02 daftar")
 def daftar(masukan: DaftarMasukan):
-    raise BelumDibuat("US-01", "M2")
+    _auth.daftar(masukan.nama, masukan.email, masukan.password, masukan.setuju_privasi)
+    return Pesan(detail="Pendaftaran berhasil. Buka tautan verifikasi di email kamu.")
 
 
 @router.post("/verifikasi", response_model=PenggunaKeluaran, summary="FR-AKN-02 verifikasi email")
 def verifikasi(masukan: TokenMasukan, respons: Response):
-    raise BelumDibuat("US-01", "M2")
+    pengguna, sesi = _auth.verifikasi(masukan.token)
+    _pasang_cookie(respons, sesi)
+    return _keluaran(pengguna)
 
 
 @router.post("/kirim-ulang", response_model=Pesan, summary="Kirim ulang email verifikasi")
 def kirim_ulang(masukan: EmailMasukan):
-    raise BelumDibuat("US-01", "M2")
+    _auth.kirim_ulang(masukan.email)
+    return Pesan(detail="Jika akun menunggu verifikasi, tautan akan dikirim lewat email.")
 
 
 @router.post("/masuk", response_model=PenggunaKeluaran, summary="FR-AKN-02 masuk dengan email + password")
-def masuk(masukan: MasukMasukan, respons: Response):
-    raise BelumDibuat("US-01", "M2")
+def masuk(masukan: MasukMasukan, respons: Response, request: Request):
+    pengguna, sesi = _auth.masuk(masukan.email, masukan.password, request.client.host if request.client else "")
+    _pasang_cookie(respons, sesi)
+    return _keluaran(pengguna)
 
 
 @router.post("/keluar", response_model=Pesan, summary="Akhiri sesi")

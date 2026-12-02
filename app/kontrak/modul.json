@@ -124,6 +124,10 @@
     "router_dev": {
       "jenis": "router"
     },
+    "ubah_peran": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(email: 'str', peran: 'str', instansi_id: 'str | None' = None) -> 'Pengguna'"
+    },
     "wajib_masuk": {
       "jenis": "fungsi",
       "tanda_tangan": "(pengguna: 'Pengguna | None' = Depends(pengguna_opsional)) -> 'Pengguna'"
