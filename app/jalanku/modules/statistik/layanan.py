@@ -1,7 +1,10 @@
-"""Statistik per Sudin (US-23, FR-STAT-01, BR-04). Pemilik: M5.
+"""Statistik per Sudin (US-23, FR-STAT-01, BR-04) dan metrik hipotesis A3 (US-24, FR-STAT-02). Pemilik: M5.
 
 Data laporan diambil lewat antarmuka publik ``laporan.cari_laporan`` (bukan query tabel laporan) dan
 daftar instansi lewat ``wilayah.daftar_instansi``. Waktu tunggu dihitung dari saat terverifikasi.
+
+Metrik A3 memakai tabel milik modul ini, ``statistik_kejadian``, yang TIDAK menyimpan identitas pengguna:
+hanya jenis kejadian, ``laporan_id``, penanda ``oleh_pelapor`` (0/1), dan waktu.
 """
 
 from __future__ import annotations
@@ -9,8 +12,17 @@ from __future__ import annotations
 import statistics
 from datetime import timedelta
 
-from jalanku.core import TidakValid, ke_datetime, sekarang
-from jalanku.modules.laporan import STATUS_BELUM, STATUS_SEDANG, STATUS_SELESAI, Laporan, cari_laporan
+from jalanku.core import TidakValid, ke_datetime, koneksi, sekarang, transaksi
+from jalanku.modules.akun import Pengguna
+from jalanku.modules.laporan import (
+    STATUS_BELUM,
+    STATUS_SEDANG,
+    STATUS_SELESAI,
+    Laporan,
+    ambil_untuk_penonton,
+    cari_laporan,
+    jumlah_dukungan_massal,
+)
 from jalanku.modules.wilayah import daftar_instansi
 
 N_MINIMUM = 5  # BR-04: median hanya bila n >= 5
@@ -19,6 +31,7 @@ STATUS_DIHITUNG = (STATUS_BELUM, STATUS_SEDANG, STATUS_SELESAI)
 KEPUTUSAN_OTOMATIS = ("terverifikasi", "ditolak")
 SEMUA_LAPORAN = 1_000_000  # batas atas cari_laporan; volume MVP jauh di bawah ini
 LABEL_SIMULASI = True  # BR-04: selama petugas diperankan tim proyek
+JENIS_BUKA_STATUS = "buka_status"
 
 
 def _jam(mulai: str, akhir: str) -> float:
@@ -73,4 +86,61 @@ def statistik(hari: int = 30) -> dict:
         "periode_hari": hari,
         "persen_diputuskan_ai": persen_ai,
         "instansi": instansi,
+        "metrik_a3": metrik_a3(dalam_periode),
+    }
+
+
+# --- US-24: kejadian anonim & metrik hipotesis A3 ------------------------------------------------
+
+
+def _simpan_kejadian(jenis: str, laporan_id: int, oleh_pelapor: bool) -> None:
+    with transaksi() as kon:
+        kon.execute(
+            "INSERT INTO statistik_kejadian (jenis, laporan_id, oleh_pelapor, waktu) VALUES (?, ?, ?, ?)",
+            (jenis, laporan_id, int(oleh_pelapor), sekarang()),
+        )
+
+
+def catat_kejadian(jenis: str, nomor: str, pengguna: Pengguna | None) -> None:
+    """Catat bahwa halaman status laporan dibuka. Yang disimpan hanya apakah pembukanya pelapornya sendiri.
+
+    Laporan yang tidak boleh dilihat penonton ini dianggap tidak ada (404, BR-06), jadi endpoint ini
+    tidak bisa dipakai untuk menebak keberadaan laporan yang ditolak milik orang lain.
+    """
+    if jenis != JENIS_BUKA_STATUS:
+        raise TidakValid(f"Jenis kejadian harus {JENIS_BUKA_STATUS}.")
+    lap = ambil_untuk_penonton(nomor.strip().upper(), pengguna)
+    oleh_pelapor = pengguna is not None and lap.pelapor_id == pengguna.id
+    _simpan_kejadian(JENIS_BUKA_STATUS, lap.id, oleh_pelapor)
+
+
+def metrik_a3(laporan: list[Laporan]) -> dict:
+    """Dua metrik FR-STAT-02 untuk ``laporan`` (laporan yang dibuat dalam periode).
+
+    1. Persen laporan yang halaman statusnya pernah dibuka pelapornya sendiri (kejadian ``buka_status``
+       dengan ``oleh_pelapor = 1``). Pembukaan sebelum US-24 aktif tidak tercatat.
+    2. Rata-rata dukungan per laporan.
+    Keduanya ``None`` bila laporan < N_MINIMUM (BR-04). Penyebut diambil dari ``laporan.cari_laporan``,
+    bukan dari kejadian ``laporan_dibuat``, sehingga tidak perlu pelanggan kejadian baru di main.py.
+    """
+    n = len(laporan)
+    if n < N_MINIMUM:
+        return {"n_laporan": n, "persen_dibuka_pelapor": None, "rata_dukungan": None}
+    kon = koneksi()
+    try:
+        dibuka = {
+            b[0]
+            for b in kon.execute(
+                "SELECT DISTINCT laporan_id FROM statistik_kejadian WHERE jenis = ? AND oleh_pelapor = 1",
+                (JENIS_BUKA_STATUS,),
+            )
+        }
+    finally:
+        kon.close()
+    ids = [lap.id for lap in laporan]
+    dukungan = jumlah_dukungan_massal(ids)
+    return {
+        "n_laporan": n,
+        "persen_dibuka_pelapor": round(100 * sum(1 for i in ids if i in dibuka) / n, 1),
+        "rata_dukungan": round(sum(dukungan.values()) / n, 2),
     }
