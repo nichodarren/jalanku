@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from jalanku.core import koneksi
 from jalanku.modules.laporan import (
     PELAKU_ADMIN,
@@ -13,6 +15,7 @@ from jalanku.modules.laporan import (
     timeline,
     ubah_status,
 )
+from jalanku.modules.moderasi import layanan
 
 
 def _koreksi(klien, nomor: str, tingkat: str = "kurang_baik", alasan: str = "Lubang ternyata dangkal"):
@@ -89,3 +92,36 @@ def test_otorisasi_koreksi(buat_klien, bikin_laporan):
     assert _koreksi(buat_klien("pelapor"), lap.nomor).status_code == 403
     assert _koreksi(buat_klien("petugas", instansi_id="SUDIN_JP"), lap.nomor).status_code == 403
     assert ambil_laporan(lap.nomor).tingkat == "rusak"
+
+
+def test_ubah_tingkat_gagal_jejak_koreksi_ikut_batal(buat_klien, bikin_laporan, monkeypatch):
+    # Review Vinson #68: perubahan tingkat dan jejak koreksi berhasil atau gagal bersama.
+    admin_id = buat_klien("admin").get("/api/akun/saya").json()["id"]
+    lap = bikin_laporan(status_awal=STATUS_BELUM)
+
+    def gagal(*args, **kwargs):
+        raise RuntimeError("SIMULASI: database terkunci")
+
+    monkeypatch.setattr(layanan, "ubah_tingkat", gagal)
+    with pytest.raises(RuntimeError):
+        layanan.koreksi(lap.nomor, "kurang_baik", "Lubang ternyata dangkal", admin_id)
+
+    assert ambil_laporan(lap.nomor).tingkat == "rusak"
+    assert _baris_koreksi(lap.id) == []
+
+
+def test_pencatatan_koreksi_gagal_tingkat_tidak_berubah(buat_klien, bikin_laporan, monkeypatch):
+    admin_id = buat_klien("admin").get("/api/akun/saya").json()["id"]
+    lap = bikin_laporan(status_awal=STATUS_BELUM)
+    jumlah_timeline = len(timeline(lap.id))
+
+    def gagal(*args, **kwargs):
+        raise RuntimeError("SIMULASI: disk penuh")
+
+    monkeypatch.setattr(layanan, "_catat_koreksi", gagal)
+    with pytest.raises(RuntimeError):
+        layanan.koreksi(lap.nomor, "kurang_baik", "Lubang ternyata dangkal", admin_id)
+
+    assert ambil_laporan(lap.nomor).tingkat == "rusak"
+    assert len(timeline(lap.id)) == jumlah_timeline
+    assert _baris_koreksi(lap.id) == []

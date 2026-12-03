@@ -299,6 +299,8 @@ function formKoreksi() {
     required: true,
     minlength: "5",
     maxlength: "200",
+ 
+    oninput: (e) => e.currentTarget.setCustomValidity(""),
   });
   const pesan = el("p", { class: "galat", role: "alert", hidden: true });
   const tombol = el("button", { type: "submit", class: "tombol" }, "Simpan koreksi");
