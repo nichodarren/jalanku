@@ -37,7 +37,7 @@ dan pengujian penerimaan lintas halaman dengan QA.
 
 - [x] US-01: daftar dan verifikasi email, token sekali pakai disimpan sebagai hash.
 - [x] US-01: masuk dengan password argon2id; rate limit 10 gagal per IP per 15 menit (NFR-SEC-03).
-- [ ] US-01: CLI `python -m jalanku peran EMAIL admin|petugas --instansi ID` (FR-AKN-03)
+- [x] US-01: CLI `python -m jalanku peran EMAIL admin|petugas|pelapor [--instansi ID]` (FR-AKN-03), disambungkan M1 di `__main__.py`: instansi dicek lewat `wilayah.ambil_instansi`, lalu `ubah_peran`.
 - [x] US-02: hapus akun → hapus identitas, akhiri semua sesi, terbitkan `AkunDihapus`
 - [x] Frontend `web/modules/akun/`: form daftar/masuk/verifikasi; masuk cepat hanya muncul bila `/api/dev/masuk` ada.
 
