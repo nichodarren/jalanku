@@ -1,31 +1,53 @@
-"""Pemeriksaan foto dan keputusan AI (FR-AI-01, FR-AI-02, BR-07).
-
-STUB (baseline 19 Nov 2026): model belum dipasang, jadi berperilaku seperti "model tidak aktif"
-(NFR-REL-02): setiap foto → ke Admin, setiap laporan → ``tidak_aktif`` → Menunggu Verifikasi.
-
-Pekerjaan M4:
-- US-05: port model dari jalanku-v0 branch trial/mvp-v2 (``app/jalanku/model/`` + ``app/jalanku/ai.py``)
-  ke ``modules/ai/model/`` dan ``modules/ai/_model.py``; isi ``periksa_foto``.
-- US-06: isi ``putuskan`` sesuai BR-07 (fungsi murni, mudah di-TDD).
-- Threshold: ``pengaturan().ai_threshold_confidence`` / ``ai_threshold_kemiripan`` menimpa nilai di model.
-"""
+"""Pemeriksaan foto dengan model ONNX dan fallback Admin (BR-07)."""
 
 from __future__ import annotations
 
-from jalanku.core import pengaturan
+import io
+import logging
+from pathlib import Path
 
+from PIL import Image
+
+from jalanku.core import TidakValid, pengaturan
+
+from ._model import ModelONNX
 from .tipe import FOTO_ADMIN, KEPUTUSAN_PERLU_ADMIN, KEPUTUSAN_TIDAK_AKTIF, HasilFoto, KeputusanAI
 
 T_CONF_BAWAAN = 0.80
 T_MIRIP_BAWAAN = 0.708
 
 
+def _muat_model(folder: Path) -> ModelONNX | None:
+    try:
+        return ModelONNX(folder)
+    except Exception:
+        logging.getLogger(__name__).exception("Model AI gagal dimuat; foto akan diperiksa Admin.")
+        return None
+
+
+_MODEL = _muat_model(Path(__file__).with_name("model")) if pengaturan().ai_aktif else None
+
+
 def model_aktif() -> bool:
-    return False  # STUB: TODO(US-05) True bila pengaturan().ai_aktif dan model berhasil dimuat
+    """True bila model berhasil dimuat dan diizinkan oleh konfigurasi."""
+    return pengaturan().ai_aktif and _MODEL is not None
 
 
 def periksa_foto(data: bytes) -> HasilFoto:
-    # TODO(US-05): praproses + inferensi ONNX + classifier + kemiripan.
+    """Periksa satu foto atau arahkan ke Admin bila inferensi gagal."""
+    if model_aktif() and _MODEL is not None:
+        try:
+            with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as gambar:
+                if gambar.width * gambar.height > 40_000_000:
+                    raise TidakValid("Resolusi foto terlalu besar.")
+                info = info_model()
+                gambar.load()
+                try:
+                    return _MODEL.analisis(gambar, info["threshold_confidence"], info["threshold_kemiripan"])
+                except Exception:
+                    logging.getLogger(__name__).exception("Inferensi AI gagal; foto akan diperiksa Admin.")
+        except (OSError, Image.DecompressionBombError, SyntaxError) as galat:
+            raise TidakValid("Foto tidak bisa dibaca. Gunakan JPEG, PNG, atau WebP.") from galat
     return HasilFoto(
         kelas=None,
         confidence=None,
@@ -43,10 +65,15 @@ def putuskan(hasil: list[HasilFoto]) -> KeputusanAI:
 
 
 def info_model() -> dict:
+    """Laporkan versi aktif dan threshold efektif, termasuk override bernilai nol."""
     cfg = pengaturan()
     return {
         "aktif": model_aktif(),
-        "versi": None,
-        "threshold_confidence": cfg.ai_threshold_confidence or T_CONF_BAWAAN,
-        "threshold_kemiripan": cfg.ai_threshold_kemiripan or T_MIRIP_BAWAAN,
+        "versi": _MODEL.versi if model_aktif() and _MODEL else None,
+        "threshold_confidence": cfg.ai_threshold_confidence
+        if cfg.ai_threshold_confidence is not None
+        else (_MODEL.t_conf if _MODEL else T_CONF_BAWAAN),
+        "threshold_kemiripan": cfg.ai_threshold_kemiripan
+        if cfg.ai_threshold_kemiripan is not None
+        else (_MODEL.t_mirip if _MODEL else T_MIRIP_BAWAAN),
     }

@@ -15,13 +15,13 @@
 
 Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci di `app/kontrak/modul.json`; endpoint di `app/kontrak/openapi.json` (lihat juga `/api/docs` saat server jalan). Mengubah yang sudah ada = change request (issue template *Change request*); menambah sesuatu yang opsional cukup PR biasa + `python -m jalanku kontrak --tulis`.
 
-## Status stub (baseline 19 Nov 2026)
+## Status pratinjau foto
 
-Model tidak aktif: setiap foto → admin, setiap laporan → `tidak_aktif`. `POST /api/ai/periksa` sudah memakai stub ini. 501: metrik, ekspor. Cari `TODO(` di folder ini.
+`POST /api/ai/periksa` menganalisis satu foto dengan EfficientNet-B0 ONNX dan kepala klasifikasi. Model dimuat sekali per proses. Jika model gagal dimuat atau `JALANKU_AI_AKTIF=0`, foto diarahkan ke Admin. Versi dan ambang efektif tersedia di `GET /api/ai/info`. Endpoint metrik dan ekspor masih stub.
 
 ## Pekerjaan
 
-- [ ] US-05: port model (`backbone_efficientnet_b0.onnx`, `kepala.json`, `referensi_fitur.npy`, `metrik.json`) dan kode inferensi dari jalanku-v0 branch `trial/mvp-v2` ke `modules/ai/model/` + `_model.py`; model dimuat sekali saat start
+- [x] US-05 pratinjau: model dan inferensi dari MVP Yosua (`jalanku-v0@0c726e1`, `app/jalanku/ai.py` dan `app/jalanku/model/`).
 - [ ] US-06: isi `putuskan` sesuai BR-07 (fungsi murni → mulai dari test, TDD)
 - [ ] US-05: CLI `python -m jalanku uji-ai FOLDER --csv` (termasuk waktu per foto untuk NFR-PERF-01)
 - [ ] SPIKE-02: ≥ 100 foto Jakarta asli → simpan hasil nyata (CSV `uji-ai`) untuk laporan testing
