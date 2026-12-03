@@ -1,9 +1,9 @@
-"""Endpoint dashboard petugas (US-18, US-19, US-20). Pemilik: M6. Logika ada di ``layanan.py``.
+"""Endpoint dashboard petugas (US-18, US-19, US-20, US-31). Pemilik: M6. Logika ada di ``layanan.py``.
 
 Otorisasi wilayah (NFR-SEC-01) dicek di server dengan ``wilayah.boleh_menangani`` sebelum
 ``laporan.ubah_status(..., pelaku=PELAKU_PETUGAS)``.
-TODO(US-31): saat Selesai, periksa foto sesudah dengan ``ai.periksa_foto`` dan kirim hasilnya lewat
-``hasil_ai_sesudah``; bila AI tidak menilai jalan sudah baik, tandai untuk ditinjau Admin.
+Saat Selesai, foto sesudah diperiksa ``ai.periksa_foto`` dan hasilnya (dengan ``perlu_ditinjau``) dikirim
+lewat ``hasil_ai_sesudah`` serta dikembalikan sebagai ``verifikasi_foto`` (US-31).
 ``urut=prioritas`` mengurutkan dengan skor BR-05 (US-20).
 """
 
