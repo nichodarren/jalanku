@@ -56,6 +56,24 @@ def test_memakai_kontrak_detail_dan_instansi():
     assert "pelapor_id" not in kode
 
 
+def test_catat_buka_status_anonim_dan_tidak_mengganggu_halaman():
+    """US-24 (FR-STAT-02): detail yang berhasil dimuat mengirim kejadian buka_status ke modul statistik.
+
+    Isi kiriman hanya jenis + nomor (server sendiri yang tahu apakah pembukanya pelapor), dan galat apa pun,
+    termasuk 501 selama endpoint masih stub, ditelan supaya halaman tidak terganggu.
+    """
+    kode = _baca("index.js")
+    panggilan = re.search(
+        r'api\.post\("/api/statistik/kejadian", \{ jenis: "buka_status", nomor \}\)\s*\.catch\(\(\) => \{\}\)',
+        kode,
+    )
+    assert panggilan, "panggilan buka_status harus api.post(...).catch(() => {})"
+    # Dipanggil sekali, setelah detail berhasil dimuat (bukan di cabang galat/404).
+    assert kode.count("catatBukaStatus(") == 2  # definisi + satu panggilan
+    assert kode.index("catatBukaStatus(d.nomor)") > kode.index("document.title = ")
+    assert "await catatBukaStatus" not in kode  # tidak menunda tampilan halaman
+
+
 def test_foto_sebelum_sesudah_dan_label_pelaku():
     kode = _baca("index.js")
     assert '"bukti"' in kode and '"sesudah"' in kode

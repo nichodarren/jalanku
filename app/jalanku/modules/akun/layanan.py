@@ -1,19 +1,15 @@
-"""Logika akun: sesi & pengguna.
-
-STUB (baseline 19 Nov 2026): sesi dan masuk-dev sudah bekerja supaya modul lain bisa diuji
-dengan peran apa pun. Daftar, verifikasi email, masuk dengan password, dan hapus akun
-dikerjakan M2 (US-01, US-02) — lihat README modul.
-"""
+"""Sesi, pengguna, dan pemeriksaan peran modul akun."""
 
 from __future__ import annotations
 
 import hashlib
 import secrets
+import sqlite3
 from datetime import timedelta
 
 from fastapi import Depends, Request
 
-from jalanku.core import PerluMasuk, TidakBerhak, TidakValid, ke_datetime, koneksi, sekarang, transaksi
+from jalanku.core import PerluMasuk, TidakBerhak, TidakDitemukan, TidakValid, ke_datetime, koneksi, sekarang, transaksi
 
 from .tipe import PERAN_PETUGAS, SEMUA_PERAN, Pengguna
 
@@ -47,19 +43,46 @@ def ambil_pengguna(pengguna_id: int) -> Pengguna | None:
         kon.close()
 
 
+def ubah_peran(email: str, peran: str, instansi_id: str | None = None) -> Pengguna:
+    """Ubah peran akun yang sudah ada. Keberadaan instansi diperiksa oleh CLI."""
+    if peran not in SEMUA_PERAN:
+        raise TidakValid("Peran tidak dikenal.")
+    if peran == PERAN_PETUGAS and not instansi_id:
+        raise TidakValid("Petugas wajib punya instansi_id.")
+    if peran != PERAN_PETUGAS and instansi_id is not None:
+        raise TidakValid("Instansi hanya boleh diisi untuk petugas.")
+
+    with transaksi() as kon:
+        baris = kon.execute(
+            "SELECT * FROM akun_pengguna WHERE email = ? AND dihapus_pada IS NULL", (email.strip().lower(),)
+        ).fetchone()
+        if baris is None:
+            raise TidakDitemukan("Akun tidak ditemukan.")
+        kon.execute(
+            "UPDATE akun_pengguna SET peran = ?, instansi_id = ? WHERE id = ?",
+            (peran, instansi_id, baris["id"]),
+        )
+        hasil = kon.execute("SELECT * FROM akun_pengguna WHERE id = ?", (baris["id"],)).fetchone()
+    return _ke_pengguna(hasil)
+
+
 # --- Sesi -------------------------------------------------------------------------------------
 
 
 def buat_sesi(pengguna_id: int) -> str:
     """Buat sesi baru dan kembalikan token mentah (hanya disimpan di cookie)."""
+    with transaksi() as kon:
+        return _simpan_sesi(kon, pengguna_id)
+
+
+def _simpan_sesi(kon: sqlite3.Connection, pengguna_id: int) -> str:
     token = secrets.token_urlsafe(32)
     kini = sekarang()
     kedaluwarsa = (ke_datetime(kini) + UMUR_SESI).isoformat(timespec="seconds")
-    with transaksi() as kon:
-        kon.execute(
-            "INSERT INTO akun_sesi (token_hash, pengguna_id, dibuat_pada, kedaluwarsa_pada) VALUES (?, ?, ?, ?)",
-            (_hash(token), pengguna_id, kini, kedaluwarsa),
-        )
+    kon.execute(
+        "INSERT INTO akun_sesi (token_hash, pengguna_id, dibuat_pada, kedaluwarsa_pada) VALUES (?, ?, ?, ?)",
+        (_hash(token), pengguna_id, kini, kedaluwarsa),
+    )
     return token
 
 

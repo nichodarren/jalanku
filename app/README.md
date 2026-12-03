@@ -28,6 +28,7 @@ python -m jalanku jalan --reload        # http://localhost:8000
 - Aplikasi: http://localhost:8000 (menu **Akun → Masuk cepat** untuk masuk sebagai pelapor/admin/petugas di mode dev)
 - Dokumentasi API interaktif: http://localhost:8000/api/docs
 - Port 8000 dipakai? `python -m jalanku jalan --port 8765`
+- Akun Admin/Petugas sungguhan (mode prod, tanpa masuk cepat): daftar dulu lewat aplikasi, lalu `python -m jalanku peran EMAIL admin` atau `python -m jalanku peran EMAIL petugas --instansi SUDIN_JP` (id instansi: `/api/instansi`). Berlaku langsung tanpa masuk ulang.
 - Data lokal ada di `app/var/` (di-ignore Git). Hapus folder itu untuk mulai dari kosong.
 
 ## Test & cek kualitas (sama dengan CI)

@@ -4,7 +4,7 @@ jalan          jalankan server (http://localhost:8000)
 migrasi        terapkan migrasi basis data
 kontrak        cek kontrak cocok dengan snapshot (--tulis memperbarui, --tabel cetak daftar endpoint)
 contoh-data    isi DB lokal dengan laporan BERLABEL SIMULASI
-peran          (M2, US-01) beri peran petugas/admin ke akun
+peran          ubah peran akun yang sudah terdaftar: peran EMAIL petugas --instansi SUDIN_JP | admin | pelapor
 backup         (M4, TS-03) backup DB + foto
 uji-ai         (M4, US-05/SPIKE-02) evaluasi model pada folder foto berlabel
 """
@@ -135,9 +135,34 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.perintah == "backup":
         return _backup()
-    pemilik = {"peran": "US-01, M2", "uji-ai": "US-05/SPIKE-02, M4"}[a.perintah]
+    if a.perintah == "peran":
+        return _ubah_peran(a.email, a.peran, a.instansi)
+    pemilik = {"uji-ai": "US-05/SPIKE-02, M4"}[a.perintah]
     print(f"Perintah '{a.perintah}' belum dibuat ({pemilik}).", file=sys.stderr)
     return 2
+
+
+def _ubah_peran(email: str, peran: str, instansi_id: str | None) -> int:
+    """Kesepakatan #14 / CR #51: akun tidak boleh bergantung pada wilayah, jadi instansi dicek di sini."""
+    from jalanku.core import GalatDomain, jalankan_migrasi
+    from jalanku.modules import akun, wilayah
+
+    jalankan_migrasi()
+    if instansi_id is not None:
+        try:
+            wilayah.ambil_instansi(instansi_id)
+        except GalatDomain as galat:
+            pesan = f"Peran tidak diubah: {galat.pesan} ({instansi_id}). Lihat daftar id di /api/instansi."
+            print(pesan, file=sys.stderr)
+            return 1
+    try:
+        pengguna = akun.ubah_peran(email, peran, instansi_id)
+    except GalatDomain as galat:
+        print(f"Peran tidak diubah: {galat.pesan}", file=sys.stderr)
+        return 1
+    instansi = f", instansi {pengguna.instansi_id}" if pengguna.instansi_id else ""
+    print(f"{pengguna.email}: peran {pengguna.peran}{instansi}. Berlaku langsung, tanpa perlu masuk ulang.")
+    return 0
 
 
 if __name__ == "__main__":
