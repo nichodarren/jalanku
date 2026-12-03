@@ -65,6 +65,16 @@ def test_batas_alasan_tolak_di_form_sama_dengan_server(klien):
     assert re.findall(r'name: "alasan",[^}]*minlength: "(\d+)",\s*maxlength: "(\d+)"', kode) == [("5", str(maks))]
 
 
+def test_pesan_validasi_alasan_dihapus_saat_mengetik():
+    # Review Vinson #67: setCustomValidity yang tidak dikosongkan membuat browser memblokir submit
+    # berikutnya, padahal teks sudah diperbaiki. Tiap textarea alasan wajib mengosongkannya saat input.
+    kode = _baca("index.js")
+    jumlah_alasan = len(re.findall(r'name: "alasan"', kode))
+    pengosong = re.findall(r'name: "alasan",[^;]*?oninput: \(e\) => e\.currentTarget\.setCustomValidity\(""\)', kode)
+    assert jumlah_alasan >= 1
+    assert len(pengosong) == jumlah_alasan
+
+
 def test_tautan_kanal_resmi_aman():
     kode = _baca("index.js")
     assert 'rel: "noopener noreferrer"' in kode

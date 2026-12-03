@@ -99,6 +99,8 @@ function formTolak(item, jalankan) {
     required: true,
     minlength: "5",
     maxlength: "200",
+    // Tanpa ini pesan custom validity menempel: browser memblokir submit berikutnya sebelum onsubmit jalan.
+    oninput: (e) => e.currentTarget.setCustomValidity(""),
   });
   const label = el(
     "select",
