@@ -31,6 +31,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
+- The bottom bar now holds at most five items: four role-based main pages plus a "Lainnya" (more) panel for the rest, with short labels on narrow screens, so nothing is cut off at 360 px for any role.
 - `python -m jalanku contoh-data` stops with a clear message and exit code 1 when region data has not been set up (#33).
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).

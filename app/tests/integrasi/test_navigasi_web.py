@@ -52,3 +52,55 @@ def test_tampilan_lebar_tidak_berubah():
 def test_membuka_halaman_tidak_menggulir_sendiri():
     # Saran review #32: fokus ke isi untuk pembaca layar tanpa membuat halaman melompat.
     assert "wadah.focus({ preventScroll: true })" in (WEB / "app.js").read_text(encoding="utf-8")
+
+
+# --- Menu "Lainnya" di layar sempit (temuan QA M5, 3 Des): bar bawah maksimal 5 isi ---------------
+
+
+def _js() -> str:
+    return (WEB / "app.js").read_text(encoding="utf-8")
+
+
+def test_bar_bawah_maksimal_lima_isi():
+    js = _js()
+    assert re.search(r"const MAKS_BAR = 5;", js), "batas isi bar bawah harus 5 (4 menu + Lainnya)"
+    # prioritas per peran: halaman kerja petugas/Admin dulu, lalu alur warga
+    urutan = re.search(r"const PRIORITAS_BAR = \[(.*?)\];", js, re.S).group(1)
+    jalur = re.findall(r'"(#/[a-z/]+)"', urutan)
+    assert jalur[:2] == ["#/petugas", "#/admin"]
+    assert jalur.index("#/peta") < jalur.index("#/lapor") < jalur.index("#/saya") < jalur.index("#/kabar")
+
+
+def test_tombol_lainnya_aksesibel():
+    js = _js()
+    for wajib in ('"aria-expanded"', '"aria-controls"', '"nav-lainnya"', '"Escape"', "Lainnya"):
+        assert wajib in js, wajib
+    # menu aktif yang tersembunyi di panel tetap ditandai lewat tombolnya
+    assert re.search(r"tombol\.classList\.add\(\"aktif\"\)|class: .*aktif", js)
+
+
+def test_panel_lainnya_hanya_di_layar_sempit():
+    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
+    blok = _blok_media_sempit(css)
+    luar = css.replace(blok, "")
+    # layar lebar: tombol disembunyikan dan isi panel tampil sebaris seperti menu biasa
+    assert re.search(r"#tombol-lainnya \{[^}]*display: none", luar)
+    assert re.search(r"#nav-lainnya \{[^}]*display: contents", luar)
+    # layar sempit: panel melayang di atas bar dan tertutup sampai dibuka
+    panel = re.search(r"#nav-lainnya \{(.*?)\}", blok, re.S).group(1)
+    assert "position: fixed" in panel and "display: none" in panel
+    assert re.search(r"#nav-lainnya\.terbuka \{[^}]*display: flex", blok)
+    assert re.search(r"#tombol-lainnya \{[^}]*display: inline-flex", blok)
+
+
+def test_label_pendek_hanya_di_bar_sempit():
+    js = _js()
+    pendek = re.search(r"const JUDUL_BAR = \{(.*?)\};", js, re.S).group(1)
+    assert '"#/saya": "Laporanku"' in pendek and '"#/petugas": "Tugas"' in pendek
+    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
+    blok = _blok_media_sempit(css)
+    luar = css.replace(blok, "")
+    assert re.search(r"\.judul-pendek \{[^}]*display: none", luar)
+    # hanya item bar (anak langsung #navigasi) yang memakai label pendek; panel tetap judul lengkap
+    assert re.search(r"#navigasi > a \.judul-pendek \{[^}]*display: inline", blok)
+    assert re.search(r"#navigasi > a \.judul-panjang \{[^}]*display: none", blok)
