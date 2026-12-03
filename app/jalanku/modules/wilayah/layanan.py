@@ -85,11 +85,16 @@ def ambil_instansi(instansi_id: str) -> Instansi:
 
 
 def _kanal_url_sah(url: str) -> bool:
-    """Hanya http/https dengan nama situs, tanpa spasi atau karakter kontrol."""
+    """Hanya http/https dengan nama situs, tanpa spasi atau karakter kontrol.
+
+    Memakai hostname, bukan netloc: `https://@` dan `https://:80` punya netloc tapi tanpa nama situs.
+    Userinfo ditolak supaya `https://situs-resmi@situs-lain` tidak bisa menyamar sebagai situs resmi.
+    """
     bagian = urlsplit(url)
     return (
         bagian.scheme in {"http", "https"}
-        and bool(bagian.netloc)
+        and bool(bagian.hostname)
+        and "@" not in bagian.netloc
         and not any(c.isspace() or ord(c) < 0x20 for c in url)
     )
 
@@ -103,7 +108,7 @@ def ubah_instansi(instansi_id: str, kanal_nama: str | None = None, kanal_url: st
     if kanal_url is not None:
         kanal_url = kanal_url.strip()
         if not _kanal_url_sah(kanal_url):
-            raise TidakValid("Tautan kanal wajib diawali http:// atau https:// dan berisi alamat situs.")
+            raise TidakValid("Tautan kanal wajib diawali http:// atau https:// dan berisi alamat situs tanpa @.")
     if kanal_nama is None and kanal_url is None:
         raise TidakValid("Isi nama kanal atau tautan kanal yang ingin diubah.")
     with transaksi() as kon:

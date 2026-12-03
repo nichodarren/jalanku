@@ -67,6 +67,9 @@ def test_bukan_admin_403(buat_klien, peran, instansi_id):
         "https:contoh.test",
         "https://contoh .test/kanal",
         "",
+        "https://@",
+        "https://:80",
+        "https://jaki.jakarta.go.id@situs-lain.test",
     ],
 )
 def test_url_bukan_http_https_400_dan_data_tetap(buat_klien, url):
