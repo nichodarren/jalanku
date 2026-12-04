@@ -11,7 +11,19 @@ from PIL import Image
 from jalanku.core import TidakValid, pengaturan
 
 from ._model import ModelONNX
-from .tipe import FOTO_ADMIN, KEPUTUSAN_PERLU_ADMIN, KEPUTUSAN_TIDAK_AKTIF, HasilFoto, KeputusanAI
+from .tipe import (
+    FOTO_ADMIN,
+    FOTO_TERIMA,
+    FOTO_TOLAK,
+    KELAS_KURANG_BAIK,
+    KELAS_RUSAK,
+    KEPUTUSAN_DITOLAK,
+    KEPUTUSAN_PERLU_ADMIN,
+    KEPUTUSAN_TERVERIFIKASI,
+    KEPUTUSAN_TIDAK_AKTIF,
+    HasilFoto,
+    KeputusanAI,
+)
 
 T_CONF_BAWAAN = 0.80
 T_MIRIP_BAWAAN = 0.708
@@ -58,10 +70,20 @@ def periksa_foto(data: bytes) -> HasilFoto:
 
 
 def putuskan(hasil: list[HasilFoto]) -> KeputusanAI:
-    # TODO(US-06): BR-07 per laporan (ada terima → terverifikasi + tingkat terparah;
-    #              semua tolak → ditolak; selainnya → perlu_admin).
-    keputusan = KEPUTUSAN_PERLU_ADMIN if model_aktif() else KEPUTUSAN_TIDAK_AKTIF
-    return KeputusanAI(keputusan=keputusan, tingkat=None, hasil_foto=list(hasil), versi_model=None)
+    """Gabungkan keputusan per foto sesuai BR-07, dengan prioritas pada foto yang diterima."""
+    model = info_model()
+    keputusan = KEPUTUSAN_TIDAK_AKTIF
+    tingkat = None
+    if model["aktif"]:
+        kelas_diterima = {foto.kelas for foto in hasil if foto.keputusan == FOTO_TERIMA}
+        if kelas_diterima & {KELAS_RUSAK, KELAS_KURANG_BAIK}:
+            keputusan = KEPUTUSAN_TERVERIFIKASI
+            tingkat = KELAS_RUSAK if KELAS_RUSAK in kelas_diterima else KELAS_KURANG_BAIK
+        elif hasil and all(foto.keputusan == FOTO_TOLAK for foto in hasil):
+            keputusan = KEPUTUSAN_DITOLAK
+        else:
+            keputusan = KEPUTUSAN_PERLU_ADMIN
+    return KeputusanAI(keputusan=keputusan, tingkat=tingkat, hasil_foto=list(hasil), versi_model=model["versi"])
 
 
 def info_model() -> dict:
