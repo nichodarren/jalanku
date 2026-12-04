@@ -79,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("backup", description="Jeda penulisan laporan sebelum membackup basis data dan foto.")
     u = sub.add_parser("uji-ai")
     u.add_argument("folder")
+    u.add_argument("--csv", help="Simpan detail evaluasi dan waktu per foto ke CSV.")
     a = p.parse_args(argv)
 
     if a.perintah == "jalan":
@@ -137,9 +138,11 @@ def main(argv: list[str] | None = None) -> int:
         return _backup()
     if a.perintah == "peran":
         return _ubah_peran(a.email, a.peran, a.instansi)
-    pemilik = {"uji-ai": "US-05/SPIKE-02, M4"}[a.perintah]
-    print(f"Perintah '{a.perintah}' belum dibuat ({pemilik}).", file=sys.stderr)
-    return 2
+    if a.perintah == "uji-ai":
+        from jalanku.modules.ai._evaluasi import jalankan
+
+        return jalankan(a.folder, a.csv)
+    p.error(f"Perintah tidak dikenal: {a.perintah}")
 
 
 def _ubah_peran(email: str, peran: str, instansi_id: str | None) -> int:

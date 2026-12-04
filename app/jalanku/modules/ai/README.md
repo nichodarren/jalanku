@@ -22,8 +22,8 @@ Model tidak aktif: setiap foto → admin, setiap laporan → `tidak_aktif`. `POS
 ## Pekerjaan
 
 - [ ] US-05: port model (`backbone_efficientnet_b0.onnx`, `kepala.json`, `referensi_fitur.npy`, `metrik.json`) dan kode inferensi dari jalanku-v0 branch `trial/mvp-v2` ke `modules/ai/model/` + `_model.py`; model dimuat sekali saat start
-- [x] US-06 (per laporan): `putuskan` menggabungkan keputusan foto sesuai BR-07. Decision table diuji dengan hasil foto SIMULASI. Selama model US-05 belum aktif, laporan tetap mendapat keputusan `tidak_aktif`.
-- [ ] US-05: CLI `python -m jalanku uji-ai FOLDER --csv` (termasuk waktu per foto untuk NFR-PERF-01)
+- [x] US-06 (per laporan): `putuskan` menggabungkan keputusan foto sesuai BR-07. Decision table diuji dengan hasil foto SIMULASI. Saat model nonaktif, laporan mendapat keputusan `tidak_aktif`.
+- [x] CLI `python -m jalanku uji-ai FOLDER --csv HASIL.csv`: evaluasi folder `baik|kurang_baik|rusak|bukan_jalan`, ringkasan keputusan dan waktu per foto. Memerlukan model aktif (US-05).
 - [ ] SPIKE-02: ≥ 100 foto Jakarta asli → simpan hasil nyata (CSV `uji-ai`) untuk laporan testing
 - [ ] US-22: metrik & ekspor; notebook ML pindah ke `app/ml/` (milik M4)
 
