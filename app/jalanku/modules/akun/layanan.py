@@ -9,9 +9,19 @@ from datetime import timedelta
 
 from fastapi import Depends, Request
 
-from jalanku.core import PerluMasuk, TidakBerhak, TidakDitemukan, TidakValid, ke_datetime, koneksi, sekarang, transaksi
+from jalanku.core import (
+    PerluMasuk,
+    TidakBerhak,
+    TidakDitemukan,
+    TidakValid,
+    ke_datetime,
+    koneksi,
+    sekarang,
+    terbitkan,
+    transaksi,
+)
 
-from .tipe import PERAN_PETUGAS, SEMUA_PERAN, Pengguna
+from .tipe import PERAN_PELAPOR, PERAN_PETUGAS, SEMUA_PERAN, AkunDihapus, Pengguna
 
 NAMA_COOKIE = "jalanku_sesi"
 UMUR_SESI = timedelta(days=30)
@@ -64,6 +74,29 @@ def ubah_peran(email: str, peran: str, instansi_id: str | None = None) -> Penggu
         )
         hasil = kon.execute("SELECT * FROM akun_pengguna WHERE id = ?", (baris["id"],)).fetchone()
     return _ke_pengguna(hasil)
+
+
+def hapus_akun(pengguna: Pengguna) -> None:
+    """FR-AKN-04: ganti identitas dengan tombstone, akhiri semua sesi, lalu terbitkan ``AkunDihapus``.
+
+    Baris tidak di-DELETE supaya id tidak dipakai ulang SQLite untuk pendaftar baru: id lama masih
+    dirujuk modul lain (mis. laporan_timeline yang dilindungi rantai hash) dan harus tetap menunjuk
+    ke baris tanpa identitas. Akun staf dihapus lewat jalur Admin, bukan dari dirinya sendiri.
+    """
+    if pengguna.peran != PERAN_PELAPOR:
+        raise TidakBerhak("Akun petugas atau Admin tidak bisa dihapus sendiri. Hubungi Admin.")
+    with transaksi() as kon:
+        kon.execute(
+            """UPDATE akun_pengguna
+               SET nama = 'Akun dihapus', email = 'dihapus-' || id || '@dihapus.invalid', password_hash = NULL,
+                   peran = ?, instansi_id = NULL, terverifikasi = 0, setuju_privasi_pada = NULL, dihapus_pada = ?
+               WHERE id = ? AND dihapus_pada IS NULL""",
+            (PERAN_PELAPOR, sekarang(), pengguna.id),
+        )
+        kon.execute("DELETE FROM akun_sesi WHERE pengguna_id = ?", (pengguna.id,))
+        kon.execute("DELETE FROM akun_token WHERE pengguna_id = ?", (pengguna.id,))
+    # Setelah commit: pelanggan (laporan, notifikasi) membuka transaksinya sendiri.
+    terbitkan(AkunDihapus(pengguna_id=pengguna.id))
 
 
 # --- Sesi -------------------------------------------------------------------------------------

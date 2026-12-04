@@ -38,8 +38,30 @@ dan pengujian penerimaan lintas halaman dengan QA.
 - [x] US-01: daftar dan verifikasi email, token sekali pakai disimpan sebagai hash.
 - [x] US-01: masuk dengan password argon2id; rate limit 10 gagal per IP per 15 menit (NFR-SEC-03).
 - [x] US-01: CLI `python -m jalanku peran EMAIL admin|petugas|pelapor [--instansi ID]` (FR-AKN-03), disambungkan M1 di `__main__.py`: instansi dicek lewat `wilayah.ambil_instansi`, lalu `ubah_peran`.
-- [ ] US-02: hapus akun → hapus identitas, akhiri semua sesi, terbitkan `AkunDihapus`
+- [x] US-02: hapus akun → hapus identitas, akhiri semua sesi, terbitkan `AkunDihapus`
 - [x] Frontend `web/modules/akun/`: form daftar/masuk/verifikasi; masuk cepat hanya muncul bila `/api/dev/masuk` ada.
+
+## Hapus akun (US-02)
+
+`DELETE /api/akun/saya` (tombol **Hapus akun saya** di `#/masuk`, dengan konfirmasi dua langkah) hanya untuk
+pelapor. Dalam satu transaksi, baris `akun_pengguna` diganti tombstone: nama `Akun dihapus`, email
+`dihapus-<id>@dihapus.invalid` (TLD cadangan RFC 2606, tidak pernah terkirim), `password_hash`, `instansi_id`, dan
+`setuju_privasi_pada` dikosongkan, `dihapus_pada` diisi. Semua sesi dan token pengguna itu dihapus dan cookie
+dibersihkan. Setelah commit, `AkunDihapus(pengguna_id)` diterbitkan: modul `laporan` memutus `pelapor_id` dan
+menghapus dukungan, modul `notifikasi` menghapus kabar dan pengaturan. Email yang sama boleh didaftarkan ulang
+dan mendapat id baru.
+
+Baris tidak di-DELETE karena SQLite bisa memakai ulang id terbesar untuk pendaftar baru, padahal id lama masih
+dirujuk `laporan_timeline` (dilindungi rantai hash) dan tabel modul lain.
+
+Batasan yang disepakati:
+- Tidak meminta ulang password: kontrak `DELETE` tanpa request body, dan akun masuk cepat dev tidak punya password.
+  Perlindungan: sesi aktif, header CSRF, konfirmasi dua langkah di UI.
+- Akun petugas dan Admin tidak bisa dihapus sendiri (403). Belum ada perintah CLI untuk menghapus akun staf.
+- `terbitkan()` mencatat galat pelanggan ke log tanpa menggagalkan penghapusan. Bila pelanggan gagal, rujukan
+  di modul lain tetap menunjuk ke tombstone yang tidak berisi identitas.
+
+Test: `tests/test_hapus_akun.py` dan `app/tests/penerimaan/test_us02_hapus_akun.py`.
 
 ## Cara kerja di modul ini
 

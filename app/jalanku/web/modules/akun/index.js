@@ -116,6 +116,53 @@ async function keluar() {
   window.dispatchEvent(new Event("jalanku:akun-berubah"));
 }
 
+// US-02: dua langkah supaya tidak terhapus karena salah klik. Fokus awal ke "Batal" (pilihan aman).
+function bagianHapusAkun() {
+  const pesan = el("p", { role: "status" });
+  const mulai = el("button", { type: "button" }, "Hapus akun saya");
+  const yakin = el("button", { type: "button" }, "Ya, hapus permanen");
+  const batal = el("button", { type: "button" }, "Batal");
+  const konfirmasi = el(
+    "div",
+    { hidden: true },
+    el("p", {}, "Yakin ingin menghapus akun? Tindakan ini tidak bisa dibatalkan."),
+    yakin,
+    " ",
+    batal,
+  );
+  mulai.addEventListener("click", () => {
+    mulai.hidden = true;
+    konfirmasi.hidden = false;
+    batal.focus();
+  });
+  batal.addEventListener("click", () => {
+    konfirmasi.hidden = true;
+    mulai.hidden = false;
+    mulai.focus();
+  });
+  yakin.addEventListener("click", async () => {
+    if (yakin.disabled) return;
+    yakin.disabled = true;
+    try {
+      umumkan((await api.hapus("/api/akun/saya")).detail);
+      window.dispatchEvent(new Event("jalanku:akun-berubah"));
+    } catch (galat) {
+      pesan.className = "galat";
+      pesan.textContent = galat.message;
+      yakin.disabled = false;
+    }
+  });
+  return el(
+    "section",
+    { class: "kartu" },
+    el("h2", {}, "Hapus akun"),
+    el("p", { class: "redup" }, "Nama dan email kamu dihapus. Laporan yang sudah kamu buat tetap ada untuk publik, tetapi tidak lagi terhubung ke identitas apa pun."),
+    mulai,
+    konfirmasi,
+    pesan,
+  );
+}
+
 export const rute = [
   {
     jalur: "#/masuk",
@@ -129,6 +176,8 @@ export const rute = [
             el("p", {}, `Peran: ${sesi.pengguna.peran}`), el("button", { onclick: keluar }, "Keluar")),
         );
         if (!sesi.pengguna.terverifikasi) wadah.append(kirimUlang(sesi.pengguna.email));
+        // Akun staf tidak bisa dihapus sendiri (server menjawab 403), jadi tombolnya hanya untuk pelapor.
+        if (sesi.pengguna.peran === "pelapor") wadah.append(bagianHapusAkun());
         return;
       }
       const bagian = el("section", {}, el("h1", {}, "Akun"), formMasuk(), formDaftar(), kirimUlang(""));
