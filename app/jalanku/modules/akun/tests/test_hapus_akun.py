@@ -6,7 +6,7 @@ import pytest
 
 from jalanku.core import koneksi, langganan
 from jalanku.core.waktu import atur_waktu
-from jalanku.modules.akun import AkunDihapus
+from jalanku.modules.akun import AkunDihapus, layanan
 
 SAYA = "/api/akun/saya"
 DAFTAR = {"nama": "Warga Hapus", "email": "hapus@uji.test", "password": "sandi-uji-123", "setuju_privasi": True}
@@ -111,3 +111,16 @@ def test_akun_staf_tidak_bisa_menghapus_diri_sendiri_403(buat_klien, peran, inst
 def test_pelapor_belum_terverifikasi_boleh_menghapus_akun(warga):
     assert warga.get(SAYA).json()["terverifikasi"] is False
     assert warga.delete(SAYA).status_code == 200
+
+
+def test_hapus_bersamaan_dari_dua_perangkat_menerbitkan_kejadian_sekali(warga):
+    """Catatan review Yosua di #85: bila dua permintaan hapus lolos cek sesi hampir bersamaan, UPDATE kedua mengenai
+    0 baris dan tidak boleh menerbitkan AkunDihapus lagi."""
+    pengguna = layanan.pengguna_dari_token(warga.cookies[layanan.NAMA_COOKIE])
+    diterima = []
+    langganan(AkunDihapus, diterima.append)
+
+    layanan.hapus_akun(pengguna)
+    layanan.hapus_akun(pengguna)  # permintaan kedua yang sudah lolos cek sesi sebelum sesi dihapus
+
+    assert diterima == [AkunDihapus(pengguna_id=pengguna.id)]

@@ -81,22 +81,26 @@ def hapus_akun(pengguna: Pengguna) -> None:
 
     Baris tidak di-DELETE supaya id tidak dipakai ulang SQLite untuk pendaftar baru: id lama masih
     dirujuk modul lain (mis. laporan_timeline yang dilindungi rantai hash) dan harus tetap menunjuk
-    ke baris tanpa identitas. Akun staf dihapus lewat jalur Admin, bukan dari dirinya sendiri.
+    ke baris tanpa identitas. Akun staf tidak bisa dihapus sendiri (403); jalur untuk menghapus akun staf belum ada.
+
+    Bila dua permintaan hapus lolos cek sesi hampir bersamaan, hanya yang benar-benar mengubah baris yang
+    menerbitkan ``AkunDihapus``; yang kedua tidak mengubah apa pun dan tidak menerbitkan apa-apa.
     """
     if pengguna.peran != PERAN_PELAPOR:
         raise TidakBerhak("Akun petugas atau Admin tidak bisa dihapus sendiri. Hubungi Admin.")
     with transaksi() as kon:
-        kon.execute(
+        dihapus = kon.execute(
             """UPDATE akun_pengguna
                SET nama = 'Akun dihapus', email = 'dihapus-' || id || '@dihapus.invalid', password_hash = NULL,
                    peran = ?, instansi_id = NULL, terverifikasi = 0, setuju_privasi_pada = NULL, dihapus_pada = ?
                WHERE id = ? AND dihapus_pada IS NULL""",
             (PERAN_PELAPOR, sekarang(), pengguna.id),
-        )
+        ).rowcount
         kon.execute("DELETE FROM akun_sesi WHERE pengguna_id = ?", (pengguna.id,))
         kon.execute("DELETE FROM akun_token WHERE pengguna_id = ?", (pengguna.id,))
     # Setelah commit: pelanggan (laporan, notifikasi) membuka transaksinya sendiri.
-    terbitkan(AkunDihapus(pengguna_id=pengguna.id))
+    if dihapus == 1:
+        terbitkan(AkunDihapus(pengguna_id=pengguna.id))
 
 
 # --- Sesi -------------------------------------------------------------------------------------
