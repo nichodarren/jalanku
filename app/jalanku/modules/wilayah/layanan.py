@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache
@@ -16,6 +17,8 @@ from shapely.geometry import Point, shape
 from jalanku.core import GalatDomain, TidakDitemukan, TidakValid, koneksi, pengaturan, sekarang, transaksi
 
 from .tipe import ID_DINAS, KOTA, HasilWilayah, Instansi
+
+log = logging.getLogger(__name__)
 
 
 class _DataTidakTersedia(GalatDomain):
@@ -99,8 +102,15 @@ def _kanal_url_sah(url: str) -> bool:
     )
 
 
-def ubah_instansi(instansi_id: str, kanal_nama: str | None = None, kanal_url: str | None = None) -> Instansi:
-    """FR-WIL-03: ubah kanal resmi instansi. Field None tidak diubah; diubah_pada selalu dicatat."""
+def ubah_instansi(
+    instansi_id: str, kanal_nama: str | None = None, kanal_url: str | None = None, *, oleh: int | None = None
+) -> Instansi:
+    """FR-WIL-03: ubah kanal resmi instansi. Field None tidak diubah.
+
+    Nilai yang sama dengan yang tersimpan dianggap tidak dikirim: bila tidak ada yang berbeda, baris tidak disentuh
+    dan ``diubah_pada`` tetap. Perubahan dicatat di log beserta nilai lama dan baru, karena kanal ini dipakai di
+    paket penerusan ke instansi. ``oleh`` = id Admin yang mengubah, untuk log.
+    """
     if kanal_nama is not None:
         kanal_nama = kanal_nama.strip()
         if not kanal_nama:
@@ -112,13 +122,29 @@ def ubah_instansi(instansi_id: str, kanal_nama: str | None = None, kanal_url: st
     if kanal_nama is None and kanal_url is None:
         raise TidakValid("Isi nama kanal atau tautan kanal yang ingin diubah.")
     with transaksi() as kon:
+        lama = kon.execute("SELECT * FROM wilayah_instansi WHERE id = ?", (instansi_id,)).fetchone()
+        if lama is None:
+            raise TidakDitemukan("Instansi tidak ditemukan.")
+        if kanal_nama == lama["kanal_nama"]:
+            kanal_nama = None
+        if kanal_url == lama["kanal_url"]:
+            kanal_url = None
+        if kanal_nama is None and kanal_url is None:
+            return _ke_instansi(lama)
         b = kon.execute(
             "UPDATE wilayah_instansi SET kanal_nama = COALESCE(?, kanal_nama), kanal_url = COALESCE(?, kanal_url), "
             "diubah_pada = ? WHERE id = ? RETURNING *",
             (kanal_nama, kanal_url, sekarang(), instansi_id),
         ).fetchone()
-    if b is None:
-        raise TidakDitemukan("Instansi tidak ditemukan.")
+    log.info(
+        "Admin %s mengubah kanal instansi %s: nama %r -> %r, tautan %r -> %r",
+        oleh,
+        instansi_id,
+        lama["kanal_nama"],
+        b["kanal_nama"],
+        lama["kanal_url"],
+        b["kanal_url"],
+    )
     return _ke_instansi(b)
 
 
