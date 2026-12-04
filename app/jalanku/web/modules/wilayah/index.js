@@ -12,6 +12,7 @@ function isian(judul, atribut) {
 }
 
 function formInstansi(instansi) {
+  let terkini = instansi; // nilai terakhir yang tersimpan di server, untuk mendeteksi "tanpa perubahan"
   const tautan = el("a", { href: instansi.kanal_url, rel: "noopener noreferrer", target: "_blank" }, "Buka kanal saat ini");
   const simpan = el("button", { type: "submit" }, "Simpan");
   const pesan = el("p", { role: "status" });
@@ -31,11 +32,18 @@ function formInstansi(instansi) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (simpan.disabled) return;
+    const isi = Object.fromEntries(new FormData(form));
+    if (isi.kanal_nama.trim() === terkini.kanal_nama && isi.kanal_url.trim() === terkini.kanal_url) {
+      pesan.className = "";
+      pesan.textContent = "Tidak ada perubahan.";
+      return;
+    }
     simpan.disabled = true;
     pesan.className = "";
     pesan.textContent = "Menyimpan...";
     try {
-      const baru = await api.patch(`/api/admin/instansi/${encodeURIComponent(instansi.id)}`, Object.fromEntries(new FormData(form)));
+      const baru = await api.patch(`/api/admin/instansi/${encodeURIComponent(instansi.id)}`, isi);
+      terkini = baru;
       tautan.setAttribute("href", baru.kanal_url);
       pesan.textContent = "Kanal tersimpan.";
     } catch (galat) {
@@ -62,7 +70,15 @@ export const rute = [
         el("p", { class: "redup" }, "Ubah nama dan tautan kanal resmi tiap instansi tanpa rilis kode. Tautan wajib diawali http:// atau https://."),
       );
       wadah.append(bagian);
-      const daftar = await api.get("/api/instansi");
+      let daftar;
+      try {
+        daftar = await api.get("/api/instansi");
+      } catch (galat) {
+        if (bagian.isConnected) {
+          bagian.append(el("p", { class: "galat", role: "alert" }, `Daftar instansi gagal dimuat: ${galat.message}. Muat ulang halaman.`));
+        }
+        return;
+      }
       // Pengguna bisa pindah halaman sebelum data tiba; jangan menulis ke halaman lain.
       if (bagian.isConnected) bagian.append(...daftar.map(formInstansi));
     },
