@@ -33,6 +33,22 @@ UI akun mengenali perpindahan dari `#/lapor` ke `#/masuk` untuk kembali sesudah 
 Pengalihan awal dari form laporan dikoordinasikan dengan M3, perintah CLI peran dengan M1,
 dan pengujian penerimaan lintas halaman dengan QA.
 
+## Batasan keamanan yang diketahui
+
+Dicatat dari review PR #79.
+
+- **Celah waktu di `masuk` (sudah ditutup).** Untuk email yang tidak dikenal atau akun tanpa password,
+  `POST /api/akun/masuk` tetap menjalankan argon2 sekali terhadap hash dummy acak (`_auth._HASH_DUMMY`), sehingga
+  lama respons tidak lagi membedakan email terdaftar dari yang tidak. Tebakan yang cocok dengan hash dummy tetap
+  ditolak. Test: `tests/test_auth.py`.
+- **Enumerasi akun lewat `daftar` (dibiarkan demi UX).** `POST /api/akun/daftar` menjawab 409 "Email sudah
+  terdaftar." untuk email yang sudah ada, jadi siapa pun bisa mengetahui apakah sebuah email punya akun JalanKu.
+  Pesan itu dipertahankan supaya warga langsung tahu harus masuk, bukan menunggu email yang tidak datang
+  (keputusan bersama tech lead). Endpoint `daftar` belum dibatasi per IP.
+- **`ip_hash` tanpa garam.** Tabel `akun_gagal_masuk` menyimpan SHA-256 dari alamat IP tanpa garam. Ruang alamat
+  IPv4 kecil, jadi hash ini bisa dibalik dengan mencoba semua alamat. Hash ini bukan anonimisasi; ia hanya
+  menghindari menyimpan IP mentah. Baris yang lebih lama dari 15 menit dihapus saat ada percobaan masuk berikutnya.
+
 ## Pekerjaan
 
 - [x] US-01: daftar dan verifikasi email, token sekali pakai disimpan sebagai hash.
