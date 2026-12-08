@@ -60,9 +60,12 @@ Data hilang atau rusak menghasilkan galat 503.
 
 Admin mengubah kanal di halaman `#/admin/instansi` atau lewat `PATCH /api/admin/instansi/{instansi_id}` dengan
 `kanal_nama` dan/atau `kanal_url`. Field yang tidak dikirim tidak berubah. Tautan wajib `http://` atau `https://`
-dengan nama situs, tanpa spasi; selain itu 400. Body tanpa perubahan atau nama kanal kosong juga 400. Instansi
-tak dikenal 404, belum masuk 401, bukan Admin 403. Setiap perubahan mengisi `wilayah_instansi.diubah_pada` dan
-mencatat id Admin di log aplikasi. Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`.
+dengan nama situs, tanpa `@` dan tanpa spasi; selain itu 400. Body kosong atau nama kanal kosong juga 400. Instansi
+tak dikenal 404, belum masuk 401, bukan Admin 403. Nilai yang sama dengan yang tersimpan dianggap tidak berubah:
+bila semuanya sama, jawabannya 200 dengan data lama dan `wilayah_instansi.diubah_pada` tidak disentuh (form di
+`#/admin/instansi` bahkan tidak mengirim permintaan). Setiap perubahan mengisi `diubah_pada` dan mencatat di log
+aplikasi id Admin beserta nama dan tautan lama dan baru, karena kanal ini dipakai di paket penerusan ke instansi.
+Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`, `tests/test_instansi_web.py`.
 
 ## Pekerjaan
 
