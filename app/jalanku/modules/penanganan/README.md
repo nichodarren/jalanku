@@ -17,7 +17,7 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 ## Status stub (baseline 19 Nov 2026)
 
-`GET /api/petugas/laporan` dan `POST /api/petugas/laporan/{nomor}/status` sudah bekerja (wilayah dicek di server, foto wajib saat Selesai). Masih 501: `urut=prioritas` (US-20). `verifikasi_foto` masih `null` (US-31). Frontend `#/petugas`: ringkasan, filter status, peta titik wilayah, kartu laporan dengan tombol Mulai dikerjakan dan form Selesai + foto. Cari `TODO(` di folder ini.
+`GET /api/petugas/laporan` (termasuk `urut=prioritas`) dan `POST /api/petugas/laporan/{nomor}/status` sudah bekerja (wilayah dicek di server, foto wajib saat Selesai). `verifikasi_foto` masih `null` (US-31). Frontend `#/petugas`: ringkasan, filter status, pilihan urutan Terbaru/Prioritas dengan rumus bobot, peta titik wilayah, kartu laporan dengan skor prioritas, tombol Mulai dikerjakan, dan form Selesai + foto. Cari `TODO(` di folder ini.
 
 ## Pekerjaan
 
@@ -25,7 +25,7 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 - [x] US-18 (frontend): `#/petugas` ringkasan, filter status, peta + daftar kartu (penjaga statis di `tests/test_petugas_web.py`)
 - [x] US-19 (backend): cek wilayah → 403 bila bukan wilayahnya (dicek sebelum foto); Selesai tanpa foto → 400 bila `pengaturan().wajib_foto_selesai`; foto maks 10 MB
 - [x] US-19 (frontend): tombol Mulai dikerjakan, form Selesai + unggah foto, pesan galat server tampil di kartu
-- [ ] US-20: skor BR-05 sebagai fungsi murni (TDD)
+- [x] US-20: skor BR-05 sebagai fungsi murni `skor_prioritas` (TDD), `urut=prioritas`, skor dan bobot tampil di `#/petugas`; test di `tests/test_prioritas.py`
 
 - [ ] **US-31 bukti perbaikan diverifikasi AI (Should, pembeda utama):** saat Selesai, `ai.periksa_foto(foto)` → `laporan.ubah_status(..., hasil_ai_sesudah=hasil.sebagai_dict())`; isi `verifikasi_foto` di respons; foto yang tidak dinilai `baik` → tanda "perlu ditinjau"
 

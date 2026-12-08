@@ -31,6 +31,10 @@
 .kartu-petugas:focus { outline: 3px solid var(--warna-utama); outline-offset: 2px; }
 .kartu-petugas h2 { font-size: 1rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .kartu-petugas p { margin: 0 0 4px; }
+.kartu-petugas .skor-prioritas { font-weight: 600; }
+
+/* US-20: rumus dan bobot BR-05 selalu terlihat di bawah pilihan urutan */
+.bobot-prioritas { font-size: 0.85rem; margin: 0 0 12px; }
 
 .lencana-p { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #fff; }
 .lencana-p.rusak { background: var(--warna-rusak); }
