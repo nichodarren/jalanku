@@ -2,6 +2,14 @@
 import { api } from "/shared/api.js";
 import { el, umumkan } from "/shared/ui.js";
 
+const CSS_MODUL = "/modules/akun/akun.css";
+
+function muatCss() {
+  if (!document.querySelector(`link[href="${CSS_MODUL}"]`)) {
+    document.head.append(el("link", { rel: "stylesheet", href: CSS_MODUL }));
+  }
+}
+
 // Simpan hanya tujuan internal yang didukung saat pengguna datang dari form laporan.
 let kembaliKeLaporan = false;
 window.addEventListener("hashchange", (e) => {
@@ -19,6 +27,11 @@ function sesiBerubah() {
 
 function isian(judul, atribut) {
   return el("label", {}, judul, el("input", { required: true, ...atribut }));
+}
+
+// Kotak centang dulu, lalu teks, sebaris (lihat akun.css).
+function centang(judul, atribut) {
+  return el("label", { class: "centang" }, el("input", { required: true, type: "checkbox", ...atribut }), judul);
 }
 
 function formulir(judul, bidang, tombol, kirim) {
@@ -60,13 +73,14 @@ function formMasuk() {
 }
 
 function formDaftar() {
+  muatCss();
   const bidang = [
     isian("Nama tampilan", { name: "nama", maxlength: 40, autocomplete: "nickname" }),
     email(),
     isian("Password (minimal 8 karakter)", {
       name: "password", type: "password", minlength: 8, maxlength: 128, autocomplete: "new-password",
     }),
-    isian("Saya menyetujui kebijakan privasi", { name: "privasi", type: "checkbox" }),
+    centang("Saya menyetujui kebijakan privasi", { name: "privasi" }),
   ];
   return formulir("Daftar akun", bidang, "Daftar", async ({ nama, email, password, privasi }) =>
     (await api.post("/api/akun/daftar", { nama, email, password, setuju_privasi: privasi === "on" })).detail);

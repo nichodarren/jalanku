@@ -1,0 +1,6 @@
+/* Modul akun (M2). Dimuat dari index.js; tanpa inline style (CSP style-src 'self'). */
+
+/* Kotak centang + teksnya sebaris. Aturan global `input { width: 100% }` di gaya.css membuat kotak
+   centang melebar dan terpisah dari labelnya; di sini ukurannya dikembalikan (pola .kabar-sakelar). */
+.centang { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: var(--sentuh-min); }
+.centang input { width: 22px; min-height: 22px; height: 22px; margin: 0; flex: none; }
