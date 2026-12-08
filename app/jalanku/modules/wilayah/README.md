@@ -74,7 +74,9 @@ Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`,
 - [ ] US-08: uji alur luar cakupan bersama M3 untuk menyelesaikan [issue #15](https://github.com/nichodarren/jalanku/issues/15).
   - [x] M2: untuk titik Kota Tangerang, `tentukan_wilayah` mengembalikan `di_dalam=False` tanpa Sudin.
     Modul pelaporan dapat mengambil pasangan nama dan URL SP4N-LAPOR! dari `wilayah.KANAL_LUAR_WILAYAH`.
-  - [ ] M3 bersama M2: pastikan warga melihat alasan dan tautan kanal di form, serta server menolak pengiriman tanpa membuat laporan.
+  - [x] Server: `POST /api/lokasi` mengembalikan `kanal_luar` SP4N-LAPOR!, dan `POST /api/laporan` menolak (400)
+    tanpa membuat laporan. Skenario penerimaan di `app/tests/penerimaan/test_us08_luar_cakupan.py`.
+  - [ ] M3 bersama M2: pastikan warga melihat alasan dan tautan kanal di form `#/lapor` (menunggu #72, cek manual).
 - [x] NFR-FUN-01: test 3 titik per kota + 5 titik luar cakupan di `tests/test_wilayah.py`.
   Dari `app/`, jalankan `python -m pytest jalanku/modules/wilayah/tests/test_wilayah.py -k titik_nyata -v`.
   Semua 20 kasus wajib berjalan. Jika setup belum dilakukan, pytest gagal dengan petunjuk setup.
