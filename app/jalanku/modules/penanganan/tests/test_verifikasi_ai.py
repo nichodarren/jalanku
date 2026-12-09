@@ -11,8 +11,9 @@ from __future__ import annotations
 import pytest
 
 from conftest import TITIK, foto_bytes
+from jalanku.core import muat_ulang_pengaturan
 from jalanku.modules import laporan
-from jalanku.modules.ai import FOTO_ADMIN, FOTO_TERIMA, FOTO_TOLAK, KELAS_BAIK, KELAS_RUSAK, HasilFoto
+from jalanku.modules.ai import FOTO_ADMIN, FOTO_TERIMA, FOTO_TOLAK, KELAS_BAIK, KELAS_RUSAK, HasilFoto, model_aktif
 from jalanku.modules.penanganan import layanan
 
 URL = "/api/petugas/laporan"
@@ -130,14 +131,21 @@ def test_foto_tidak_dinilai_baik_tetap_selesai_tetapi_perlu_ditinjau(petugas_jp,
     assert _hasil_ai_publik(klien, lap.nomor)["perlu_ditinjau"] is True
 
 
-def test_model_tidak_aktif_ditandai_perlu_ditinjau(petugas_jp, klien):
-    """Tanpa monkeypatch: modul ai bawaan (model belum dipasang) selalu menyerahkan ke Admin."""
+def test_model_tidak_aktif_ditandai_perlu_ditinjau(petugas_jp, klien, monkeypatch):
+    """AC 3: model dimatikan lewat JALANKU_AI_AKTIF=0, jadi modul ai asli (bukan tiruan) menyerahkan ke Admin.
+
+    Review #89 (Neilson): tanpa mematikan model, setelah #97 test ini menguji model aktif dan hanya lulus kebetulan.
+    """
+    monkeypatch.setenv("JALANKU_AI_AKTIF", "0")
+    muat_ulang_pengaturan()
+    assert model_aktif() is False
     lap = _buat_laporan()
 
     r = _selesai(petugas_jp, lap.nomor)
 
     assert r.status_code == 200, r.text
     verifikasi = r.json()["verifikasi_foto"]
+    assert verifikasi["kelas"] is None
     assert verifikasi["keputusan"] == FOTO_ADMIN and verifikasi["perlu_ditinjau"] is True
     assert _hasil_ai_publik(klien, lap.nomor)["perlu_ditinjau"] is True
 
