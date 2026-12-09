@@ -38,17 +38,78 @@ function bolehLihat(r) {
   return !r.peran || (sesi.pengguna && r.peran.includes(sesi.pengguna.peran));
 }
 
+// Layar sempit: bar bawah berisi paling banyak MAKS_BAR item (4 menu + "Lainnya"); sisanya di panel.
+// Yang masuk bar dipilih menurut PRIORITAS_BAR (halaman kerja petugas/Admin dulu, lalu alur warga).
+const MAKS_BAR = 5;
+const PRIORITAS_BAR = ["#/petugas", "#/admin", "#/peta", "#/lapor", "#/saya", "#/kabar"];
+// Label pendek untuk bar sempit saja (360 px); panel dan layar lebar tetap memakai judul lengkap.
+const JUDUL_BAR = { "#/saya": "Laporanku", "#/petugas": "Tugas" };
+
+function bagiMenu(menu) {
+  if (menu.length <= MAKS_BAR) return { bar: menu, lainnya: [] };
+  const peringkat = (r) => (PRIORITAS_BAR.includes(r.jalur) ? PRIORITAS_BAR.indexOf(r.jalur) : PRIORITAS_BAR.length);
+  const bar = [...menu].sort((a, b) => peringkat(a) - peringkat(b)).slice(0, MAKS_BAR - 1);
+  return { bar, lainnya: menu.filter((r) => !bar.includes(r)) };
+}
+
+function tautanMenu(r, hash) {
+  const aktif = hash.startsWith(r.jalur);
+  const pendek = JUDUL_BAR[r.jalur];
+  const label = pendek
+    ? [el("span", { class: "judul-panjang" }, r.judul), el("span", { class: "judul-pendek" }, pendek)]
+    : [r.judul];
+  return el("a", { href: r.jalur, class: aktif ? "aktif" : "", "aria-current": aktif ? "page" : null }, ...label);
+}
+
+function tutupLainnya({ fokusKeTombol = false } = {}) {
+  const panel = document.getElementById("nav-lainnya");
+  const tombol = document.getElementById("tombol-lainnya");
+  if (!panel?.classList.contains("terbuka")) return;
+  panel.classList.remove("terbuka");
+  tombol.setAttribute("aria-expanded", "false");
+  if (fokusKeTombol) tombol.focus();
+}
+
 function gambarNavigasi() {
   const nav = document.getElementById("navigasi");
   kosongkan(nav);
   const hash = location.hash || RUTE_AWAL;
-  for (const r of SEMUA_RUTE.filter((r) => r.menu && bolehLihat(r))) {
-    const aktif = hash.startsWith(r.jalur);
-    nav.append(el("a", { href: r.jalur, class: aktif ? "aktif" : "", "aria-current": aktif ? "page" : null }, r.judul));
+  const { bar, lainnya } = bagiMenu(SEMUA_RUTE.filter((r) => r.menu && bolehLihat(r)));
+  nav.append(...bar.map((r) => tautanMenu(r, hash)));
+  if (lainnya.length) {
+    const panel = el("div", { id: "nav-lainnya" }, ...lainnya.map((r) => tautanMenu(r, hash)));
+    const tombol = el(
+      "button",
+      {
+        type: "button",
+        id: "tombol-lainnya",
+        "aria-expanded": "false",
+        "aria-controls": "nav-lainnya",
+        onclick() {
+          const buka = !panel.classList.contains("terbuka");
+          panel.classList.toggle("terbuka", buka);
+          tombol.setAttribute("aria-expanded", String(buka));
+          if (buka) panel.querySelector("a")?.focus();
+        },
+      },
+      "Lainnya",
+    );
+    // menu aktif yang ada di panel tetap ditandai lewat tombolnya
+    if (panel.querySelector("a.aktif")) tombol.classList.add("aktif");
+    nav.append(tombol, panel);
   }
-  // Di layar sempit menu menjadi bar bawah yang bisa digeser: pastikan menu aktif kelihatan.
-  nav.querySelector("a.aktif")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // Cadangan bila label tetap tidak muat: bar bisa digeser, pastikan menu aktif kelihatan.
+  nav.querySelector(":scope > a.aktif")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") tutupLainnya({ fokusKeTombol: true });
+});
+document.addEventListener("click", (e) => {
+  // klik di luar panel, atau memilih salah satu menunya, menutup panel
+  if (e.target.closest?.("#tombol-lainnya")) return;
+  if (!e.target.closest?.("#nav-lainnya") || e.target.closest("a")) tutupLainnya();
+});
 
 function cocokkan(hash) {
   // "#/laporan/JK-00001" cocok dengan jalur "#/laporan/:nomor"
