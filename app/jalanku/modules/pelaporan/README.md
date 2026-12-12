@@ -26,6 +26,8 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 ## Catatan perilaku
 
 - Rate limit lapor (10/jam) dihitung sebelum validasi dan cek duplikat. Pelapor yang mendapat 409 lalu mengirim ulang dengan `abaikan_duplikat=true` memakai 2 jatah (sengaja, anti-spam).
+- `POST /api/lokasi` terbuka tanpa login, dibatasi 120/menit per IP (di balik reverse proxy, IP asli mengikuti `JALANKU_PROXY_TEPERCAYA`).
+- Mendukung laporan Ditolak milik orang lain dijawab 404, sama seperti nomor yang tidak ada (BR-06); laporan Selesai atau Digabung dijawab 409.
 - Peringatan keselamatan dicatat per akun di `localStorage` perangkat (kontrak tidak punya endpoint untuk menyimpannya), jadi tampil lagi di perangkat lain.
 - Tombol "Minta peninjauan" memanggil `POST /api/laporan/{nomor}/banding` milik modul moderasi (US-13); selama endpoint itu stub, pesan 501 tampil apa adanya.
 
