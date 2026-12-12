@@ -4,13 +4,16 @@ Diport dari jalanku-v0 ``app/jalanku/reports.py`` (karya Yosua): ``daftar_petuga
 ``ubah_status_petugas``, ``skor_prioritas``. Disesuaikan: data lewat antarmuka publik ``laporan`` (bukan SQL
 langsung), wilayah dicek dengan ``wilayah.boleh_menangani`` yang sama untuk melihat dan mengubah (NFR-SEC-01),
 perubahan status hanya lewat ``laporan.ubah_status`` (BR-03), dan skor berupa satu angka sesuai kontrak.
+US-31: foto setelah perbaikan diperiksa ``ai.periksa_foto``; hasilnya disimpan publik bersama fotonya.
 """
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 
 from jalanku.core import TidakBerhak, TidakDitemukan, TidakValid, ke_datetime, pengaturan, sekarang
+from jalanku.modules.ai import FOTO_ADMIN, KELAS_BAIK, HasilFoto, periksa_foto
 from jalanku.modules.akun import Pengguna
 from jalanku.modules.laporan import (
     PELAKU_PETUGAS,
@@ -32,6 +35,9 @@ URUTAN = ("waktu", "prioritas")
 BATAS_DAFTAR = 2000  # dipotong SETELAH filter wilayah dan urut waktu verifikasi
 BATAS_AMBIL = 100_000  # pengaman query; satu kota jauh di bawah angka ini
 PESAN_FOTO_WAJIB = "Lampirkan foto setelah perbaikan."
+ALASAN_AI_GAGAL = "Pemeriksaan otomatis sedang bermasalah. Foto akan diperiksa Admin."
+
+log = logging.getLogger(__name__)
 
 # BR-05 (srs.md): skor = 3 x tingkat (Kurang Baik 1, Rusak 2) + 0,5 x min(dukungan, 10)
 #                       + 0,2 x min(umur hari sejak terverifikasi, 14). Bobot ditampilkan ke petugas di #/petugas.
@@ -117,11 +123,27 @@ def daftar_laporan(pengguna: Pengguna, status: str | None = None, urut: str = "w
     return [item for _, item in pasangan[:BATAS_DAFTAR]]
 
 
-def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = "", foto: bytes | None = None) -> dict:
-    """US-19: petugas menandai Sedang Dikerjakan / Selesai.
+def perlu_ditinjau(hasil: HasilFoto) -> bool:
+    """US-31: Admin perlu meninjau bila AI tidak yakin jalan sudah baik (kelas lain, ragu, atau model mati)."""
+    return hasil.kelas != KELAS_BAIK or hasil.keputusan == FOTO_ADMIN
 
-    Urutan cek: tujuan sah, laporan ada (404), wilayah (403), foto wajib saat Selesai (400).
-    Wilayah dicek sebelum foto supaya petugas wilayah lain tidak mendapat petunjuk apa pun.
+
+def _verifikasi_foto_sesudah(foto: bytes) -> dict:
+    """Periksa foto setelah perbaikan. Galat AI tidak boleh menggagalkan Selesai: dianggap perlu ditinjau."""
+    try:
+        hasil = periksa_foto(foto)
+    except Exception:
+        log.exception("Pemeriksaan AI foto setelah perbaikan gagal")
+        hasil = HasilFoto(kelas=None, confidence=None, kemiripan=None, keputusan=FOTO_ADMIN, alasan=ALASAN_AI_GAGAL)
+    return {**hasil.sebagai_dict(), "perlu_ditinjau": perlu_ditinjau(hasil)}
+
+
+def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = "", foto: bytes | None = None) -> dict:
+    """US-19: petugas menandai Sedang Dikerjakan / Selesai. US-31: foto Selesai diperiksa AI.
+
+    Urutan cek: tujuan sah, laporan ada (404), wilayah (403), foto wajib saat Selesai (400), baru AI.
+    Wilayah dicek sebelum foto supaya petugas wilayah lain tidak mendapat petunjuk apa pun, dan
+    sebelum AI supaya permintaan yang ditolak tidak memakai model.
     Syarat transisi (mis. Belum langsung ke Selesai) ditegakkan ``laporan.ubah_status`` (409).
     """
     instansi_id = _instansi(pengguna)
@@ -132,6 +154,7 @@ def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = 
         raise TidakBerhak("Laporan ini bukan wilayah instansimu.")
     if ke == STATUS_SELESAI and not foto and pengaturan().wajib_foto_selesai:
         raise TidakValid(PESAN_FOTO_WAJIB)
+    verifikasi = _verifikasi_foto_sesudah(foto) if ke == STATUS_SELESAI and foto else None
     baru = ubah_status(
         nomor,
         ke,
@@ -139,5 +162,6 @@ def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = 
         pengguna_id=pengguna.id,
         catatan=catatan.strip(),
         foto_sesudah=foto or None,
+        hasil_ai_sesudah=verifikasi,  # disimpan bersama foto sesudah, tampil publik di detail laporan
     )
-    return {"nomor": baru.nomor, "status": baru.status, "verifikasi_foto": None}  # US-31 menyusul
+    return {"nomor": baru.nomor, "status": baru.status, "verifikasi_foto": verifikasi}
