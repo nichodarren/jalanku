@@ -12,7 +12,8 @@ from jalanku.modules.statistik import rute
 KEJADIAN = "/api/statistik/kejadian"
 
 
-def _laporan(pelapor_id: int | None = None, keputusan_ai: str = "terverifikasi") -> L.Laporan:
+def _laporan(pelapor_id: int | None = None, keputusan_ai: str = "terverifikasi", simulasi: bool = False) -> L.Laporan:
+    """Laporan uji (data SIMULASI). ``simulasi=True`` meniru laporan dari ``python -m jalanku contoh-data``."""
     return L.buat_laporan(
         L.LaporanBaru(
             pelapor_id=pelapor_id,
@@ -25,7 +26,7 @@ def _laporan(pelapor_id: int | None = None, keputusan_ai: str = "terverifikasi")
             foto=[foto_bytes()],
             keputusan_ai=keputusan_ai,
             tingkat=L.TINGKAT_RUSAK if keputusan_ai == "terverifikasi" else None,
-            simulasi=True,
+            simulasi=simulasi,
         )
     )
 
@@ -132,3 +133,15 @@ def test_metrik_a3_kosong_bila_kurang_dari_5_laporan(klien):
     metrik = klien.get("/api/statistik").json()["metrik_a3"]
 
     assert metrik == {"n_laporan": 4, "persen_dibuka_pelapor": None, "rata_dukungan": None}
+
+
+def test_laporan_contoh_data_tidak_ikut_metrik_a3(klien):
+    # Review Nicho #96: laporan contoh-data tidak pernah dibuka pelapornya; bila ikut, persen A3 turun palsu.
+    for _ in range(5):
+        _laporan()
+    for _ in range(3):
+        _laporan(simulasi=True)
+
+    metrik = klien.get("/api/statistik").json()["metrik_a3"]
+
+    assert metrik["n_laporan"] == 5

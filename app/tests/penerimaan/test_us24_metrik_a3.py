@@ -23,7 +23,7 @@ def _laporan_milik(klien) -> L.Laporan:
             foto=[foto_bytes()],
             keputusan_ai="terverifikasi",
             tingkat=L.TINGKAT_RUSAK,
-            simulasi=True,
+            simulasi=False,  # laporan warga; simulasi=True khusus contoh-data
         )
     )
 
