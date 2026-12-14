@@ -6,7 +6,7 @@ export const rute = [
   {
     jalur: "#/admin/ai",
     judul: "Kinerja AI",
-    menu: true,
+    menu: false, // US-22 ditunda untuk v1.0.0 (CR #104).
     peran: ["admin"],
     tampil(wadah, param) {
       wadah.append(belumDibuat("Kinerja AI", "US-22", "M4", "Data: GET /api/admin/ai/metrik."));

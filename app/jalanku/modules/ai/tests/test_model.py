@@ -1,5 +1,7 @@
 """BR-07 per foto dan pratinjau HTTP pada gambar SIMULASI."""
 
+import asyncio
+
 import pytest
 
 from conftest import foto_bytes
@@ -21,6 +23,24 @@ def test_keputusan_foto(kelas, confidence, kemiripan, harap):
 
     keputusan, alasan = putuskan_foto(kelas, confidence, kemiripan, 0.80, 0.708)
     assert keputusan == harap and alasan
+
+
+def test_inferensi_pratinjau_di_luar_event_loop(buat_klien, monkeypatch):
+    klien = buat_klien("pelapor")
+    periksa_asli = layanan.periksa_foto
+    diperiksa = []
+
+    def periksa(data):
+        with pytest.raises(RuntimeError, match="no running event loop"):
+            asyncio.get_running_loop()
+        diperiksa.append(data)
+        return periksa_asli(data)
+
+    monkeypatch.setattr(layanan, "periksa_foto", periksa)
+    foto = foto_bytes()
+    respons = klien.post("/api/ai/periksa", files={"foto": ("simulasi.jpg", foto, "image/jpeg")})
+    assert respons.status_code == 200
+    assert diperiksa == [foto]
 
 
 def test_preview_dengan_model_asli(buat_klien):

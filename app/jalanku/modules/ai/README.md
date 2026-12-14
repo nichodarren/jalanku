@@ -11,13 +11,28 @@
 | **Kejadian** | — |
 | **Frontend** | `app/jalanku/web/modules/ai/ (halaman Kinerja AI untuk Admin)` |
 
+## Sumber model dan data latih
+
+Backbone EfficientNet-B0 memakai bobot pralatih ImageNet dari timm
+(`efficientnet_b0_ra-3dd342df.pth`), lalu diekspor ke ONNX untuk inferensi CPU.
+Lihat [kartu model timm](https://huggingface.co/timm/efficientnet_b0.ra_in1k)
+dan [lisensi Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+Kepala klasifikasi dan fitur referensi berasal dari pelatihan dengan arsip foto
+kondisi jalan tiga kelas milik tim JalanKu (`archive.zip` di Drive tim).
+Prosesnya tercatat di `jalanku-v0@0c726e1`, `app/ml/README.md` dan
+`app/ml/buat_notebook.py`. Rincian lisensi foto dan izin distribusi ulang
+masih perlu dikonfirmasi kepada pemilik data. Arsip foto disimpan di luar repo.
+
 ## Antarmuka publik
 
 Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci di `app/kontrak/modul.json`; endpoint di `app/kontrak/openapi.json` (lihat juga `/api/docs` saat server jalan). Mengubah yang sudah ada = change request (issue template *Change request*); menambah sesuatu yang opsional cukup PR biasa + `python -m jalanku kontrak --tulis`.
 
 ## Status pratinjau foto
 
-`POST /api/ai/periksa` menganalisis satu foto dengan EfficientNet-B0 ONNX dan kepala klasifikasi. Model dimuat sekali per proses. Jika model gagal dimuat atau `JALANKU_AI_AKTIF=0`, foto diarahkan ke Admin. Versi dan ambang efektif tersedia di `GET /api/ai/info`. Endpoint metrik dan ekspor masih stub.
+`POST /api/ai/periksa` menjalankan inferensi satu foto di thread pool agar event loop tetap bisa melayani permintaan lain. Model dimuat sekali per proses. Jika model gagal dimuat atau `JALANKU_AI_AKTIF=0`, foto diarahkan ke Admin. Versi dan ambang efektif tersedia di `GET /api/ai/info`.
+
+Menu Kinerja AI disembunyikan untuk v1.0.0 (CR #104). Rute Admin tetap terdaftar. Endpoint metrik dan ekspor masih stub.
 
 ## Pekerjaan
 
