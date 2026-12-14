@@ -49,7 +49,15 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
-- The bottom bar now holds at most five items: four role-based main pages plus a "Lainnya" (more) panel for the rest, with short labels on narrow screens, so nothing is cut off at 360 px for any role.
+- Redesigned the whole interface after Apple's Human Interface Guidelines and rechecked it against WCAG 2.2 AA (axe-core `wcag22aa`: 0 violations on every core page, light and dark, 390 and 1280 px):
+  - design tokens for light, dark and increased-contrast themes using Apple system colours in their increased-contrast variants, a system-font type scale, 4 px spacing, continuous radii, layered shadows and a frosted-glass material whose opacity is computed for the worst case;
+  - a floating glass tab bar with at most five destinations per role and no overflow menu (replaces the "Lainnya" panel from #98); "Lapor" is an action button on the map, in My reports and in the wide-screen header, not a tab;
+  - full-screen map with an Aktif | Selesai segment, glass map controls, keyboard-operable markers, neutral numbered clusters with a severity ring, and one non-modal panel that switches between summary + legend, a report preview and an accessible list view; filters open in a bottom sheet;
+  - report flow in three steps ("Langkah N dari 3") with separate camera and gallery buttons, per-photo AI hints, a fixed centre pin, a "check your answers" summary and a designed confirmation screen with the report number and what happens next;
+  - report detail with a swipeable photo gallery (before | after), a next-actor status note, iOS-style info rows, directions link and a status timeline that also shows upcoming steps;
+  - status and damage level always shown as colour + icon + label with the same badges on every page; skeleton loading, empty states, error states, an offline banner and a permanent live region for announcements;
+  - Lucide icons (ISC) as an SVG sprite, a new app icon with PNG and maskable icons for installation, and service-worker caching of static files for offline start;
+  - interface copy now addresses users as "Anda", with labels in sentence case.
 - `python -m jalanku contoh-data` stops with a clear message and exit code 1 when region data has not been set up (#33).
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).

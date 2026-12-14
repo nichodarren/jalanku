@@ -1,8 +1,25 @@
 // Service worker: cache kerangka aplikasi (bukan data API). Pemilik: M1.
 // Naikkan VERSI setiap kali daftar berkas inti berubah.
-const VERSI = "jalanku-v0.1.0";
-const INTI = ["/", "/index.html", "/app.js", "/shared/gaya.css", "/shared/api.js", "/shared/ui.js",
-  "/vendor/leaflet/leaflet.js", "/vendor/leaflet/leaflet.css"];
+// Strategi: jaringan dulu supaya kode terbaru selalu dipakai saat online; salinan terakhir setiap berkas
+// statis disimpan, jadi tampilan tetap terbuka saat sinyal hilang (data API tidak di-cache).
+const VERSI = "jalanku-v1.0.0";
+const INTI = [
+  "/",
+  "/index.html",
+  "/app.js",
+  "/manifest.webmanifest",
+  "/shared/gaya.css",
+  "/shared/api.js",
+  "/shared/ui.js",
+  "/shared/konstanta.js",
+  "/shared/peta-dasar.js",
+  "/vendor/lucide/ikon.svg",
+  "/vendor/leaflet/leaflet.js",
+  "/vendor/leaflet/leaflet.css",
+  "/vendor/markercluster/leaflet.markercluster.js",
+  "/vendor/markercluster/MarkerCluster.css",
+  "/ikon/ikon.svg",
+];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSI).then((c) => c.addAll(INTI))));
 self.addEventListener("activate", (e) =>
@@ -11,6 +28,15 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-  // Jaringan dulu, cache bila offline: kode terbaru selalu dipakai saat online.
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  e.respondWith(
+    fetch(e.request)
+      .then((respons) => {
+        if (respons.ok) {
+          const salinan = respons.clone();
+          caches.open(VERSI).then((c) => c.put(e.request, salinan));
+        }
+        return respons;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true })),
+  );
 });

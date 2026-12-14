@@ -1,11 +1,15 @@
-// Kerangka aplikasi: router hash + navigasi. Pemilik: M1.
+// Kerangka aplikasi: router hash, navigasi per peran, bar atas, dan keadaan koneksi. Pemilik: M1.
 // Setiap modul frontend ada di /modules/<modul>/index.js dan mengekspor `rute`:
-//   export const rute = [{ jalur: "#/peta", judul: "Peta", menu: true, peran: null, tampil(wadah, param) {...} }]
+//   export const rute = [{ jalur: "#/peta", judul: "Peta", menu: true, peran: null, tampil(wadah, param, sesi) {...} }]
 // `peran`: null = semua orang; ["admin"] = hanya peran itu (pengecekan sesungguhnya tetap di server).
 // Menambah modul frontend = tambahkan import di DAFTAR_MODUL (perubahan file milik M1, lewat PR).
+//
+// Navigasi mengikuti Apple HIG (Tab bars): bar tab berisi paling banyak 5 tujuan per peran (TAB_PERAN), tanpa
+// menu "Lainnya"; "Lapor" adalah aksi (tombol di Peta, Laporan Saya, dan bar atas layar lebar), bukan tab.
+// Tujuan lain (Riwayat, Kanal instansi, Laporan Saya untuk staf) dicapai dari Peta atau halaman Akun.
 
 import { api } from "/shared/api.js";
-import { el, kosongkan } from "/shared/ui.js";
+import { el, ikon, keadaanKosong, kosongkan, tutupSemuaLembar, umumkan } from "/shared/ui.js";
 
 import * as akun from "/modules/akun/index.js";
 import * as pelaporan from "/modules/pelaporan/index.js";
@@ -24,98 +28,191 @@ const RUTE_AWAL = "#/peta";
 
 export const sesi = { pengguna: null };
 
-async function muatPengguna() {
-  try {
-    sesi.pengguna = await api.get("/api/akun/saya");
-  } catch {
-    sesi.pengguna = null;
-  }
-  const status = document.getElementById("status-akun");
-  status.textContent = sesi.pengguna ? `${sesi.pengguna.nama} (${sesi.pengguna.peran})` : "Belum masuk";
+// --- Struktur navigasi ---------------------------------------------------------------------------
+
+/** Tujuan bar tab per peran, maksimal 5. Halaman kerja staf di depan, lalu peta. */
+const MAKS_TAB = 5;
+const TAB_PERAN = {
+  tamu: ["#/peta", "#/statistik", "#/masuk"],
+  pelapor: ["#/peta", "#/saya", "#/statistik", "#/kabar", "#/masuk"],
+  admin: ["#/admin", "#/peta", "#/statistik", "#/kabar", "#/masuk"],
+  petugas: ["#/petugas", "#/peta", "#/kabar", "#/masuk"],
+};
+
+/** Label tab ≤ 10 karakter (muat 72 px di layar 360 px) + ikon. Judul halaman tetap lengkap. */
+const TAB = {
+  "#/peta": { label: "Peta", ikon: "map" },
+  "#/saya": { label: "Laporan", ikon: "clipboard-list" },
+  "#/statistik": { label: "Statistik", ikon: "chart-column" },
+  "#/kabar": { label: "Kabar", ikon: "bell" },
+  "#/masuk": { label: "Akun", ikon: "circle-user-round" },
+  "#/admin": { label: "Antrean", ikon: "inbox" },
+  "#/petugas": { label: "Tugas", ikon: "hard-hat" },
+};
+
+/** Rute di luar bar tab menandai tab induknya. Rute detail mengikuti tab yang terakhir dibuka. */
+const INDUK_TAB = {
+  "#/riwayat": "#/peta",
+  "#/saya": "#/masuk", // staf membuka Laporan Saya dari halaman Akun
+  "#/lapor": "#/peta",
+  "#/admin/instansi": "#/masuk",
+  "#/admin/ai": "#/masuk",
+  "#/verifikasi/:token": "#/masuk",
+};
+
+/** Tata letak per rute (body[data-tata]): peta = layar penuh, lebar = 1120 px, alur = tanpa bar tab. */
+const TATA = {
+  "#/peta": "peta",
+  "#/riwayat": "peta",
+  "#/lapor": "alur",
+  "#/statistik": "lebar",
+  "#/admin": "lebar",
+  "#/petugas": "lebar",
+  "#/admin/instansi": "lebar",
+  "#/laporan/:nomor": "lebar",
+};
+
+/** Halaman yang dibuka dari halaman lain: bar atas memberi tombol Kembali. */
+const BERKEMBALI = new Set(["#/laporan/:nomor", "#/admin/instansi", "#/admin/ai", "#/verifikasi/:token"]);
+
+function peranKini() {
+  return sesi.pengguna?.peran && TAB_PERAN[sesi.pengguna.peran] ? sesi.pengguna.peran : "tamu";
 }
 
 function bolehLihat(r) {
   return !r.peran || (sesi.pengguna && r.peran.includes(sesi.pengguna.peran));
 }
 
-// Layar sempit: bar bawah berisi paling banyak MAKS_BAR item (4 menu + "Lainnya"); sisanya di panel.
-// Yang masuk bar dipilih menurut PRIORITAS_BAR (halaman kerja petugas/Admin dulu, lalu alur warga).
-const MAKS_BAR = 5;
-const PRIORITAS_BAR = ["#/petugas", "#/admin", "#/peta", "#/lapor", "#/saya", "#/kabar"];
-// Label pendek untuk bar sempit saja (360 px); panel dan layar lebar tetap memakai judul lengkap.
-const JUDUL_BAR = { "#/saya": "Laporanku", "#/petugas": "Tugas" };
+// --- Sesi & kabar belum dibaca --------------------------------------------------------------------
 
-function bagiMenu(menu) {
-  if (menu.length <= MAKS_BAR) return { bar: menu, lainnya: [] };
-  const peringkat = (r) => (PRIORITAS_BAR.includes(r.jalur) ? PRIORITAS_BAR.indexOf(r.jalur) : PRIORITAS_BAR.length);
-  const bar = [...menu].sort((a, b) => peringkat(a) - peringkat(b)).slice(0, MAKS_BAR - 1);
-  return { bar, lainnya: menu.filter((r) => !bar.includes(r)) };
-}
+let jumlahKabarBaru = 0;
+let kabarDiperbarui = 0;
 
-function tautanMenu(r, hash) {
-  const aktif = hash.startsWith(r.jalur);
-  const pendek = JUDUL_BAR[r.jalur];
-  const label = pendek
-    ? [el("span", { class: "judul-panjang" }, r.judul), el("span", { class: "judul-pendek" }, pendek)]
-    : [r.judul];
-  return el("a", { href: r.jalur, class: aktif ? "aktif" : "", "aria-current": aktif ? "page" : null }, ...label);
-}
-
-function tutupLainnya({ fokusKeTombol = false } = {}) {
-  const panel = document.getElementById("nav-lainnya");
-  const tombol = document.getElementById("tombol-lainnya");
-  if (!panel?.classList.contains("terbuka")) return;
-  panel.classList.remove("terbuka");
-  tombol.setAttribute("aria-expanded", "false");
-  if (fokusKeTombol) tombol.focus();
-}
-
-function gambarNavigasi() {
-  const nav = document.getElementById("navigasi");
-  kosongkan(nav);
-  const hash = location.hash || RUTE_AWAL;
-  const { bar, lainnya } = bagiMenu(SEMUA_RUTE.filter((r) => r.menu && bolehLihat(r)));
-  nav.append(...bar.map((r) => tautanMenu(r, hash)));
-  if (lainnya.length) {
-    const panel = el("div", { id: "nav-lainnya" }, ...lainnya.map((r) => tautanMenu(r, hash)));
-    const tombol = el(
-      "button",
-      {
-        type: "button",
-        id: "tombol-lainnya",
-        "aria-expanded": "false",
-        "aria-controls": "nav-lainnya",
-        onclick() {
-          const buka = !panel.classList.contains("terbuka");
-          panel.classList.toggle("terbuka", buka);
-          tombol.setAttribute("aria-expanded", String(buka));
-          if (buka) panel.querySelector("a")?.focus();
-        },
-      },
-      "Lainnya",
-    );
-    // menu aktif yang ada di panel tetap ditandai lewat tombolnya
-    if (panel.querySelector("a.aktif")) tombol.classList.add("aktif");
-    nav.append(tombol, panel);
+async function muatPengguna() {
+  try {
+    sesi.pengguna = await api.get("/api/akun/saya");
+  } catch {
+    sesi.pengguna = null;
   }
-  // Cadangan bila label tetap tidak muat: bar bisa digeser, pastikan menu aktif kelihatan.
-  nav.querySelector(":scope > a.aktif")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  kabarDiperbarui = 0;
 }
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") tutupLainnya({ fokusKeTombol: true });
+async function perbaruiKabar() {
+  if (!sesi.pengguna || Date.now() - kabarDiperbarui < 30000) return;
+  kabarDiperbarui = Date.now();
+  try {
+    const kabar = await api.get("/api/notifikasi");
+    jumlahKabarBaru = kabar.filter((k) => !k.dibaca).length;
+  } catch {
+    jumlahKabarBaru = 0;
+  }
+  gambarLencanaKabar();
+}
+
+window.addEventListener("jalanku:kabar-berubah", (e) => {
+  jumlahKabarBaru = Number(e.detail?.belum ?? jumlahKabarBaru);
+  kabarDiperbarui = Date.now();
+  gambarLencanaKabar();
 });
-document.addEventListener("click", (e) => {
-  // klik di luar panel, atau memilih salah satu menunya, menutup panel
-  if (e.target.closest?.("#tombol-lainnya")) return;
-  if (!e.target.closest?.("#nav-lainnya") || e.target.closest("a")) tutupLainnya();
-});
+
+function gambarLencanaKabar() {
+  for (const tautan of document.querySelectorAll('a[data-tab="#/kabar"]')) {
+    tautan.querySelector(".lencana-angka")?.remove();
+    const label = jumlahKabarBaru ? `Kabar, ${jumlahKabarBaru} belum dibaca` : null;
+    if (label) tautan.setAttribute("aria-label", label);
+    else tautan.removeAttribute("aria-label");
+    if (jumlahKabarBaru && tautan.closest("#bar-tab")) {
+      tautan.append(el("span", { class: "lencana-angka", "aria-hidden": "true" }, jumlahKabarBaru > 99 ? "99+" : String(jumlahKabarBaru)));
+    }
+  }
+}
+
+// --- Navigasi ---------------------------------------------------------------------------------------
+
+let tabTerakhir = RUTE_AWAL;
+
+/** Tab yang aktif untuk sebuah rute (null bila tidak ada yang cocok di bar peran ini). */
+function tabAktif(jalur, daftarTab) {
+  if (!jalur) return null;
+  if (daftarTab.includes(jalur)) return jalur;
+  const induk = INDUK_TAB[jalur];
+  if (induk && daftarTab.includes(induk)) return induk;
+  return daftarTab.includes(tabTerakhir) ? tabTerakhir : null;
+}
+
+function tautanTab(jalur, aktif) {
+  const t = TAB[jalur];
+  const label = jalur === "#/masuk" && !sesi.pengguna ? "Masuk" : t.label;
+  return el(
+    "a",
+    { href: jalur, "data-tab": jalur, "aria-current": jalur === aktif ? "page" : null },
+    ikon(t.ikon),
+    el("span", {}, label),
+  );
+}
+
+function gambarNavigasi(jalur) {
+  const daftar = TAB_PERAN[peranKini()].slice(0, MAKS_TAB);
+  const aktif = tabAktif(jalur, daftar);
+  if (daftar.includes(jalur)) tabTerakhir = jalur;
+  const bar = document.getElementById("bar-tab");
+  const lebar = document.getElementById("nav-lebar");
+  kosongkan(bar);
+  kosongkan(lebar);
+  bar.append(...daftar.map((j) => tautanTab(j, aktif)));
+  lebar.append(...daftar.map((j) => tautanTab(j, aktif)));
+  gambarLencanaKabar();
+}
+
+// --- Bar atas: tombol kembali, judul ringkas saat digulir, aksi layar lebar ------------------------
+
+let pengamatJudul = null;
+const tumpukan = [];
+
+function kembali() {
+  if (tumpukan.length > 1) history.back();
+  else location.hash = tabTerakhir || RUTE_AWAL;
+}
+
+function gambarBarAtas(jalur, berkembali) {
+  const bar = document.getElementById("bar-atas");
+  const kiri = document.getElementById("bar-atas-kiri");
+  const kanan = document.getElementById("bar-atas-kanan");
+  kosongkan(kiri);
+  kosongkan(kanan);
+  bar.classList.remove("tergulir");
+  document.getElementById("bar-atas-judul").textContent = "";
+  if (berkembali) {
+    kiri.append(
+      el("button", { type: "button", class: "tombol-bulat kaca", "aria-label": "Kembali", onclick: kembali }, ikon("chevron-left")),
+    );
+  }
+  if (jalur !== "#/lapor") {
+    kanan.append(el("a", { href: "#/lapor", class: "tombol utama kecil aksi-lebar" }, ikon("camera"), "Lapor"));
+  }
+}
+
+/** Judul besar menggulir keluar → judul ringkas muncul di bar atas berlatar kaca (pola iOS). */
+function pantauJudul(wadah, aktif) {
+  pengamatJudul?.disconnect();
+  const bar = document.getElementById("bar-atas");
+  const h1 = wadah.querySelector("h1");
+  if (!aktif || !h1 || !("IntersectionObserver" in window)) return;
+  document.getElementById("bar-atas-judul").textContent = h1.textContent;
+  pengamatJudul = new IntersectionObserver(
+    ([e]) => bar.classList.toggle("tergulir", !e.isIntersecting && e.boundingClientRect.top < 0),
+    { rootMargin: "-56px 0px 0px 0px" },
+  );
+  pengamatJudul.observe(h1);
+}
+
+// --- Router -----------------------------------------------------------------------------------------
 
 function cocokkan(hash) {
   // "#/laporan/JK-00001" cocok dengan jalur "#/laporan/:nomor"
+  const bagian = hash.split("?")[0].split("/");
   for (const r of SEMUA_RUTE) {
     const pola = r.jalur.split("/");
-    const bagian = hash.split("/");
     if (pola.length !== bagian.length) continue;
     const param = {};
     if (pola.every((p, i) => (p.startsWith(":") ? ((param[p.slice(1)] = decodeURIComponent(bagian[i])), true) : p === bagian[i]))) {
@@ -125,38 +222,132 @@ function cocokkan(hash) {
   return null;
 }
 
-async function tampilkan() {
-  const hash = location.hash || RUTE_AWAL;
-  const wadah = document.getElementById("isi");
-  kosongkan(wadah);
-  gambarNavigasi();
-  const hasil = cocokkan(hash);
-  if (!hasil) {
-    wadah.append(el("h1", {}, "Halaman tidak ditemukan"), el("p", {}, el("a", { href: RUTE_AWAL }, "Kembali ke peta")));
-    return;
+const posisiGulir = new Map();
+
+function catatPerjalanan(hash) {
+  // Mundur = kembali ke halaman sebelum yang terakhir; posisi gulir halaman itu dipulihkan.
+  if (tumpukan.length > 1 && tumpukan.at(-2) === hash) {
+    tumpukan.pop();
+    return "mundur";
   }
-  if (!bolehLihat(hasil.r)) {
-    wadah.append(el("h1", {}, "Perlu masuk"), el("p", {}, el("a", { href: "#/masuk" }, "Masuk dulu")));
-    return;
-  }
-  document.title = `${hasil.r.judul} · JalanKu`;
-  try {
-    await hasil.r.tampil(wadah, hasil.param, sesi);
-  } catch (galat) {
-    wadah.append(el("p", { class: "galat", role: "alert" }, galat.message || String(galat)));
-  }
-  wadah.focus({ preventScroll: true }); // fokus untuk pembaca layar tanpa membuat halaman melompat
+  tumpukan.push(hash);
+  if (tumpukan.length > 50) tumpukan.shift();
+  return "maju";
 }
 
-window.addEventListener("hashchange", tampilkan);
+function halamanKhusus(wadah, { judul, ikonNama, teks, aksi }) {
+  wadah.append(
+    el("h1", { class: "sr-only" }, judul),
+    keadaanKosong({ ikon: ikonNama, judul, teks, aksi, tingkat: "p" }),
+  );
+}
+
+async function tampilkan(arah = "maju") {
+  const hash = location.hash || RUTE_AWAL;
+  const wadah = document.getElementById("isi");
+  tutupSemuaLembar();
+  kosongkan(wadah);
+  wadah.classList.remove("masuk");
+
+  const hasil = cocokkan(hash);
+  const jalur = hasil?.r.jalur ?? null;
+  const tata = TATA[jalur] || "baca";
+  const berkembali = BERKEMBALI.has(jalur);
+  document.body.dataset.tata = tata;
+  document.body.toggleAttribute("data-kembali", berkembali);
+  gambarNavigasi(jalur);
+  gambarBarAtas(jalur, berkembali);
+
+  if (!hasil) {
+    document.title = "Halaman tidak ditemukan · JalanKu";
+    halamanKhusus(wadah, {
+      judul: "Halaman tidak ditemukan",
+      ikonNama: "map-pin",
+      teks: "Alamat ini tidak ada di JalanKu. Mungkin tautannya keliru atau halamannya sudah dipindah.",
+      aksi: el("a", { href: RUTE_AWAL, class: "tombol utama" }, "Kembali ke peta"),
+    });
+  } else if (!bolehLihat(hasil.r)) {
+    document.title = `${hasil.r.judul} · JalanKu`;
+    halamanKhusus(wadah, {
+      judul: sesi.pengguna ? "Halaman ini untuk peran lain" : "Masuk untuk membuka halaman ini",
+      ikonNama: "lock",
+      teks: sesi.pengguna
+        ? "Akun Anda tidak punya akses ke halaman ini."
+        : "Halaman ini memerlukan akun. Melihat peta dan statistik tidak perlu masuk.",
+      aksi: sesi.pengguna ? el("a", { href: RUTE_AWAL, class: "tombol" }, "Kembali ke peta") : el("a", { href: "#/masuk", class: "tombol utama" }, "Masuk"),
+    });
+  } else {
+    document.title = `${hasil.r.judul} · JalanKu`;
+    try {
+      await hasil.r.tampil(wadah, hasil.param, sesi);
+    } catch (galat) {
+      wadah.append(
+        keadaanKosong({
+          ikon: "circle-alert",
+          judul: "Halaman gagal dimuat",
+          teks: galat?.message || String(galat),
+          aksi: el("button", { type: "button", class: "utama", onclick: () => tampilkan() }, ikon("refresh-cw"), "Coba lagi"),
+        }),
+      );
+    }
+  }
+  if ((location.hash || RUTE_AWAL) !== hash) return; // pengguna sudah pindah halaman lagi
+
+  window.scrollTo(0, arah === "mundur" ? posisiGulir.get(hash) || 0 : 0);
+  // Fokus ke judul halaman: terbukti paling jelas bagi pengguna pembaca layar setelah pindah rute.
+  const judul = wadah.querySelector("h1");
+  if (judul) {
+    judul.setAttribute("tabindex", "-1");
+    judul.focus({ preventScroll: true });
+  } else {
+    wadah.focus({ preventScroll: true });
+  }
+  void wadah.offsetWidth; // mulai ulang animasi masuk
+  wadah.classList.add("masuk");
+  pantauJudul(wadah, tata !== "peta");
+  perbaruiKabar();
+}
+
+window.addEventListener("hashchange", (e) => {
+  posisiGulir.set(new URL(e.oldURL).hash || RUTE_AWAL, window.scrollY);
+  tampilkan(catatPerjalanan(location.hash || RUTE_AWAL));
+});
+
 window.addEventListener("jalanku:akun-berubah", async () => {
   await muatPengguna();
   tampilkan();
 });
+
+// --- Koneksi: banner tetap yang menyebut apa yang masih berfungsi ---------------------------------
+
+function gambarKoneksi() {
+  let banner = document.getElementById("banner-koneksi");
+  if (navigator.onLine) {
+    if (banner) {
+      banner.remove();
+      umumkan("Koneksi internet kembali.");
+    }
+    return;
+  }
+  if (!banner) {
+    banner = el(
+      "div",
+      { id: "banner-koneksi", class: "banner-koneksi kaca", role: "status" },
+      ikon("wifi-off"),
+      "Tidak ada koneksi internet. Data terbaru belum bisa dimuat.",
+    );
+    document.body.append(banner);
+  }
+}
+
+window.addEventListener("online", gambarKoneksi);
+window.addEventListener("offline", gambarKoneksi);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
 await muatPengguna();
+tumpukan.push(location.hash || RUTE_AWAL);
+if (!navigator.onLine) gambarKoneksi();
 tampilkan();
