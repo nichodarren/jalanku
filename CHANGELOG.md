@@ -43,6 +43,8 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Officers can sort their list by the BR-05 priority score (`urut=prioritas`); the score and its formula are shown on the officer page (US-20, #88).
 - Production Dockerfile and a CI workflow that builds the image and smoke-tests the health check and data volume (TS-03, #64).
 - `python -m jalanku backup` writes a SQLite snapshot and the photos into a ZIP archive under `<JALANKU_DATA>/backup/` (TS-03, #87).
+- Reporters can appeal an AI rejection once per report with `POST /api/laporan/{nomor}/banding`; the report returns to awaiting verification at the top of the Admin queue, and other users get 404 so the rejection does not leak (US-13, #65).
+- `POST /api/statistik/kejadian` records anonymous `buka_status` events (no user id, at most 30 per minute per IP), and `GET /api/statistik` gains an optional `metrik_a3` field with the share of reports opened by their reporter and the average support per report (US-24, FR-STAT-02, #96).
 
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
@@ -52,6 +54,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).
 - The map endpoint fetches support counts for all points in one query instead of one query per report (CR #23, #94).
+- The `dev` extra includes `pytest-playwright` for browser system tests, which run separately with `pytest -m sistem` and are excluded from the default test run (#69).
 
 ### Fixed
 - Bug and change-request issue templates did not appear because comma-containing labels were unquoted (#30).
