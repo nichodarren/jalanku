@@ -149,7 +149,7 @@ def dukung_laporan(pengguna: Pengguna, nomor: str) -> HasilDukung:
             raise TidakDitemukan("Laporan tidak ditemukan.")
         raise Konflik("Laporan ini tidak bisa didukung (sudah selesai, ditolak, atau digabung).")
     if lap.pelapor_id == pengguna.id:
-        raise Konflik("Ini laporanmu sendiri.")
+        raise Konflik("Ini laporan Anda sendiri.")
     batasi(f"dukung:{pengguna.id}", BATAS_DUKUNG_PER_JAM, JENDELA_DETIK, "Batas 60 dukungan per jam tercapai.")
     baru = tambah_dukungan(lap.id, pengguna.id)
     return HasilDukung(lap.nomor, jumlah_dukungan(lap.id), baru)
@@ -177,10 +177,10 @@ def laporan_saya(pengguna: Pengguna) -> list[ItemLaporanSaya]:
 
 def _pesan(laporan: Laporan, instansi: Instansi) -> str:
     if laporan.status == STATUS_BELUM:
-        return f"Terima kasih! Laporanmu sudah diteruskan ke {instansi.nama_pendek}."
+        return f"Terima kasih! Laporan Anda sudah diteruskan ke {instansi.nama_pendek}."
     if laporan.status == STATUS_DITOLAK:
-        return "AI menilai jalan ini masih baik, jadi laporan tidak diteruskan. Kamu bisa mengajukan banding sekali."
-    return "Terima kasih! Laporanmu sedang diperiksa Admin sebelum diteruskan."
+        return "AI menilai jalan ini masih baik, jadi laporan tidak diteruskan. Anda bisa mengajukan banding sekali."
+    return "Terima kasih! Laporan Anda sedang diperiksa Admin sebelum diteruskan."
 
 
 def kirim_laporan(

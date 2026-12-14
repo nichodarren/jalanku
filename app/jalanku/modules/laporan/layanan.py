@@ -385,7 +385,7 @@ def _cek_syarat(
     Data kurang/salah → ``TidakValid`` (400); keadaan laporan tidak memungkinkan → ``Konflik`` (409).
     """
     if laporan.status == STATUS_MENUNGGU and ke == STATUS_BELUM and tingkat not in URUTAN_TINGKAT:
-        raise TidakValid("Pilih tingkat kerusakan: Kurang Baik atau Rusak.")
+        raise TidakValid("Pilih tingkat kerusakan: Kurang baik atau Rusak.")
     if ke == STATUS_DITOLAK and len(catatan) < MIN_ALASAN:
         raise TidakValid(f"Alasan penolakan wajib diisi (minimal {MIN_ALASAN} karakter).")
     if (

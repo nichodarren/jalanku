@@ -172,7 +172,7 @@ def wajib_peran(*peran: str):
 
     def _cek(pengguna: Pengguna = Depends(wajib_terverifikasi)) -> Pengguna:
         if pengguna.peran not in peran:
-            raise TidakBerhak("Kamu tidak punya akses ke fitur ini.")
+            raise TidakBerhak("Anda tidak punya akses ke fitur ini.")
         return pengguna
 
     return _cek
