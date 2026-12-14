@@ -22,7 +22,7 @@ Sudah aktif: `GET /api/statistik` + halaman `#/statistik` (US-23), `POST /api/st
 ## Pekerjaan
 
 - [x] US-23: median jam terverifikasi → sedang dikerjakan / → selesai per instansi; null bila n < 5
-- [x] US-24: `POST /api/statistik/kejadian` (buka_status, tanpa identitas, BR-06, 30/menit per IP) + dua metrik A3 di `metrik_a3`; penyebut dari `laporan.cari_laporan` (tanpa pelanggan kejadian baru); test `tests/test_metrik_a3.py`
+- [x] US-24: `POST /api/statistik/kejadian` (buka_status, tanpa identitas, BR-06, 30/menit per IP) + dua metrik A3 di `metrik_a3`; penyebut dari `laporan.cari_laporan` (tanpa pelanggan kejadian baru), laporan `contoh-data` (`simulasi=True`) tidak ikut A3 dan persen AI; test `tests/test_metrik_a3.py`
 
 ## Cara kerja di modul ini
 

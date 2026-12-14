@@ -67,7 +67,9 @@ def statistik(hari: int = 30) -> dict:
     batas = ke_datetime(sekarang()) - timedelta(days=hari)
     semua = cari_laporan(batas=SEMUA_LAPORAN)
 
-    dalam_periode = [lap for lap in semua if ke_datetime(lap.dibuat_pada) >= batas]
+    # Persen AI dan metrik A3 hanya dari laporan nyata: laporan `contoh-data` (simulasi=True) tidak pernah
+    # dibuka pelapornya dan keputusan AI-nya dibuat-buat, jadi akan membelokkan angka di laporan/PKM.
+    dalam_periode = [lap for lap in semua if not lap.simulasi and ke_datetime(lap.dibuat_pada) >= batas]
     otomatis = sum(1 for lap in dalam_periode if lap.keputusan_ai in KEPUTUSAN_OTOMATIS)
     persen_ai = round(100 * otomatis / len(dalam_periode), 1) if dalam_periode else None
 
