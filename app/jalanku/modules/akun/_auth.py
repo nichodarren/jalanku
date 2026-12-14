@@ -15,6 +15,9 @@ from . import _email, layanan
 from .tipe import Pengguna
 
 _hasher = PasswordHasher()
+# Pembanding untuk email tak dikenal atau akun tanpa password: argon2 tetap berjalan sekali, sehingga waktu
+# respons masuk tidak membocorkan apakah email terdaftar (review #79). Nilainya acak dan tidak disimpan.
+_HASH_DUMMY = _hasher.hash(secrets.token_urlsafe(32))
 _DILARANG_EMAIL = frozenset("@<>(),;:")
 
 
@@ -114,9 +117,10 @@ def masuk(email: str, password: str, ip: str) -> tuple[Pengguna, str]:
             "SELECT * FROM akun_pengguna WHERE email=? AND dihapus_pada IS NULL", (email.strip().lower(),)
         ).fetchone()
     cocok = False
-    if row and row["password_hash"]:
-        with suppress(InvalidHashError, VerificationError):
-            cocok = _hasher.verify(row["password_hash"], password)
+    ada_sandi = bool(row and row["password_hash"])
+    with suppress(InvalidHashError, VerificationError):
+        # `and ada_sandi`: tebakan yang kebetulan cocok dengan hash dummy tetap gagal.
+        cocok = _hasher.verify(row["password_hash"] if ada_sandi else _HASH_DUMMY, password) and ada_sandi
     with transaksi() as kon:
         kon.execute("DELETE FROM akun_gagal_masuk WHERE waktu<=?", (batas,))
         _cek_batas(kon, kunci, batas)

@@ -18,8 +18,11 @@ def _jam(iso: str, jam: float) -> str:
     return (ke_datetime(iso) + timedelta(hours=jam)).isoformat(timespec="seconds")
 
 
-def _laporan(instansi_id: str = "SUDIN_JP", keputusan_ai: str = "terverifikasi") -> L.Laporan:
-    """Laporan SIMULASI; ``terverifikasi`` = langsung belum_dikerjakan dengan diverifikasi_pada = sekarang()."""
+def _laporan(instansi_id: str = "SUDIN_JP", keputusan_ai: str = "terverifikasi", simulasi: bool = False) -> L.Laporan:
+    """Laporan uji (data SIMULASI); ``terverifikasi`` = langsung belum_dikerjakan, diverifikasi_pada = sekarang().
+
+    ``simulasi=True`` meniru laporan dari ``python -m jalanku contoh-data``.
+    """
     return L.buat_laporan(
         L.LaporanBaru(
             pelapor_id=None,
@@ -32,7 +35,7 @@ def _laporan(instansi_id: str = "SUDIN_JP", keputusan_ai: str = "terverifikasi")
             foto=[foto_bytes()],
             keputusan_ai=keputusan_ai,
             tingkat=L.TINGKAT_RUSAK if keputusan_ai == "terverifikasi" else None,
-            simulasi=True,
+            simulasi=simulasi,
         )
     )
 
@@ -145,10 +148,22 @@ def test_persen_diputuskan_ai(klien):
     assert klien.get("/api/statistik").json()["persen_diputuskan_ai"] == 75.0
 
 
+def test_persen_diputuskan_ai_tanpa_laporan_contoh_data(klien):
+    # Review Nicho #96: laporan contoh-data (simulasi=True) tidak boleh membelokkan angka untuk laporan/PKM.
+    atur_waktu(T0)
+    _laporan(keputusan_ai="perlu_admin")
+    _laporan(keputusan_ai="terverifikasi", simulasi=True)
+    _laporan(keputusan_ai="terverifikasi", simulasi=True)
+
+    assert klien.get("/api/statistik").json()["persen_diputuskan_ai"] == 0.0
+
+
 def test_statistik_publik_tanpa_data_pelapor(klien, buat_klien):
     atur_waktu(T0)
     _laporan()
     for k in (klien, buat_klien("pelapor"), buat_klien("admin")):
         r = k.get("/api/statistik")
         assert r.status_code == 200
-        assert "pelapor" not in r.text and "@" not in r.text
+        # Tidak ada data pribadi: id pelapor, email, atau nama. (Nama field metrik A3 boleh memuat kata
+        # "pelapor", mis. persen_dibuka_pelapor, karena isinya angka agregat.)
+        assert "pelapor_id" not in r.text and "@" not in r.text and 'nama"' not in r.text

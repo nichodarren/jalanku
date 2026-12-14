@@ -1,6 +1,10 @@
 """Alur HTTP US-01 diadaptasi dari MVP Yosua, menggunakan SMTP tiruan."""
 
+from contextlib import closing
+
 import pytest
+
+from jalanku.core import koneksi
 
 DATA = {"nama": "A", "email": " A@uji.test ", "password": "sandi-uji-123", "setuju_privasi": True}
 LOGIN = {"email": "a@uji.test", "password": DATA["password"]}
@@ -54,6 +58,17 @@ def test_daftar_verifikasi_masuk_keluar(klien, surat):
 )
 def test_validasi_daftar(klien, perubahan, kode):
     assert klien.post(AKUN + "daftar", json=DATA | perubahan).status_code == kode
+
+
+def test_daftar_tanpa_setuju_privasi_tidak_menyimpan_apa_pun(klien, surat):
+    """setuju_privasi=false ditolak 400 sebelum akun, token, atau email verifikasi dibuat."""
+    respons = klien.post(AKUN + "daftar", json=DATA | {"setuju_privasi": False})
+    assert respons.status_code == 400
+    assert "kebijakan privasi" in respons.json()["detail"]
+    with closing(koneksi()) as kon:
+        assert kon.execute("SELECT COUNT(*) FROM akun_pengguna").fetchone()[0] == 0
+        assert kon.execute("SELECT COUNT(*) FROM akun_token").fetchone()[0] == 0
+    assert surat == []
 
 
 def test_batas_per_ip_dan_pemulihan(klien, surat):

@@ -54,7 +54,18 @@ Indeks spasial digunakan kembali selama path dan waktu modifikasi file sama.
 
 `GET /api/wilayah` menyajikan GeoJSON tersebut, termasuk atribusinya. Untuk server publik, gunakan data yang
 berizin untuk didistribusikan. Simpan data GADM untuk pengujian lokal sesuai [ketentuan GADM](https://gadm.org/license.html).
-Data hilang atau rusak menghasilkan galat 503. Perubahan kanal instansi dijadwalkan pada US-26.
+Data hilang atau rusak menghasilkan galat 503.
+
+## Kanal resmi instansi (US-26)
+
+Admin mengubah kanal di halaman `#/admin/instansi` atau lewat `PATCH /api/admin/instansi/{instansi_id}` dengan
+`kanal_nama` dan/atau `kanal_url`. Field yang tidak dikirim tidak berubah. Tautan wajib `http://` atau `https://`
+dengan nama situs, tanpa `@` dan tanpa spasi; selain itu 400. Body kosong atau nama kanal kosong juga 400. Instansi
+tak dikenal 404, belum masuk 401, bukan Admin 403. Nilai yang sama dengan yang tersimpan dianggap tidak berubah:
+bila semuanya sama, jawabannya 200 dengan data lama dan `wilayah_instansi.diubah_pada` tidak disentuh (form di
+`#/admin/instansi` bahkan tidak mengirim permintaan). Setiap perubahan mengisi `diubah_pada` dan mencatat di log
+aplikasi id Admin beserta nama dan tautan lama dan baru, karena kanal ini dipakai di paket penerusan ke instansi.
+Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`, `tests/test_instansi_web.py`.
 
 ## Pekerjaan
 
@@ -63,11 +74,13 @@ Data hilang atau rusak menghasilkan galat 503. Perubahan kanal instansi dijadwal
 - [ ] US-08: uji alur luar cakupan bersama M3 untuk menyelesaikan [issue #15](https://github.com/nichodarren/jalanku/issues/15).
   - [x] M2: untuk titik Kota Tangerang, `tentukan_wilayah` mengembalikan `di_dalam=False` tanpa Sudin.
     Modul pelaporan dapat mengambil pasangan nama dan URL SP4N-LAPOR! dari `wilayah.KANAL_LUAR_WILAYAH`.
-  - [ ] M3 bersama M2: pastikan warga melihat alasan dan tautan kanal di form, serta server menolak pengiriman tanpa membuat laporan.
+  - [x] Server: `POST /api/lokasi` mengembalikan `kanal_luar` SP4N-LAPOR!, dan `POST /api/laporan` menolak (400)
+    tanpa membuat laporan. Skenario penerimaan di `app/tests/penerimaan/test_us08_luar_cakupan.py`.
+  - [ ] M3 bersama M2: pastikan warga melihat alasan dan tautan kanal di form `#/lapor` (menunggu #72, cek manual).
 - [x] NFR-FUN-01: test 3 titik per kota + 5 titik luar cakupan di `tests/test_wilayah.py`.
   Dari `app/`, jalankan `python -m pytest jalanku/modules/wilayah/tests/test_wilayah.py -k titik_nyata -v`.
   Semua 20 kasus wajib berjalan. Jika setup belum dilakukan, pytest gagal dengan petunjuk setup.
-- [ ] US-26: PATCH kanal instansi (URL wajib http/https), halaman `web/modules/wilayah/`
+- [x] US-26: PATCH kanal instansi (URL wajib http/https), halaman `web/modules/wilayah/`
 
 ## Cara kerja di modul ini
 

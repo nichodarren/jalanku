@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import pytest
+
+from jalanku.core import muat_ulang_pengaturan
 from jalanku.modules import ai
+
+
+@pytest.fixture(autouse=True)
+def model_dimatikan(monkeypatch):
+    monkeypatch.setenv("JALANKU_AI_AKTIF", "0")
+    muat_ulang_pengaturan()
 
 
 def test_tanpa_model_semua_foto_ke_admin():

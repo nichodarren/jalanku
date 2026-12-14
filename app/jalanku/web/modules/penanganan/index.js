@@ -1,7 +1,7 @@
-// Frontend modul penanganan: #/petugas (US-18 laporan wilayahku, US-19 ubah status + foto). Pemilik: M6.
-// Kontrak: GET /api/petugas/laporan?status=  dan  POST /api/petugas/laporan/{nomor}/status (multipart ke, catatan, foto).
+// Frontend modul penanganan: #/petugas (US-18 laporan wilayahku, US-19 ubah status + foto, US-20 prioritas). Pemilik: M6.
+// Kontrak: GET /api/petugas/laporan?urut=waktu|prioritas  dan  POST /api/petugas/laporan/{nomor}/status (multipart ke, catatan, foto).
 // Diport dari jalanku-v0 app/jalanku/web/js/views/petugas.js (karya Yosua), disesuaikan: kartu (bukan tabel)
-// agar nyaman di 360 px, form Selesai + foto langsung di kartu, tanpa skor prioritas (US-20 menyusul),
+// agar nyaman di 360 px, form Selesai + foto langsung di kartu, skor prioritas dan bobot BR-05 terlihat,
 // warna lewat kelas di penanganan.css (CSP style-src 'self'), dan hanya impor dari /shared/.
 
 import { api } from "/shared/api.js";
@@ -16,6 +16,14 @@ const FILTER_STATUS = [
   ["sedang_dikerjakan", "Sedang dikerjakan"],
   ["selesai", "Selesai"],
 ];
+const PILIHAN_URUT = [
+  ["waktu", "Terbaru"],
+  ["prioritas", "Prioritas"],
+];
+// BR-05 (srs.md), sama dengan BOBOT di modules/penanganan/layanan.py.
+const TEKS_BOBOT =
+  "Skor prioritas = 3 × tingkat (Kurang Baik 1, Rusak 2) + 0,5 × dukungan (maks. 10) " +
+  "+ 0,2 × hari sejak terverifikasi (maks. 14).";
 
 function muatCss() {
   if (!document.querySelector(`link[href="${CSS_MODUL}"]`)) {
@@ -118,6 +126,9 @@ function kartuLaporan(lap, muatUlang) {
       { class: "redup" },
       `${lap.jumlah_dukungan ? `${lap.jumlah_dukungan} warga mendukung` : "Belum ada dukungan"}, terverifikasi ${tanggal(lap.diverifikasi_pada)}`,
     ),
+    typeof lap.skor_prioritas === "number"
+      ? el("p", { class: "skor-prioritas" }, `Skor prioritas ${lap.skor_prioritas.toLocaleString("id-ID")}`)
+      : null,
     aksi,
   );
 
@@ -168,34 +179,48 @@ function titikLaporan(lap) {
 async function halamanPetugas(wadah, _param, sesi) {
   muatCss();
   let filter = "";
+  let urut = "waktu";
   const instansi = sesi?.pengguna?.instansi_id;
   const wadahRingkas = el("div", { "aria-live": "polite" });
   const daftar = el("div", { class: "daftar-petugas" });
   const kanvas = el("div", { class: "peta peta-petugas", role: "region", "aria-label": "Peta laporan di wilayah instansimu" });
 
-  const chip = ([nilai, label]) =>
+  const grupChip = (legenda, pilihan, nilaiAwal, pasang) =>
     el(
-      "button",
-      {
-        type: "button",
-        class: "chip",
-        "aria-pressed": String(nilai === filter),
-        onclick: (e) => {
-          filter = nilai;
-          for (const b of e.currentTarget.parentElement.querySelectorAll(".chip")) {
-            b.setAttribute("aria-pressed", String(b === e.currentTarget));
-          }
-          muat();
-        },
-      },
-      label,
+      "fieldset",
+      { class: "grup-chip" },
+      el("legend", {}, legenda),
+      pilihan.map(([nilai, label]) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "chip",
+            "aria-pressed": String(nilai === nilaiAwal),
+            onclick: (e) => {
+              pasang(nilai);
+              for (const b of e.currentTarget.parentElement.querySelectorAll(".chip")) {
+                b.setAttribute("aria-pressed", String(b === e.currentTarget));
+              }
+              muat();
+            },
+          },
+          label,
+        ),
+      ),
     );
 
   wadah.append(
     el("h1", {}, "Laporan wilayahku"),
     el("p", { class: "redup" }, instansi ? `Instansi: ${instansi}. ` : "", "Hanya laporan yang sudah terverifikasi di wilayahmu yang tampil."),
     wadahRingkas,
-    el("fieldset", { class: "grup-chip" }, el("legend", {}, "Status"), FILTER_STATUS.map(chip)),
+    grupChip("Status", FILTER_STATUS, filter, (nilai) => {
+      filter = nilai;
+    }),
+    grupChip("Urutkan", PILIHAN_URUT, urut, (nilai) => {
+      urut = nilai;
+    }),
+    el("p", { class: "redup bobot-prioritas" }, TEKS_BOBOT),
     kanvas,
     daftar,
   );
@@ -216,7 +241,7 @@ async function halamanPetugas(wadah, _param, sesi) {
     const ke = ++permintaan;
     let semua;
     try {
-      semua = await api.get("/api/petugas/laporan");
+      semua = await api.get(`/api/petugas/laporan?urut=${urut}`);
     } catch (galat) {
       if (ke !== permintaan) return;
       // Jangan tampilkan daftar/titik lama yang mungkin sudah tidak benar (pelajaran review PR #20).

@@ -1,5 +1,5 @@
-// Frontend modul statistik: #/statistik (US-23 statistik per Sudin, publik). Pemilik: M5.
-// Kontrak: GET /api/statistik?hari=  → label_simulasi, periode_hari, persen_diputuskan_ai, instansi[].
+// Frontend modul statistik: #/statistik (US-23 statistik per Sudin, US-24 metrik A3, publik). Pemilik: M5.
+// Kontrak: GET /api/statistik?hari=  → label_simulasi, periode_hari, persen_diputuskan_ai, instansi[], metrik_a3.
 // Diport dari jalanku-v0 app/jalanku/web/js/views/statistik.js (karya Yosua), disesuaikan: field skema
 // StatistikKeluaran, kartu per Sudin (bukan tabel) agar nyaman di 360 px, pilihan periode 7/30/90 hari,
 // label "data uji/simulasi" wajib (BR-04), warna lewat statistik.css (CSP), hanya impor dari /shared/.
@@ -62,12 +62,40 @@ function kartuInstansi(item) {
   );
 }
 
+function bagianA3(m) {
+  const angka = (nilai, satuan) =>
+    nilai === null ? `– (butuh minimal ${N_MINIMUM} laporan, baru ${m.n_laporan})` : `${nilai.toLocaleString("id-ID")}${satuan}`;
+  return el(
+    "section",
+    { class: "kartu-stat metrik-a3", "aria-labelledby": "judul-a3" },
+    el("h2", { id: "judul-a3" }, "Apakah warga kembali mengecek laporannya?"),
+    el(
+      "dl",
+      { class: "angka-median" },
+      el(
+        "div",
+        { class: "median" },
+        el("dt", {}, "Laporan yang statusnya dibuka lagi oleh pelapornya"),
+        el("dd", {}, angka(m.persen_dibuka_pelapor, "%")),
+      ),
+      el(
+        "div",
+        { class: "median" },
+        el("dt", {}, "Rata-rata dukungan per laporan"),
+        el("dd", {}, angka(m.rata_dukungan, "")),
+      ),
+    ),
+    el("p", { class: "redup" }, `Dari ${m.n_laporan} laporan dalam periode ini. Dicatat tanpa identitas pengguna.`),
+  );
+}
+
 async function halamanStatistik(wadah) {
   muatCss();
   let hari = 30;
   const label = el("p", { class: "label-simulasi", role: "note" });
   const ringkas = el("p", { class: "redup" });
   const daftar = el("div", { class: "daftar-stat", "aria-live": "polite" });
+  const a3 = el("div");
 
   const chip = (nilai) =>
     el(
@@ -97,7 +125,13 @@ async function halamanStatistik(wadah) {
     ),
     el("fieldset", { class: "grup-chip" }, el("legend", {}, "Periode"), PERIODE.map(chip)),
     ringkas,
+    el(
+      "p",
+      { class: "redup" },
+      "Persen diputuskan AI = laporan yang langsung diterima atau ditolak tanpa Admin. Ini bukan ukuran ketepatan model.",
+    ),
     daftar,
+    a3,
   );
 
   let permintaan = 0;
@@ -124,6 +158,8 @@ async function halamanStatistik(wadah) {
       (ai === null ? "Belum ada laporan baru." : `${ai.toLocaleString("id-ID")}% laporan diputuskan otomatis oleh AI.`);
     kosongkan(daftar);
     for (const item of data.instansi) daftar.append(kartuInstansi(item));
+    kosongkan(a3);
+    if (data.metrik_a3) a3.append(bagianA3(data.metrik_a3));
   }
   await muat();
 }

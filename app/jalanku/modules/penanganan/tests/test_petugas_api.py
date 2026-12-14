@@ -112,7 +112,7 @@ def test_filter_status_dan_isi_item_sesuai_kontrak(petugas_jp, monas):
     assert set(item) == set(ItemPetugasKeluaran.model_fields)
     assert item["status"] == laporan.STATUS_BELUM and item["kota"] == "Jakarta Pusat"
     assert item["diverifikasi_pada"] is not None
-    assert item["skor_prioritas"] is None  # US-20 belum aktif
+    assert isinstance(item["skor_prioritas"], float)  # US-20, detail rumus di test_prioritas.py
     assert "pelapor_id" not in item
 
 
@@ -138,7 +138,7 @@ def test_batas_daftar_menyisakan_laporan_terverifikasi_terbaru(monkeypatch, petu
 def test_parameter_tidak_dikenal_ditolak(petugas_jp):
     assert petugas_jp.get(f"{URL}?status=menunggu_verifikasi").status_code == 400
     assert petugas_jp.get(f"{URL}?urut=acak").status_code == 400
-    assert petugas_jp.get(f"{URL}?urut=prioritas").status_code == 501  # US-20 (S3)
+    assert petugas_jp.get(f"{URL}?urut=prioritas").status_code == 200  # US-20 aktif sejak S3
 
 
 def test_bukan_petugas_tidak_bisa_membuka_dashboard(klien, buat_klien):

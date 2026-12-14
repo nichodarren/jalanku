@@ -14,6 +14,7 @@ from PIL import Image
 
 from conftest import TITIK
 from jalanku.modules import laporan
+from jalanku.modules.peta import layanan
 from jalanku.modules.peta.skema import TitikPetaKeluaran
 
 FIELD_KONTRAK = set(TitikPetaKeluaran.model_fields)
@@ -132,6 +133,24 @@ def test_isi_titik_dukungan_simulasi_dan_koordinat(klien):
     assert titik["simulasi"] is True
     assert titik["lat"] == pytest.approx(TITIK["monas"][0], abs=1e-6)
     assert titik["lon"] == pytest.approx(TITIK["monas"][1], abs=1e-6)
+
+
+def test_dukungan_semua_titik_diambil_sekali_bukan_per_laporan(klien, monkeypatch):
+    """CR #23 (NFR-PERF-02): satu panggilan massal untuk semua titik, bukan satu query per laporan (N+1)."""
+    didukung = _buat(titik="monas", kota="Jakarta Pusat")
+    tanpa_dukungan = _buat(titik="grogol", kota="Jakarta Barat")
+    laporan.tambah_dukungan(didukung.id, 101)
+    laporan.tambah_dukungan(didukung.id, 102)
+    panggilan: list[list[int]] = []
+
+    def massal_tercatat(laporan_ids: list[int]) -> dict[int, int]:
+        panggilan.append(sorted(laporan_ids))
+        return laporan.jumlah_dukungan_massal(laporan_ids)
+
+    monkeypatch.setattr(layanan, "jumlah_dukungan_massal", massal_tercatat, raising=False)
+    titik = {t["nomor"]: t["jumlah_dukungan"] for t in klien.get("/api/peta").json()}
+    assert titik == {didukung.nomor: 2, tanpa_dukungan.nomor: 0}
+    assert panggilan == [sorted([didukung.id, tanpa_dukungan.id])]
 
 
 def test_peta_kosong_dan_mode_tidak_dikenal(klien):

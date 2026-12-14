@@ -51,10 +51,15 @@ def test_memakai_kontrak_statistik_dan_label_simulasi():
         "n_dikerjakan",
         "n_selesai",
         "nama_pendek",
+        "metrik_a3",
+        "persen_dibuka_pelapor",
+        "rata_dukungan",
+        "n_laporan",
     ):
         assert f".{field}" in kode, field
     assert "data uji/simulasi" in kode.lower()  # BR-04
     assert "minimal 5" in kode  # median kosong dijelaskan, bukan ditampilkan 0
+    assert "bukan ukuran ketepatan model" in kode  # catatan review Nicho di #70
 
 
 def test_css_tombol_sentuh_dan_reduced_motion():

@@ -3,13 +3,22 @@
 Diport dari jalanku-v0 ``app/jalanku/reports.py::titik_peta`` (karya Yosua), disesuaikan:
 data diambil lewat antarmuka publik ``laporan`` (bukan SQL langsung) dan keluaran hanya
 field kontrak ``TitikPetaKeluaran``. Identitas pelapor tidak pernah ikut (NFR-PRI-01).
+Jumlah dukungan semua titik diambil sekaligus lewat ``jumlah_dukungan_massal`` (CR #23),
+bukan satu query per laporan, supaya peta tetap cepat saat titiknya ribuan (NFR-PERF-02).
 """
 
 from __future__ import annotations
 
 from itertools import product
 
-from jalanku.modules.laporan import STATUS_BELUM, STATUS_SEDANG, STATUS_SELESAI, Laporan, cari_laporan, jumlah_dukungan
+from jalanku.modules.laporan import (
+    STATUS_BELUM,
+    STATUS_SEDANG,
+    STATUS_SELESAI,
+    Laporan,
+    cari_laporan,
+    jumlah_dukungan_massal,
+)
 
 STATUS_PER_MODE: dict[str, tuple[str, ...]] = {
     "aktif": (STATUS_BELUM, STATUS_SEDANG),
@@ -27,7 +36,7 @@ def _pecah(nilai: str | None) -> list[str | None]:
     return daftar[:MAKS_NILAI_FILTER] or [None]
 
 
-def _ke_titik(lap: Laporan) -> dict:
+def _ke_titik(lap: Laporan, dukungan: int) -> dict:
     return {
         "nomor": lap.nomor,
         "lat": round(lap.lat, 6),
@@ -36,7 +45,7 @@ def _ke_titik(lap: Laporan) -> dict:
         "tingkat": lap.tingkat,
         "kota": lap.kota,
         "kecamatan": lap.kecamatan,
-        "jumlah_dukungan": jumlah_dukungan(lap.id),
+        "jumlah_dukungan": dukungan,
         "simulasi": lap.simulasi,
     }
 
@@ -53,4 +62,5 @@ def titik_peta(mode: str = "aktif", kota: str | None = None, tingkat: str | None
         for lap in cari_laporan(status=status, kota=k, tingkat=t, batas=BATAS_TITIK):
             terkumpul[lap.nomor] = lap
     urut = sorted(terkumpul.values(), key=lambda lap: lap.id, reverse=True)[:BATAS_TITIK]
-    return [_ke_titik(lap) for lap in urut]
+    dukungan = jumlah_dukungan_massal([lap.id for lap in urut])
+    return [_ke_titik(lap, dukungan[lap.id]) for lap in urut]

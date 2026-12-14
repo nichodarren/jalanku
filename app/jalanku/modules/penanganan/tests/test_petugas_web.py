@@ -42,12 +42,23 @@ def test_memakai_kontrak_petugas():
     for field in ('"ke"', '"catatan"', '"foto"'):
         assert f"append({field}" in kode, field
     assert 'accept: "image/*"' in kode
-    for field in ("pelapor_id", "skor_prioritas", "status_label", "tingkat_label"):
+    for field in ("pelapor_id", "status_label", "tingkat_label"):
         assert field not in kode, field
 
 
+def test_urut_prioritas_skor_dan_bobot_terlihat():
+    """US-20: petugas bisa memilih urut prioritas, skor tiap laporan tampil, dan bobot BR-05 tertulis."""
+    kode = _baca("index.js")
+    assert "/api/petugas/laporan?urut=${urut}" in kode
+    assert '["waktu", "Terbaru"]' in kode and '["prioritas", "Prioritas"]' in kode
+    assert "lap.skor_prioritas" in kode
+    # Angka sama dengan BOBOT di layanan.py (dikunci test_bobot_sesuai_srs_br05), supaya UI tidak menyimpang.
+    for angka in ("3 × tingkat", "0,5 × dukungan (maks. 10)", "0,2 × hari sejak terverifikasi (maks. 14)"):
+        assert angka in kode, angka
+
+
 def test_daftar_dan_titik_dikosongkan_bila_gagal_memuat():
-    kode = _baca("index.js").split('semua = await api.get("/api/petugas/laporan");', 1)[1]
+    kode = _baca("index.js").split("semua = await api.get(`/api/petugas/laporan?urut=${urut}`);", 1)[1]
     blok = kode.split("} catch (galat) {", 1)
     assert len(blok) == 2
     isi = blok[1].split("umumkan(galat.message)", 1)[0]

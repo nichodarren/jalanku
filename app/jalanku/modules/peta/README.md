@@ -25,6 +25,7 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 - [x] US-15: frontend markercluster, warna per tingkat, ukuran ikut zoom, animasi pop yang menghormati prefers-reduced-motion (`web/modules/peta/`, penjaga statis di `tests/test_peta_web.py`)
 - [x] US-16 (backend): `mode=riwayat` mengembalikan status Selesai
 - [x] US-16 (frontend): rute `#/riwayat`, warna hijau
+- [x] CR #23: jumlah dukungan semua titik diambil sekali lewat `laporan.jumlah_dukungan_massal` (bukan N+1, NFR-PERF-02)
 - [ ] Pakai `python -m jalanku contoh-data` (data SIMULASI) selama modul pelaporan belum selesai
 
 ## Cara kerja di modul ini
