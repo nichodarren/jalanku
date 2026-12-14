@@ -79,6 +79,14 @@ def test_tombol_lainnya_aksesibel():
     assert re.search(r"tombol\.classList\.add\(\"aktif\"\)|class: .*aktif", js)
 
 
+def test_panel_lainnya_tertutup_saat_fokus_keluar():
+    # Review Ivan #98: panel jangan tetap terbuka setelah fokus (Tab) pindah ke luar tombol dan panelnya.
+    m = re.search(r'addEventListener\("focusout", \(e\) => \{(.*?)\n\}\);', _js(), re.S)
+    assert m, "listener focusout untuk panel Lainnya tidak ada"
+    for wajib in ("#nav-lainnya", "#tombol-lainnya", "relatedTarget", "tutupLainnya()"):
+        assert wajib in m.group(1), wajib
+
+
 def test_panel_lainnya_hanya_di_layar_sempit():
     css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
     blok = _blok_media_sempit(css)

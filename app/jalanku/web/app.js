@@ -110,6 +110,12 @@ document.addEventListener("click", (e) => {
   if (e.target.closest?.("#tombol-lainnya")) return;
   if (!e.target.closest?.("#nav-lainnya") || e.target.closest("a")) tutupLainnya();
 });
+document.addEventListener("focusout", (e) => {
+  // fokus pindah keluar dari tombol Lainnya dan panelnya (mis. Tab) menutup panel tanpa memindah fokus;
+  // relatedTarget kosong (pindah jendela/aplikasi) dibiarkan supaya panel tetap seperti semula
+  const grup = "#nav-lainnya, #tombol-lainnya";
+  if (e.target.closest?.(grup) && e.relatedTarget && !e.relatedTarget.closest?.(grup)) tutupLainnya();
+});
 
 function cocokkan(hash) {
   // "#/laporan/JK-00001" cocok dengan jalur "#/laporan/:nomor"
