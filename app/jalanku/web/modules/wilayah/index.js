@@ -2,55 +2,64 @@
 // Kontrak: GET /api/instansi -> InstansiKeluaran[]; PATCH /api/admin/instansi/{id} {kanal_nama, kanal_url}.
 // Satu form per instansi. Label membungkus input (tanpa id ganda), DOM lewat el() tanpa innerHTML (CSP).
 import { api } from "/shared/api.js";
-import { el } from "/shared/ui.js";
+import { catatan, el, ikon, kosongkan, tandaiSibuk } from "/shared/ui.js";
 
 // Pemeriksaan di browser hanya membantu; server tetap menolak tautan selain http/https (400).
 const POLA_URL = "https?://\\S+";
 
 function isian(judul, atribut) {
-  return el("label", {}, judul, el("input", { required: true, autocomplete: "off", ...atribut }));
+  return el("label", { class: "isian" }, judul, el("input", { required: true, autocomplete: "off", ...atribut }));
 }
 
 function formInstansi(instansi) {
   let terkini = instansi; // nilai terakhir yang tersimpan di server, untuk mendeteksi "tanpa perubahan"
-  const tautan = el("a", { href: instansi.kanal_url, rel: "noopener noreferrer", target: "_blank" }, "Buka kanal saat ini");
-  const simpan = el("button", { type: "submit" }, "Simpan");
-  const pesan = el("p", { role: "status" });
+  const tautan = el(
+    "a",
+    { class: "tombol polos kecil", href: instansi.kanal_url, rel: "noopener noreferrer", target: "_blank" },
+    "Buka kanal saat ini",
+    ikon("arrow-up-right"),
+  );
+  const simpan = el("button", { type: "submit", class: "utama" }, "Simpan");
+  const pesan = el("div", { role: "status" });
   const form = el(
     "form",
-    { class: "kartu", "aria-label": `Kanal ${instansi.nama_pendek}` },
-    el("h2", {}, instansi.nama_pendek),
-    el("p", { class: "redup" }, instansi.kota ?? "Semua wilayah (Dinas provinsi)"),
+    { class: "kartu lega tumpuk", "aria-label": `Kanal ${instansi.nama_pendek}` },
+    el(
+      "div",
+      { class: "baris instansi-kepala" },
+      el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
+      el("span", { class: "baris-isi" }, el("h2", { class: "baris-judul" }, instansi.nama_pendek), el("span", { class: "baris-ket" }, instansi.kota ?? "Semua wilayah (Dinas provinsi)")),
+    ),
     isian("Nama kanal", { name: "kanal_nama", maxlength: 120, value: instansi.kanal_nama }),
     isian("Tautan kanal (http:// atau https://)", {
-      name: "kanal_url", type: "url", maxlength: 300, pattern: POLA_URL, value: instansi.kanal_url,
+      name: "kanal_url", type: "url", inputmode: "url", maxlength: 300, pattern: POLA_URL, value: instansi.kanal_url,
     }),
-    el("p", {}, tautan),
-    simpan,
     pesan,
+    el("div", { class: "baris-aksi instansi-aksi" }, tautan, simpan),
   );
+  const tulis = (nada, teks) => {
+    kosongkan(pesan);
+    pesan.append(catatan(nada, el("p", {}, teks)));
+  };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (simpan.disabled) return;
     const isi = Object.fromEntries(new FormData(form));
     if (isi.kanal_nama.trim() === terkini.kanal_nama && isi.kanal_url.trim() === terkini.kanal_url) {
-      pesan.className = "";
-      pesan.textContent = "Tidak ada perubahan.";
+      tulis("info", "Tidak ada perubahan.");
       return;
     }
-    simpan.disabled = true;
-    pesan.className = "";
-    pesan.textContent = "Menyimpan...";
+    const pulihkan = tandaiSibuk(simpan, "Menyimpan…");
+    kosongkan(pesan);
     try {
       const baru = await api.patch(`/api/admin/instansi/${encodeURIComponent(instansi.id)}`, isi);
       terkini = baru;
       tautan.setAttribute("href", baru.kanal_url);
-      pesan.textContent = "Kanal tersimpan.";
+      tulis("sukses", "Kanal tersimpan.");
     } catch (galat) {
-      pesan.className = "galat";
-      pesan.textContent = galat.message;
+      tulis("galat", galat.message);
     } finally {
-      simpan.disabled = false;
+      pulihkan();
     }
   });
   return form;
@@ -59,15 +68,19 @@ function formInstansi(instansi) {
 export const rute = [
   {
     jalur: "#/admin/instansi",
-    judul: "Instansi",
+    judul: "Kanal resmi instansi",
     menu: true,
     peran: ["admin"],
     async tampil(wadah) {
       const bagian = el(
         "section",
-        {},
-        el("h1", {}, "Kanal resmi instansi"),
-        el("p", { class: "redup" }, "Ubah nama dan tautan kanal resmi tiap instansi tanpa rilis kode. Tautan wajib diawali http:// atau https://."),
+        { class: "tumpuk lega instansi" },
+        el(
+          "header",
+          { class: "kepala-halaman" },
+          el("h1", {}, "Kanal resmi instansi"),
+          el("p", {}, "Ubah nama dan tautan kanal resmi tiap instansi tanpa rilis kode. Tautan wajib diawali http:// atau https://."),
+        ),
       );
       wadah.append(bagian);
       let daftar;
@@ -80,7 +93,7 @@ export const rute = [
         return;
       }
       // Pengguna bisa pindah halaman sebelum data tiba; jangan menulis ke halaman lain.
-      if (bagian.isConnected) bagian.append(...daftar.map(formInstansi));
+      if (bagian.isConnected) bagian.append(el("div", { class: "kisi" }, daftar.map(formInstansi)));
     },
   },
 ];
