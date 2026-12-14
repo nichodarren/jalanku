@@ -26,6 +26,16 @@ Jakarta residents can already report potholes through government channels, but *
 4. **Public transparency.** Active reports appear as clustered bubbles on a public map; every status change is on a public timeline without the reporter's identity.
 5. **Proof of repair.** Closing a report requires an after-repair photo, which is checked by the same AI model and shown publicly next to the original; the timeline is hash-chained so history cannot be silently edited.
 
+## Screenshots
+
+<p>
+  <img src=".github/assets/screenshots/peta.png" alt="Public map of active reports as clustered bubbles, with a notice that the sample data is simulated" width="250">
+  <img src=".github/assets/screenshots/riwayat-terverifikasi.png" alt="Status history of a report with the 'verified history' badge from the hash chain" width="250">
+  <img src=".github/assets/screenshots/kabar.png" alt="A reporter's notifications page with an unread status update" width="250">
+</p>
+
+The public map, a report's hash-verified status history, and a reporter's notifications, at phone width (360 px). All data shown is **simulated** sample data from `python -m jalanku contoh-data`. There is no public deployment yet; run the app locally with the quick start below.
+
 ## Quick start
 
 Requires Python 3.12+ (the team uses 3.13).
@@ -78,7 +88,13 @@ Guard rails enforced in CI: modules may only import each other's public interfac
 
 ## Project status
 
-Academic project (COMP6100001 Software Engineering, BINUS University), developed in one-week Scrum sprints until December 2026. Feature modules start as contract-complete stubs and are filled in by their owners; see the [changelog](CHANGELOG.md).
+Academic project (COMP6100001 Software Engineering, BINUS University), built by six students in one-week Scrum sprints from November to December 2026, each owning one slot of modules. Implemented features are listed in the [changelog](CHANGELOG.md); v1.0.0 is planned as the first stable release (December 2026).
+
+Known limitations:
+
+- **No public deployment yet.** The app runs locally or in the production container built from `app/Dockerfile`, which CI smoke-tests on every pull request.
+- **The image model has not been evaluated on real Jakarta street photos yet.** Its metrics come from the prototype's dataset, so automatic decisions are triage, not ground truth; uncertain photos always go to a human moderator.
+- **The AI performance dashboard and labelled-photo export (US-22) were cut from v1.0.0.** Their two Admin endpoints still answer 501.
 
 ## Contributing · Security · Conduct
 
