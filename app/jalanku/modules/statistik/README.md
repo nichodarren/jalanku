@@ -17,12 +17,12 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 ## Status stub (baseline 19 Nov 2026)
 
-Sudah aktif: `GET /api/statistik` + halaman `#/statistik` (US-23). Masih 501: `POST /api/statistik/kejadian` (US-24).
+Sudah aktif: `GET /api/statistik` + halaman `#/statistik` (US-23), `POST /api/statistik/kejadian` + field opsional `metrik_a3` (US-24).
 
 ## Pekerjaan
 
 - [x] US-23: median jam terverifikasi → sedang dikerjakan / → selesai per instansi; null bila n < 5
-- [ ] US-24: `POST /api/statistik/kejadian` (buka_status) + dua metrik A3
+- [x] US-24: `POST /api/statistik/kejadian` (buka_status, tanpa identitas, BR-06, 30/menit per IP) + dua metrik A3 di `metrik_a3`; penyebut dari `laporan.cari_laporan` (tanpa pelanggan kejadian baru); test `tests/test_metrik_a3.py`
 
 ## Cara kerja di modul ini
 

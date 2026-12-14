@@ -19,6 +19,7 @@
   background: var(--warna-kartu); border: 1px solid var(--warna-garis); border-radius: var(--radius); padding: 12px;
 }
 .kartu-stat h2 { font-size: 1rem; margin: 0 0 8px; }
+.metrik-a3 { margin-top: 12px; }
 
 .angka-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
 .angka-status div { border: 1px solid var(--warna-garis); border-radius: 8px; padding: 6px; border-top-width: 4px; }

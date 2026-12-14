@@ -151,4 +151,6 @@ def test_statistik_publik_tanpa_data_pelapor(klien, buat_klien):
     for k in (klien, buat_klien("pelapor"), buat_klien("admin")):
         r = k.get("/api/statistik")
         assert r.status_code == 200
-        assert "pelapor" not in r.text and "@" not in r.text
+        # Tidak ada data pribadi: id pelapor, email, atau nama. (Nama field metrik A3 boleh memuat kata
+        # "pelapor", mis. persen_dibuka_pelapor, karena isinya angka agregat.)
+        assert "pelapor_id" not in r.text and "@" not in r.text and 'nama"' not in r.text
