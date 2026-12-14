@@ -1,0 +1,74 @@
+{
+ "tanggal": "2026-11-18",
+ "data": {
+  "foto": 802,
+  "titik_lokasi": 49,
+  "per_kelas": {
+   "rusak": 301,
+   "baik": 251,
+   "kurang_baik": 250
+  },
+  "titik_per_kelas": {
+   "baik": 18,
+   "kurang_baik": 13,
+   "rusak": 18
+  }
+ },
+ "cv_dev": [
+  {
+   "C": 0.01,
+   "akurasi": 0.9722,
+   "akurasi_per_titik": 0.945,
+   "f1_macro": 0.9723
+  },
+  {
+   "C": 0.1,
+   "akurasi": 0.9768,
+   "akurasi_per_titik": 0.9518,
+   "f1_macro": 0.9769
+  },
+  {
+   "C": 1.0,
+   "akurasi": 0.9552,
+   "akurasi_per_titik": 0.9312,
+   "f1_macro": 0.9551
+  }
+ ],
+ "C": 0.1,
+ "test": {
+  "foto": 155,
+  "titik": 9,
+  "akurasi": 1.0,
+  "akurasi_per_titik": 1.0,
+  "f1_macro": 1.0,
+  "confusion": [
+   [
+    50,
+    0,
+    0
+   ],
+   [
+    0,
+    45,
+    0
+   ],
+   [
+    0,
+    0,
+    60
+   ]
+  ],
+  "otomatis": 1.0,
+  "akurasi_otomatis": 1.0
+ },
+ "threshold_confidence": 0.8,
+ "threshold_kemiripan": 0.708,
+ "bukan_jalan": {
+  "n": 82,
+  "ditandai": 1.0
+ },
+ "jalan_dashcam": {
+  "n": 300,
+  "ditandai": 1.0
+ }
+}
