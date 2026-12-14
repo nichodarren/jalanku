@@ -16,7 +16,8 @@ export function el(tag, atribut = {}, ...anak) {
     if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
     else node.setAttribute(k, v === true ? "" : String(v));
   }
-  for (const a of anak.flat()) {
+  // flat(Infinity): anak boleh berupa array bersarang (mis. hasil map yang mengembalikan array).
+  for (const a of anak.flat(Infinity)) {
     if (a === null || a === undefined || a === false) continue;
     node.append(a instanceof Node ? a : document.createTextNode(String(a)));
   }

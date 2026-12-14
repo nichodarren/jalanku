@@ -343,11 +343,12 @@
   opacity: 0.6;
 }
 
+/* Kiri atas: pojok bawah dipakai atribusi ubin, kanan atas dipakai tombol zoom */
 .pl-gps {
   position: absolute;
   z-index: 900;
   left: var(--ruang-3);
-  bottom: var(--ruang-3);
+  top: var(--ruang-3);
   min-height: 40px;
   padding: 0 var(--ruang-4) 0 var(--ruang-3);
   color: var(--warna-aksen);
