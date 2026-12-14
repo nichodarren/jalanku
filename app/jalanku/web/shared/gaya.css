@@ -61,7 +61,7 @@ h1 { font-size: 1.4rem; margin: 0 0 12px; }
 
 button, .tombol {
   min-height: var(--sentuh-min); padding: 10px 16px; border-radius: 8px; border: 0;
-  background: var(--warna-utama); color: #fff; font-size: 1rem; cursor: pointer;
+  background: var(--warna-utama); color: #fff; font-family: inherit; font-size: 1rem; cursor: pointer;
 }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ffb300; outline-offset: 2px; }
 label { display: block; margin: 12px 0 4px; font-weight: 600; }

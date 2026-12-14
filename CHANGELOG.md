@@ -31,12 +31,14 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
-- The bottom bar now holds at most five items: four role-based main pages plus a "Lainnya" (more) panel for the rest, with short labels on narrow screens, so nothing is cut off at 360 px for any role. The panel closes on Escape, on a click outside it, or when keyboard focus leaves it.
+- The bottom bar now holds at most five items: four role-based main pages plus a "Lainnya" (more) panel for the rest, with short labels on narrow screens, so nothing is cut off at 360 px for any role. The panel closes on Escape, on a click outside it, or when keyboard focus leaves it (#98, #105).
 - `python -m jalanku contoh-data` stops with a clear message and exit code 1 when region data has not been set up (#33).
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).
 
 ### Fixed
+- Report detail pages no longer mark "Laporkan" as the current menu item (`#/laporan/…` starts with `#/lapor`); a menu item is active only for its own route or its sub-routes, and the longest match wins (#105).
+- Buttons, including the bottom-bar "Lainnya" button, now use the page font instead of the browser default (#105).
 - Bug and change-request issue templates did not appear because comma-containing labels were unquoted (#30).
 - Base map tiles were blocked by OpenStreetMap ("Access blocked") in Codespaces; tiles are now served through the proxy and the CSP allows images only from the app itself (#22, #31).
 

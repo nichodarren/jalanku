@@ -52,8 +52,15 @@ function bagiMenu(menu) {
   return { bar, lainnya: menu.filter((r) => !bar.includes(r)) };
 }
 
-function tautanMenu(r, hash) {
-  const aktif = hash.startsWith(r.jalur);
+// Menu aktif = rute menu yang jalurnya sama persis dengan hash atau menjadi awalannya per segmen
+// ("#/admin" untuk "#/admin/…"); bila beberapa cocok, yang terpanjang menang. Tanpa batas segmen,
+// halaman detail "#/laporan/JK-00001" ikut menandai "#/lapor" (Laporkan) sebagai halaman aktif.
+function ruteMenuAktif(menu, hash) {
+  const cocok = menu.filter((r) => hash === r.jalur || hash.startsWith(`${r.jalur}/`));
+  return cocok.sort((a, b) => b.jalur.length - a.jalur.length)[0] ?? null;
+}
+
+function tautanMenu(r, aktif) {
   const pendek = JUDUL_BAR[r.jalur];
   const label = pendek
     ? [el("span", { class: "judul-panjang" }, r.judul), el("span", { class: "judul-pendek" }, pendek)]
@@ -74,10 +81,12 @@ function gambarNavigasi() {
   const nav = document.getElementById("navigasi");
   kosongkan(nav);
   const hash = location.hash || RUTE_AWAL;
-  const { bar, lainnya } = bagiMenu(SEMUA_RUTE.filter((r) => r.menu && bolehLihat(r)));
-  nav.append(...bar.map((r) => tautanMenu(r, hash)));
+  const menu = SEMUA_RUTE.filter((r) => r.menu && bolehLihat(r));
+  const aktif = ruteMenuAktif(menu, hash);
+  const { bar, lainnya } = bagiMenu(menu);
+  nav.append(...bar.map((r) => tautanMenu(r, r === aktif)));
   if (lainnya.length) {
-    const panel = el("div", { id: "nav-lainnya" }, ...lainnya.map((r) => tautanMenu(r, hash)));
+    const panel = el("div", { id: "nav-lainnya" }, ...lainnya.map((r) => tautanMenu(r, r === aktif)));
     const tombol = el(
       "button",
       {

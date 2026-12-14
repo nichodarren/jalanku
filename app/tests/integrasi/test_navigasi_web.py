@@ -87,6 +87,25 @@ def test_panel_lainnya_tertutup_saat_fokus_keluar():
         assert wajib in m.group(1), wajib
 
 
+def test_menu_aktif_dicocokkan_per_segmen_jalur():
+    # "#/laporan/JK-00001" diawali "#/lapor": dulu "Laporkan" ikut ditandai halaman aktif (aria-current)
+    # di halaman detail. Sekarang cocok bila sama persis atau awalan per segmen, dan yang terpanjang menang.
+    js = _js()
+    assert "hash.startsWith(r.jalur)" not in js
+    m = re.search(r"function ruteMenuAktif\(menu, hash\) \{(.*?)\n\}", js, re.S)
+    assert m, "fungsi ruteMenuAktif tidak ada"
+    assert "hash === r.jalur || hash.startsWith(`${r.jalur}/`)" in m.group(1)
+    assert "b.jalur.length - a.jalur.length" in m.group(1)
+
+
+def test_tombol_memakai_font_halaman():
+    # Tanpa ini browser memakai font bawaan tombol (Arial), beda dari teks lain (system-ui), termasuk "Lainnya".
+    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
+    aturan = re.search(r"button, \.tombol \{(.*?)\}", css, re.S)
+    assert aturan, "aturan button, .tombol tidak ada"
+    assert "font-family: inherit" in aturan.group(1)
+
+
 def test_panel_lainnya_hanya_di_layar_sempit():
     css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
     blok = _blok_media_sempit(css)
