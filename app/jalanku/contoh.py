@@ -7,21 +7,55 @@ sebagai bukti hasil uji (aturan integritas: CONTRIBUTING.md). Hanya memakai anta
 from __future__ import annotations
 
 import io
+import math
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from jalanku.core import GalatDomain, TidakValid, pengaturan
 from jalanku.modules import laporan, wilayah
 from jalanku.modules.akun import layanan as _akun_dev  # masuk_dev hanya untuk dev/test
 
+_LEBAR, _TINGGI = 800, 600
 
-def _foto_simulasi(teks: str) -> bytes:
-    gambar = Image.new("RGB", (480, 360), (110, 110, 110))
-    gores = ImageDraw.Draw(gambar)
-    gores.text((20, 20), f"SIMULASI\n{teks}", fill=(255, 255, 255))
+
+def _foto_simulasi(teks: str, *, sesudah: bool = False, benih: int = 0) -> bytes:
+    """Ilustrasi jalan sintetis (bukan foto asli): aspal + marka + lubang, atau tambalan bila ``sesudah``.
+
+    Selalu bertuliskan "SIMULASI" besar di pojok, supaya tidak pernah bisa disangka bukti nyata.
+    """
+    acak = random.Random(benih)  # noqa: S311 - bukan kriptografi
+    aspal = Image.effect_noise((_LEBAR, _TINGGI), 22).convert("RGB")
+    dasar = Image.new("RGB", (_LEBAR, _TINGGI), (92, 94, 98))
+    gambar = Image.blend(dasar, aspal, 0.22).filter(ImageFilter.GaussianBlur(0.6))
+    gores = ImageDraw.Draw(gambar, "RGBA")
+    # Marka tengah putus-putus dalam perspektif (menyempit ke atas).
+    for k in range(5):
+        y0, y1 = 80 + k * 110, 140 + k * 110
+        lebar0, lebar1 = 4 + k * 3, 6 + k * 3
+        gores.polygon(
+            [(400 - lebar0, y0), (400 + lebar0, y0), (400 + lebar1, y1), (400 - lebar1, y1)], fill=(236, 236, 228, 230)
+        )
+    cx, cy = acak.randint(230, 330), acak.randint(330, 430)
+    if sesudah:
+        # Tambalan aspal baru: lebih gelap dan rata, tepi lurus.
+        gores.rounded_rectangle((cx - 150, cy - 85, cx + 150, cy + 85), radius=18, fill=(58, 60, 64, 255))
+    else:
+        # Lubang: poligon tak beraturan gelap dengan bibir lebih terang.
+        titik = []
+        for i in range(18):
+            sudut = 2 * math.pi * i / 18
+            r = acak.uniform(0.75, 1.0)
+            titik.append((cx + math.cos(sudut) * 135 * r, cy + math.sin(sudut) * 70 * r))
+        gores.polygon([(x, y - 6) for x, y in titik], fill=(150, 150, 146, 255))
+        gores.polygon(titik, fill=(34, 34, 36, 255))
+    huruf = ImageFont.load_default(size=40)
+    kecil = ImageFont.load_default(size=24)
+    gores.rounded_rectangle((24, 24, 260, 84), radius=30, fill=(0, 0, 0, 170))
+    gores.text((44, 31), "SIMULASI", font=huruf, fill=(255, 255, 255))
+    gores.text((28, 96), teks, font=kecil, fill=(255, 255, 255, 220))
     buf = io.BytesIO()
-    gambar.save(buf, "JPEG", quality=70)
+    gambar.save(buf, "JPEG", quality=78)
     return buf.getvalue()
 
 
@@ -68,7 +102,7 @@ def buat_contoh_data(jumlah: int = 30, benih: int = 7) -> list[str]:
                 kota=w.kota,
                 kecamatan=w.kecamatan,
                 instansi_id=w.instansi.id,
-                foto=[_foto_simulasi(f"contoh {i + 1}")],
+                foto=[_foto_simulasi(f"contoh {i + 1}", benih=i)],
                 keputusan_ai="terverifikasi" if yakin else "perlu_admin",
                 tingkat=acak.choice([laporan.TINGKAT_KURANG_BAIK, laporan.TINGKAT_RUSAK]) if yakin else None,
                 keterangan="Data simulasi untuk pengembangan",
@@ -83,7 +117,7 @@ def buat_contoh_data(jumlah: int = 30, benih: int = 7) -> list[str]:
                     laporan.STATUS_SELESAI,
                     laporan.PELAKU_PETUGAS,
                     pengguna_id=petugas.id,
-                    foto_sesudah=_foto_simulasi("sesudah perbaikan"),
+                    foto_sesudah=_foto_simulasi("sesudah perbaikan", sesudah=True, benih=i),
                 )
         nomor.append(lap.nomor)
     return nomor

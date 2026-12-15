@@ -1,52 +1,307 @@
-/* Halaman detail laporan (US-17). Pemilik: M1. Warna hanya lewat token di shared/gaya.css.
-   Kontras teks lencana ≥ 4,5:1 (WCAG AA): oranye "Kurang Baik" memakai teks gelap. */
+/* Halaman detail laporan (US-17). Pemilik: M1. Warna hanya lewat token di shared/gaya.css. */
 
-.detail-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
-.detail-kepala h1 { margin: 0 8px 0 0; }
-
-.detail-lencana {
-  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-  background: var(--warna-redup); color: #fff;
-}
-.detail-lencana.tingkat-rusak { background: var(--warna-rusak); }
-.detail-lencana.tingkat-kurang_baik { background: var(--warna-kurang-baik); color: var(--warna-teks); }
-.detail-lencana.status-belum_dikerjakan { background: var(--warna-utama); }
-.detail-lencana.status-sedang_dikerjakan { background: var(--warna-dikerjakan); }
-.detail-lencana.status-selesai { background: var(--warna-selesai); }
-.detail-lencana.status-ditolak { background: var(--warna-rusak); }
-
-.detail-simulasi {
-  margin: 8px 0; padding: 6px 10px; border: 1px dashed var(--warna-redup); border-radius: 8px;
-  color: var(--warna-redup); font-size: 0.9rem; font-weight: 600;
+.detail {
+  display: grid;
+  gap: var(--ruang-5);
 }
 
-.detail-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
-.detail-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--warna-garis); }
-.detail-foto.berdampingan { grid-template-columns: 1fr 1fr; }
-.detail-kolom-foto { margin: 0; display: grid; gap: 6px; align-content: start; }
-.detail-kolom-foto figcaption { font-weight: 700; }
+/* --- Foto (galeri geser + segmen Sebelum | Sesudah) --- */
+.galeri-bingkai {
+  position: relative;
+}
 
-.detail-info { padding: 10px 12px; border-radius: 8px; background: var(--warna-latar); border-left: 4px solid var(--warna-utama); }
-.detail-info.penting { border-left-color: var(--warna-rusak); }
-.detail-ringkas { margin: 12px 0 0; }
-.detail-instansi { font-weight: 700; margin: 0 0 4px; }
-.detail-peta { height: 220px; min-height: 0; margin-top: 12px; }
-.kartu h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.galeri .galeri-item {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-besar);
+  background: var(--warna-isi);
+  overflow: hidden;
+  scroll-snap-align: center;
+}
 
-.detail-timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--warna-garis); }
-.detail-timeline li { position: relative; display: grid; gap: 2px; padding: 0 0 14px 4px; }
+.galeri .galeri-item:active {
+  transform: scale(0.985);
+}
+
+.galeri .galeri-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.galeri-hitung {
+  position: absolute;
+  right: var(--ruang-3);
+  bottom: var(--ruang-3);
+  padding: 2px 10px;
+  border-radius: var(--radius-pil);
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: var(--teks-mini);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.foto-penuh {
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  border-radius: var(--radius-kecil);
+  background: rgb(0 0 0);
+}
+
+/* --- Kepala: nomor, judul, lencana, lokasi, status, angka ringkas --- */
+.detail-kepala {
+  display: grid;
+  gap: var(--ruang-3);
+}
+
+.detail-nomor {
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-kecil);
+  margin-bottom: -6px;
+}
+
+.detail-lokasi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warna-teks-redup);
+}
+
+/* Baris info ala iOS: label di kiri, nilai di kanan */
+.detail-angka > .baris {
+  position: relative;
+  min-height: 48px;
+  padding-block: 10px;
+}
+
+.detail-angka > .baris + .baris::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--ruang-4) + 20px + var(--ruang-3));
+  border-top: 0.5px solid var(--warna-garis);
+}
+
+.detail-angka .ikon {
+  color: var(--warna-teks-redup);
+}
+
+.detail-angka dt {
+  flex: 1;
+  color: var(--warna-teks);
+}
+
+.detail-angka dd {
+  color: var(--warna-teks-redup);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.detail-kutipan {
+  margin: 0;
+  font-size: var(--teks-isi);
+  line-height: 1.55;
+}
+
+/* --- Lokasi & instansi: peta kecil hiasan + baris berkelompok --- */
+.detail-peta {
+  height: 180px;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.grup-dalam {
+  list-style: none;
+}
+
+.grup-dalam > li {
+  position: relative;
+}
+
+.grup-dalam > li + li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: calc(var(--ruang-4) + 30px + var(--ruang-3));
+  border-top: 0.5px solid var(--warna-garis);
+}
+
+/* --- Riwayat status (linimasa) --- */
+.detail-jejak {
+  display: flex;
+  gap: var(--ruang-3);
+  align-items: flex-start;
+  margin-bottom: var(--ruang-4);
+  padding: var(--ruang-3) 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--warna-bahaya) 10%, var(--warna-permukaan));
+}
+
+.detail-jejak > .ikon {
+  width: 24px;
+  height: 24px;
+  color: var(--warna-bahaya);
+}
+
+.detail-jejak.utuh {
+  background: color-mix(in srgb, var(--warna-selesai) 10%, var(--warna-permukaan));
+}
+
+.detail-jejak.utuh > .ikon {
+  color: var(--warna-selesai);
+}
+
+.detail-timeline {
+  list-style: none;
+  display: grid;
+}
+
+.detail-timeline li {
+  --nada: var(--warna-netral);
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--ruang-3);
+  padding-bottom: var(--ruang-5);
+}
+
+.detail-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+/* Garis penghubung: penuh untuk langkah yang sudah lewat, putus-putus menuju langkah yang akan datang */
 .detail-timeline li::before {
-  content: ""; position: absolute; left: -26px; top: 4px; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--warna-redup); border: 2px solid var(--warna-kartu);
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: 2px;
+  border-left: 2px solid var(--warna-garis-kontrol);
 }
-.detail-timeline li.status-belum_dikerjakan::before { background: var(--warna-utama); }
-.detail-timeline li.status-sedang_dikerjakan::before { background: var(--warna-dikerjakan); }
-.detail-timeline li.status-selesai::before { background: var(--warna-selesai); }
-.detail-timeline li.status-ditolak::before { background: var(--warna-rusak); }
-.detail-langkah { font-weight: 700; }
-.detail-jejak { margin: 0 0 12px; padding: 6px 10px; border-radius: 8px; border-left: 4px solid var(--warna-rusak); background: var(--warna-latar); font-size: 0.9rem; }
-.detail-jejak.utuh { border-left-color: var(--warna-selesai); color: var(--warna-selesai); font-weight: 600; }
 
-.detail-titik { stroke: var(--warna-kartu); stroke-width: 3; fill: var(--warna-rusak); fill-opacity: 1; }
-.detail-titik.status-selesai { fill: var(--warna-selesai); }
-.detail-titik.status-sedang_dikerjakan { fill: var(--warna-dikerjakan); }
+.detail-timeline li:last-child::before {
+  display: none;
+}
+
+.detail-timeline li:has(+ li.nanti)::before,
+.detail-timeline li.nanti::before {
+  border-left-style: dashed;
+  opacity: 0.6;
+}
+
+.detail-timeline li[data-nada="dikerjakan"] {
+  --nada: var(--warna-dikerjakan);
+}
+
+.detail-timeline li[data-nada="selesai"] {
+  --nada: var(--warna-selesai);
+}
+
+.lini-titik {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nada) 14%, var(--warna-permukaan));
+  color: var(--nada);
+}
+
+.lini-titik .ikon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
+}
+
+.detail-timeline li.kini .lini-titik {
+  background: var(--nada);
+  color: var(--warna-permukaan);
+}
+
+.detail-timeline li.nanti .lini-titik {
+  background: transparent;
+  border: 2px dashed var(--warna-garis-kontrol);
+}
+
+.lini-isi {
+  display: grid;
+  gap: 2px;
+  padding-top: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-langkah {
+  font-weight: 600;
+}
+
+.detail-timeline li.nanti .detail-langkah {
+  color: var(--warna-teks-redup);
+  font-weight: 500;
+}
+
+.lini-catatan {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+}
+
+/* --- Dukung (US-10): tombol di bawah jumlah dukungan, lalu konfirmasi di tempat yang sama --- */
+.detail-dukung {
+  display: grid;
+  gap: var(--ruang-2);
+}
+
+.detail-dukung .bantuan {
+  margin: 0;
+}
+
+.dukung-tercatat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruang-2);
+  min-height: var(--sentuh-min);
+  margin: 0;
+  padding: var(--ruang-2) var(--ruang-4);
+  border-radius: var(--radius-pil);
+  background: color-mix(in srgb, var(--warna-selesai) 12%, var(--warna-permukaan));
+  color: var(--warna-teks);
+  font-weight: 600;
+}
+
+.dukung-tercatat .ikon {
+  color: var(--warna-selesai);
+}
+
+/* Layar lebar: dua kolom seperti halaman produk di Mac. Foto menempel di kiri, informasi di kanan. */
+@media (min-width: 900px) {
+  .detail {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: var(--ruang-8);
+    align-items: start;
+  }
+
+  .detail > * {
+    grid-column: 2;
+  }
+
+  .detail > .detail-foto {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    position: sticky;
+    top: calc(var(--tinggi-bar-atas) + var(--ruang-6));
+  }
+
+  .detail > .bagian:first-of-type,
+  .detail > .bagian {
+    margin-top: var(--ruang-2);
+  }
+}

@@ -96,15 +96,21 @@ def _kontras(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
+def test_lencana_memakai_komponen_bersama():
+    """Satu model konseptual: status & tingkat tampil dengan lencana bersama (warna + ikon + label) seperti di
+    halaman lain. Kontras lencana bersama dijaga tests/integrasi/test_sistem_desain.py."""
+    kode = _baca("index.js")
+    assert "lencanaStatus(lap.status)" in kode
+    assert "lencanaTingkat(lap.tingkat)" in kode
+    assert "lencana-p" not in _baca("penanganan.css")
+
+
 @pytest.mark.parametrize("kelas", ["rusak", "kurang-baik", "selesai", "dikerjakan"])
-def test_lencana_status_dan_tingkat_cukup_kontras(kelas):
-    css = _baca("penanganan.css")
-    cocok = re.search(rf"\.lencana-p\.{kelas}\s*\{{([^}}]*)\}}", css)
-    assert cocok, kelas
-    teks = re.search(r"[^-]color:\s*var\((--[\w-]+)\)", cocok.group(1))
-    warna_teks = _token(teks.group(1)) if teks else "#ffffff"
+def test_warna_status_tersedia_di_token(kelas):
+    """Penanda peta petugas memakai token status dari gaya.css (cukup kontras dengan teks di atasnya)."""
     latar = _token(f"--warna-{kelas}")
-    assert _kontras(latar, warna_teks) >= 4.5, f"{kelas}: {_kontras(latar, warna_teks):.2f}:1"
+    pada = _token(f"--warna-pada-{kelas}")
+    assert _kontras(latar, pada) >= 4.5, f"{kelas}: {_kontras(latar, pada):.2f}:1"
 
 
 def test_css_tombol_sentuh_dan_reduced_motion():

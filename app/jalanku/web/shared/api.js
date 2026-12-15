@@ -1,12 +1,24 @@
 // Klien API bersama. Pemilik: M1.
 // - Request yang mengubah data otomatis membawa header CSRF X-JalanKu: 1 (lihat core/keamanan.py).
 // - Galat dari server ({"detail": "..."}) dilempar sebagai Error dengan pesan Bahasa Indonesia.
+// - Koneksi putus (fetch gagal) juga dilempar sebagai GalatApi berbahasa Indonesia (kode 0), bukan
+//   "Failed to fetch" bawaan browser.
+// - Waktu respons GET terakhir yang berhasil dicatat untuk banner tanpa koneksi ("terakhir dimuat …").
 
 export class GalatApi extends Error {
   constructor(pesan, kode) {
     super(pesan);
     this.kode = kode;
   }
+}
+
+export const PESAN_TANPA_KONEKSI = "Tidak ada koneksi internet. Periksa sinyal, lalu coba lagi.";
+
+let dataTerakhir = null;
+
+/** Waktu (Date) respons GET terakhir yang berhasil, atau null bila belum ada. */
+export function waktuDataTerakhir() {
+  return dataTerakhir;
 }
 
 async function kirim(metode, jalur, isi) {
@@ -18,13 +30,19 @@ async function kirim(metode, jalur, isi) {
     opsi.headers["Content-Type"] = "application/json";
     opsi.body = JSON.stringify(isi);
   }
-  const respons = await fetch(jalur, opsi);
+  let respons;
+  try {
+    respons = await fetch(jalur, opsi);
+  } catch {
+    throw new GalatApi(PESAN_TANPA_KONEKSI, 0);
+  }
   if (respons.status === 204) return null;
   const data = await respons.json().catch(() => null);
   if (!respons.ok) {
     const pesan = typeof data?.detail === "string" ? data.detail : "Permintaan tidak bisa diproses.";
     throw new GalatApi(pesan, respons.status);
   }
+  if (metode === "GET") dataTerakhir = new Date();
   return data;
 }
 

@@ -148,10 +148,10 @@ def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = 
     """
     instansi_id = _instansi(pengguna)
     if ke not in STATUS_TUJUAN:
-        raise TidakValid("Status tujuan hanya boleh Sedang Dikerjakan atau Selesai.")
+        raise TidakValid("Status tujuan hanya boleh Sedang dikerjakan atau Selesai.")
     lap = ambil_laporan(nomor)
     if not boleh_menangani(instansi_id, lap.kota):
-        raise TidakBerhak("Laporan ini bukan wilayah instansimu.")
+        raise TidakBerhak("Laporan ini bukan wilayah instansi Anda.")
     if ke == STATUS_SELESAI and not foto and pengaturan().wajib_foto_selesai:
         raise TidakValid(PESAN_FOTO_WAJIB)
     verifikasi = _verifikasi_foto_sesudah(foto) if ke == STATUS_SELESAI and foto else None

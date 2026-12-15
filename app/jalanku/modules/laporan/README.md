@@ -33,6 +33,10 @@ Setiap baris timeline menyimpan `hash = sha256(hash_sebelumnya + JSON[dari, ke, 
 
 Setelah detail berhasil dimuat, halaman mengirim `POST /api/statistik/kejadian` `{jenis: "buka_status", nomor}` tanpa identitas apa pun; modul `statistik` sendiri yang menentukan dari sesi apakah pembukanya pelapor laporan itu. Panggilan tidak ditunggu dan galatnya ditelan, jadi halaman tetap tampil walau endpoint itu gagal atau masih 501.
 
+## Dukung dari halaman detail (US-10, Des 2026)
+
+Laporan aktif yang publik (Belum dikerjakan, Sedang dikerjakan) menampilkan tombol "Dukung laporan ini" untuk warga yang sudah masuk dan terverifikasi. Tombol memanggil `POST /api/laporan/{nomor}/dukung` milik modul `pelaporan`, lalu jumlah dukungan diperbarui dari respons server. Tamu diajak masuk, akun yang belum terverifikasi diberi tahu dulu, Admin dan petugas tidak melihat tombolnya, dan pemilik laporan tidak ditawari mendukung laporannya sendiri (dicek lewat `GET /api/saya/laporan`; server tetap menolak dukungan untuk laporan sendiri).
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.

@@ -2,14 +2,18 @@
 // Kontrak: POST /api/ai/periksa, POST /api/lokasi, POST /api/laporan, POST /api/laporan/{nomor}/dukung.
 // Diport dari jalanku-v0 app/jalanku/web/js/views/lapor.js (karya Yosua), disesuaikan: dipecah per langkah,
 // tanpa style inline (CSP), kontrak baru, peringatan keselamatan disimpan di perangkat.
+// Desain ulang 15 Des 2026: satu hal per halaman (pola GOV.UK) dengan "Langkah N dari 3", bar tab
+// disembunyikan selama alur, tombol utama di bawah, ringkasan "Periksa lalu kirim" dengan tautan Ubah,
+// dan layar akhir yang dirancang (peak-end): nomor laporan + apa yang terjadi selanjutnya.
 
 import { api } from "/shared/api.js";
-import { el, kosongkan } from "/shared/ui.js";
-import { labelStatus, muatCss, tombolBanding } from "./bantu.js";
+import { catatan, el, getar, ikon, keadaanKosong, konfirmasi, kosongkan, lencanaStatus, lencanaTingkat, tandaiSibuk } from "/shared/ui.js";
+import { muatCss, tombolBanding } from "./bantu.js";
 import { langkahFoto } from "./langkah-foto.js";
 import { langkahLokasi } from "./langkah-lokasi.js";
 
 const MAKS_KETERANGAN = 280;
+const JUMLAH_LANGKAH = 3;
 
 function sudahLihatPeringatan(kunci) {
   try {
@@ -31,11 +35,12 @@ function catatPeringatan(kunci) {
 function peringatanKeselamatan(lanjut) {
   return el(
     "section",
-    { class: "kartu pl-awas", "aria-labelledby": "pl-aman" },
-    el("h2", { id: "pl-aman" }, "Utamakan keselamatan"),
+    { class: "kartu lega pl-awas", "aria-labelledby": "pl-aman" },
+    el("span", { class: "pl-awas-ikon", "aria-hidden": "true" }, ikon("triangle-alert")),
+    el("h2", { id: "pl-aman", tabindex: "-1" }, "Utamakan keselamatan"),
     el("p", {}, "Jangan melapor sambil berkendara. Menepilah di tempat aman sebelum memotret kerusakan jalan."),
-    el("p", { class: "redup" }, "Arahkan kamera ke permukaan jalan. Hindari wajah orang atau pelat nomor."),
-    el("button", { type: "button", onclick: lanjut }, "Saya mengerti"),
+    el("p", { class: "redup" }, "Arahkan kamera ke permukaan jalan. Hindari wajah orang dan pelat nomor kendaraan."),
+    el("button", { type: "button", class: "utama besar penuh", onclick: lanjut }, "Saya mengerti"),
   );
 }
 
@@ -43,57 +48,129 @@ function peringatanKeselamatan(lanjut) {
 function perkiraanAi(foto) {
   const hasil = foto.map((f) => f.ai?.keputusan);
   if (hasil.includes("terima")) return "AI mendeteksi kerusakan. Laporan kemungkinan langsung terverifikasi.";
-  if (hasil.every((k) => k === "tolak")) {
-    return "AI menilai jalan di foto masih baik. Laporan kemungkinan ditolak, dan kamu bisa minta peninjauan Admin.";
+  if (hasil.length && hasil.every((k) => k === "tolak")) {
+    return "AI menilai jalan di foto masih baik. Laporan kemungkinan ditolak, dan Anda bisa meminta peninjauan Admin sekali.";
   }
-  return "Laporan akan diperiksa Admin dulu sebelum diteruskan.";
+  return "Admin JalanKu akan memeriksa laporan ini dulu sebelum diteruskan.";
+}
+
+/** Kepala alur: tombol Batal, "Langkah N dari 3", dan bilah kemajuan tiga ruas (bukan stepper yang bisa diketuk). */
+function kepalaAlur(batal) {
+  const teks = el("p", { class: "alur-kemajuan-teks" });
+  const ruas = Array.from({ length: JUMLAH_LANGKAH }, () => el("span", {}));
+  const elemen = el(
+    "div",
+    { class: "alur-kepala" },
+    el("button", { type: "button", class: "tombol-bulat kaca", "aria-label": "Batalkan laporan", onclick: batal }, ikon("x")),
+    el("div", { class: "alur-kemajuan" }, teks, el("div", { class: "alur-ruas", "aria-hidden": "true" }, ruas)),
+  );
+  return {
+    elemen,
+    atur(n) {
+      elemen.hidden = !n;
+      teks.textContent = n ? `Langkah ${n} dari ${JUMLAH_LANGKAH}` : "";
+      ruas.forEach((r, i) => r.classList.toggle("isi", i < n));
+    },
+  };
+}
+
+/** Layar akhir alur (laporan terkirim / dukungan tercatat). */
+function layarSelesai({ judul, pesan, nomor = null, rincian = [], berikutnya = [], tambahan = null, aksi = [] }) {
+  return el(
+    "div",
+    { class: "alur-selesai-isi" },
+    el("div", { class: "pl-centang-besar", "aria-hidden": "true" }, ikon("check")),
+    el("h2", { tabindex: "-1" }, judul),
+    pesan ? el("p", { class: "alur-sub" }, pesan) : null,
+    nomor ? el("div", { class: "pl-nomor" }, el("span", { class: "redup" }, "Nomor laporan"), el("strong", { class: "nomor" }, nomor)) : null,
+    rincian.length ? el("div", { class: "deret-lencana pl-rincian" }, rincian) : null,
+    berikutnya.length
+      ? el(
+          "section",
+          { class: "kartu pl-berikutnya", "aria-labelledby": "pl-judul-berikutnya" },
+          el("h3", { id: "pl-judul-berikutnya" }, "Yang terjadi selanjutnya"),
+          el("ol", {}, berikutnya.map((b) => el("li", {}, b))),
+        )
+      : null,
+    tambahan,
+    el("div", { class: "tumpuk rapat pl-aksi-selesai" }, aksi),
+  );
 }
 
 function formulir(wadah, ulangi) {
   const mulai = performance.now();
   const keadaan = { foto: [], pin: null, lokasi: null, abaikanDuplikat: false, pinDipastikan: false };
-  const selesai = el("section", { hidden: true });
+  const selesai = el("section", { class: "alur-selesai", hidden: true });
 
+  async function batal() {
+    const adaIsi = keadaan.foto.length || keadaan.pin;
+    if (!selesai.hidden || !adaIsi) {
+      location.hash = "#/peta";
+      return;
+    }
+    const ya = await konfirmasi({
+      judul: "Batalkan laporan?",
+      pesan: "Foto dan lokasi yang sudah diisi akan dihapus dari perangkat ini.",
+      ya: "Batalkan laporan",
+      tidak: "Lanjutkan mengisi",
+      bahaya: true,
+    });
+    if (ya) location.hash = "#/peta";
+  }
+
+  const kepala = kepalaAlur(batal);
   const bagianFoto = langkahFoto(keadaan.foto, () => tampilkan(lokasi.bagian));
   const lokasi = langkahLokasi(keadaan, {
     kembali: () => tampilkan(bagianFoto),
     lanjut: () => tampilkan(bagianKirim),
     sudahDukung(d) {
+      getar(12);
       tampilkanSelesai(
-        el("h2", { tabindex: "-1" }, d.baru ? "Dukunganmu tercatat" : "Kamu sudah mendukung laporan ini"),
-        el("p", {}, `Laporan ${d.nomor} sekarang punya ${d.jumlah_dukungan} dukungan.`),
-        el("p", {}, el("a", { href: "#/peta" }, "Lihat peta")),
+        layarSelesai({
+          judul: d.baru ? "Dukungan tercatat" : "Anda sudah mendukung laporan ini",
+          pesan: `Laporan ${d.nomor} sekarang punya ${d.jumlah_dukungan} dukungan. Terima kasih sudah ikut mengawal.`,
+          aksi: [
+            el("a", { href: `#/laporan/${encodeURIComponent(d.nomor)}`, class: "tombol utama besar penuh" }, "Lihat laporan"),
+            el("a", { href: "#/peta", class: "tombol lembut besar penuh" }, "Kembali ke peta"),
+          ],
+        }),
       );
     },
   });
 
-  const ringkasan = el("div");
+  const ringkasan = el("div", { class: "tumpuk" });
   const keterangan = el("textarea", {
     id: "pl-ket",
     rows: "3",
     maxlength: MAKS_KETERANGAN,
     placeholder: "Contoh: lubang di lajur kiri dekat halte",
+    "aria-describedby": "pl-ket-hitung",
   });
-  const hitung = el("p", { class: "redup", "aria-live": "polite" }, `0/${MAKS_KETERANGAN}`);
+  const hitung = el("p", { class: "bantuan pl-hitung", id: "pl-ket-hitung", "aria-live": "polite" }, `0/${MAKS_KETERANGAN} karakter`);
   keterangan.addEventListener("input", () => {
-    hitung.textContent = `${keterangan.value.length}/${MAKS_KETERANGAN}`;
+    hitung.textContent = `${keterangan.value.length}/${MAKS_KETERANGAN} karakter`;
   });
-  const galatKirim = el("p", { class: "galat", role: "alert" });
-  const tombolKirim = el("button", { type: "submit" }, "Kirim laporan");
+  const galatKirim = el("div", { role: "alert" });
+  const tombolKirim = el("button", { type: "submit", class: "utama besar penuh" }, ikon("send"), "Kirim laporan");
   const bagianKirim = el(
     "form",
-    { hidden: true, novalidate: true },
-    el("h2", { tabindex: "-1" }, "3 dari 3: Periksa lalu kirim"),
+    { class: "alur-langkah", hidden: true, novalidate: true, "aria-labelledby": "pl-judul-kirim" },
+    el("h2", { id: "pl-judul-kirim", tabindex: "-1" }, "Periksa lalu kirim"),
+    el("p", { class: "alur-sub" }, "Pastikan foto dan lokasinya sudah benar."),
     ringkasan,
-    el("label", { for: "pl-ket" }, "Keterangan (opsional)"),
-    keterangan,
-    hitung,
+    el(
+      "div",
+      { class: "isian" },
+      el("label", { for: "pl-ket" }, "Keterangan ", el("span", { class: "redup" }, "(opsional)")),
+      keterangan,
+      hitung,
+    ),
     galatKirim,
     el(
       "div",
-      { class: "pl-aksi" },
+      { class: "alur-aksi" },
       tombolKirim,
-      el("button", { type: "button", class: "pl-sekunder", onclick: () => tampilkan(lokasi.bagian) }, "Kembali ke lokasi"),
+      el("button", { type: "button", class: "polos penuh", onclick: () => tampilkan(lokasi.bagian) }, "Kembali ke lokasi"),
     ),
   );
 
@@ -101,43 +178,54 @@ function formulir(wadah, ulangi) {
 
   function tampilkan(bagian) {
     for (const s of semua) s.hidden = s !== bagian;
+    const posisi = semua.indexOf(bagian);
+    kepala.atur(posisi < JUMLAH_LANGKAH ? posisi + 1 : 0);
     if (bagian === lokasi.bagian) lokasi.buka();
     if (bagian === bagianKirim) gambarRingkasan();
     window.scrollTo(0, 0);
     bagian.querySelector("h2")?.focus({ preventScroll: true });
   }
 
-  function tampilkanSelesai(...isi) {
+  function tampilkanSelesai(isi) {
     kosongkan(selesai);
-    selesai.append(
-      el("div", { class: "kartu" }, isi, el("button", { type: "button", onclick: ulangi }, "Buat laporan lain")),
-    );
+    selesai.append(isi);
     tampilkan(selesai);
   }
 
+  function baris(namaIkon, judulBaris, ket, ubah) {
+    return el(
+      "div",
+      { class: "baris" },
+      el("span", { class: "petak-ikon" }, ikon(namaIkon)),
+      el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judulBaris), ket ? el("span", { class: "baris-ket" }, ket) : null),
+      ubah ? el("button", { type: "button", class: "polos kecil", onclick: ubah, "aria-label": `Ubah ${judulBaris.toLowerCase()}` }, "Ubah") : null,
+    );
+  }
+
   function gambarRingkasan() {
-    galatKirim.textContent = "";
+    kosongkan(galatKirim);
     kosongkan(ringkasan);
     const l = keadaan.lokasi;
     ringkasan.append(
       el(
         "div",
-        { class: "pl-mini" },
-        keadaan.foto.map((f, i) => el("img", { class: "pl-foto", src: f.url, alt: `Foto ${i + 1}` })),
-      ),
-      el(
-        "div",
-        { class: "kartu" },
-        el("p", {}, perkiraanAi(keadaan.foto)),
-        el("p", { class: "pl-tebal" }, `Kec. ${l.kecamatan}, ${l.kota}`),
-        el("p", { class: "redup" }, `Diteruskan ke ${l.instansi.nama_pendek}`),
+        { class: "grup pl-ringkasan" },
+        baris("images", `${keadaan.foto.length} foto`, null, () => tampilkan(bagianFoto)),
+        el(
+          "div",
+          { class: "pl-mini" },
+          keadaan.foto.map((f, i) => el("img", { class: "pl-foto-mini", src: f.url, alt: `Foto ${i + 1}` })),
+        ),
+        baris("map-pin", `Kec. ${l.kecamatan}, ${l.kota}`, `Diteruskan ke ${l.instansi.nama_pendek}`, () => tampilkan(lokasi.bagian)),
+        baris("sparkles", "Perkiraan pemeriksaan AI", perkiraanAi(keadaan.foto)),
       ),
     );
   }
 
   bagianKirim.addEventListener("submit", async (e) => {
     e.preventDefault();
-    galatKirim.textContent = "";
+    if (tombolKirim.disabled) return;
+    kosongkan(galatKirim);
     const isi = new FormData();
     keadaan.foto.forEach((f, i) => isi.append("foto", f.blob, `foto-${i + 1}.jpg`));
     isi.append("lat", keadaan.pin.lat);
@@ -146,75 +234,92 @@ function formulir(wadah, ulangi) {
     if (keadaan.pin.akurasi !== null) isi.append("akurasi_gps", keadaan.pin.akurasi);
     isi.append("keterangan", keterangan.value);
     isi.append("abaikan_duplikat", keadaan.abaikanDuplikat ? "true" : "false");
-    tombolKirim.disabled = true;
-    tombolKirim.textContent = "Mengirim dan memeriksa foto...";
+    const pulihkan = tandaiSibuk(tombolKirim, "Mengirim dan memeriksa foto…");
     try {
       const r = await api.post("/api/laporan", isi);
       const detik = Math.round((performance.now() - mulai) / 1000);
+      getar(r.status === "ditolak" ? [20, 60, 20] : 15);
+      const menunggu = r.status === "menunggu_verifikasi";
+      const ditolak = r.status === "ditolak";
       tampilkanSelesai(
-        el("h2", { tabindex: "-1" }, "Laporan terkirim"),
-        el("p", {}, r.pesan),
-        el(
-          "dl",
-          { class: "pl-rincian" },
-          el("dt", {}, "Nomor laporan"),
-          el("dd", {}, r.nomor),
-          el("dt", {}, "Hasil verifikasi"),
-          el("dd", {}, labelStatus(r.status, r.tingkat)),
-          el("dt", {}, "Instansi tujuan"),
-          el("dd", {}, r.instansi_nama),
-        ),
-        el("p", {}, el("a", { href: `#/laporan/${encodeURIComponent(r.nomor)}` }, "Lihat status laporan")),
-        el("p", {}, el("a", { href: "#/saya" }, "Laporan saya")),
-        r.status === "ditolak" ? tombolBanding(r.nomor) : null,
-        el("p", { class: "redup" }, `Waktu melapor: ${detik} detik.`),
+        layarSelesai({
+          judul: ditolak ? "Laporan tercatat" : "Laporan terkirim",
+          pesan: r.pesan,
+          nomor: r.nomor,
+          rincian: [lencanaTingkat(r.tingkat), lencanaStatus(r.status)],
+          berikutnya: ditolak
+            ? []
+            : menunggu
+              ? [
+                  "Admin JalanKu memeriksa foto Anda.",
+                  `Setelah terverifikasi, laporan diteruskan ke ${r.instansi_nama}.`,
+                  "Anda mendapat kabar setiap kali statusnya berubah.",
+                ]
+              : [
+                  `Laporan sudah diteruskan ke ${r.instansi_nama}.`,
+                  "Anda mendapat kabar setiap kali statusnya berubah.",
+                  "Saat selesai, foto perbaikan tampil di halaman laporan.",
+                ],
+          tambahan: ditolak
+            ? catatan(
+                "peringatan",
+                el("p", {}, "Bila menurut Anda jalannya memang rusak, minta Admin meninjau ulang. Banding hanya bisa sekali."),
+                tombolBanding(r.nomor),
+              )
+            : null,
+          aksi: [
+            el("a", { href: `#/laporan/${encodeURIComponent(r.nomor)}`, class: "tombol utama besar penuh" }, "Lihat status laporan"),
+            el("a", { href: "#/saya", class: "tombol lembut besar penuh" }, "Laporan Saya"),
+            el("button", { type: "button", class: "polos penuh", onclick: ulangi }, ikon("camera"), "Buat laporan lain"),
+            el("p", { class: "redup pl-waktu" }, `Waktu melapor: ${detik} detik.`),
+          ],
+        }),
       );
     } catch (galat) {
+      pulihkan();
       // 409 = ada laporan serupa yang muncul setelah lokasi dicek: kembali ke tawaran dukung.
       if (galat.kode === 409) {
         tampilkan(lokasi.bagian);
         lokasi.periksaUlang();
       } else {
-        galatKirim.textContent = galat.message;
+        galatKirim.append(catatan("galat", el("p", {}, `Laporan belum terkirim: ${galat.message}`), el("p", { class: "redup" }, "Isian Anda masih tersimpan. Periksa koneksi, lalu kirim lagi.")));
       }
-    } finally {
-      tombolKirim.disabled = false;
-      tombolKirim.textContent = "Kirim laporan";
     }
   });
 
-  wadah.append(...semua);
+  wadah.append(kepala.elemen, ...semua);
+  kepala.atur(1);
   return () => {
     lokasi.tutup();
     for (const f of keadaan.foto) if (f.url) URL.revokeObjectURL(f.url);
   };
 }
 
-export function halamanLapor(wadah, _param, sesi) {
-  muatCss();
-  const halaman = el("div", { class: "pl" }, el("h1", {}, "Laporkan jalan rusak"));
+export async function halamanLapor(wadah, _param, sesi) {
+  await muatCss();
+  const halaman = el("div", { class: "pl alur" }, el("h1", { class: "sr-only" }, "Laporkan jalan rusak"));
   wadah.append(halaman);
   const pengguna = sesi?.pengguna;
 
   if (!pengguna) {
     halaman.append(
-      el(
-        "section",
-        { class: "kartu" },
-        el("p", {}, "Masuk dulu untuk melapor, supaya kamu bisa memantau laporanmu. Melihat peta tidak perlu akun."),
-        el("p", {}, el("a", { href: "#/masuk" }, "Masuk atau daftar")),
-      ),
+      keadaanKosong({
+        ikon: "camera",
+        judul: "Masuk untuk melapor",
+        teks: "Dengan akun, Anda bisa memantau status laporan dan mendapat kabar. Melihat peta tidak perlu akun.",
+        aksi: el("div", { class: "tumpuk rapat" }, el("a", { href: "#/masuk", class: "tombol utama besar" }, "Masuk atau daftar"), el("a", { href: "#/peta", class: "tombol polos" }, "Kembali ke peta")),
+      }),
     );
     return;
   }
   if (!pengguna.terverifikasi) {
     halaman.append(
-      el(
-        "section",
-        { class: "kartu" },
-        el("p", {}, `Verifikasi email dulu. Buka tautan yang dikirim ke ${pengguna.email}, lalu kembali ke halaman ini.`),
-        el("p", {}, el("a", { href: "#/masuk" }, "Buka halaman akun")),
-      ),
+      keadaanKosong({
+        ikon: "mail",
+        judul: "Verifikasi email dulu",
+        teks: `Buka tautan yang dikirim ke ${pengguna.email}, lalu kembali ke halaman ini.`,
+        aksi: el("a", { href: "#/masuk", class: "tombol utama" }, "Buka halaman akun"),
+      }),
     );
     return;
   }
@@ -228,6 +333,7 @@ export function halamanLapor(wadah, _param, sesi) {
     kosongkan(isi);
     bersihkan = formulir(isi, mulaiFormulir);
     window.scrollTo(0, 0);
+    isi.querySelector("h2")?.focus({ preventScroll: true });
   }
 
   const kunci = `jalanku:peringatan-keselamatan:${pengguna.id}`;

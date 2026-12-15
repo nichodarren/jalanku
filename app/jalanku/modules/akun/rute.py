@@ -46,7 +46,7 @@ def saya(pengguna: Pengguna | None = Depends(layanan.pengguna_opsional)):
 @router.post("/daftar", response_model=Pesan, status_code=status.HTTP_201_CREATED, summary="FR-AKN-02 daftar")
 def daftar(masukan: DaftarMasukan):
     _auth.daftar(masukan.nama, masukan.email, masukan.password, masukan.setuju_privasi)
-    return Pesan(detail="Pendaftaran berhasil. Buka tautan verifikasi di email kamu.")
+    return Pesan(detail="Pendaftaran berhasil. Buka tautan verifikasi di email Anda.")
 
 
 @router.post("/verifikasi", response_model=PenggunaKeluaran, summary="FR-AKN-02 verifikasi email")
@@ -73,14 +73,14 @@ def masuk(masukan: MasukMasukan, respons: Response, request: Request):
 def keluar(request: Request, respons: Response):
     layanan.akhiri_sesi(request.cookies.get(layanan.NAMA_COOKIE))
     respons.delete_cookie(layanan.NAMA_COOKIE, path="/")
-    return Pesan(detail="Kamu sudah keluar.")
+    return Pesan(detail="Anda sudah keluar.")
 
 
 @router.delete("/saya", response_model=Pesan, summary="FR-AKN-04 hapus akun")
 def hapus_akun(respons: Response, pengguna: Pengguna = Depends(layanan.wajib_masuk)):
     layanan.hapus_akun(pengguna)
     respons.delete_cookie(layanan.NAMA_COOKIE, path="/")
-    return Pesan(detail="Akunmu sudah dihapus. Laporan yang pernah kamu buat tetap ada tanpa identitasmu.")
+    return Pesan(detail="Akun Anda sudah dihapus. Laporan yang pernah Anda buat tetap ada tanpa identitas Anda.")
 
 
 @router_dev.post("/masuk", response_model=PenggunaKeluaran, summary="Masuk sebagai peran apa pun (dev/test)")
