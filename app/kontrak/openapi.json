@@ -1200,6 +1200,47 @@
         "title": "MasukMasukan",
         "type": "object"
       },
+      "MetrikA3": {
+        "description": "FR-STAT-02 (US-24): metrik hipotesis A3 dari kejadian anonim.",
+        "properties": {
+          "n_laporan": {
+            "description": "Laporan yang dibuat dalam periode",
+            "title": "N Laporan",
+            "type": "integer"
+          },
+          "persen_dibuka_pelapor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Persen laporan yang halaman statusnya dibuka pelapornya sendiri; null bila n < 5 (BR-04)",
+            "title": "Persen Dibuka Pelapor"
+          },
+          "rata_dukungan": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rata-rata dukungan per laporan; null bila n < 5 (BR-04)",
+            "title": "Rata Dukungan"
+          }
+        },
+        "required": [
+          "n_laporan",
+          "persen_dibuka_pelapor",
+          "rata_dukungan"
+        ],
+        "title": "MetrikA3",
+        "type": "object"
+      },
       "MetrikAIKeluaran": {
         "properties": {
           "banding_diajukan": {
@@ -1512,6 +1553,17 @@
             "description": "True selama petugas diperankan tim (BR-04)",
             "title": "Label Simulasi",
             "type": "boolean"
+          },
+          "metrik_a3": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetrikA3"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "US-24 metrik hipotesis A3 (opsional)"
           },
           "periode_hari": {
             "title": "Periode Hari",
@@ -2820,6 +2872,25 @@
       }
     },
     "/api/notifikasi/pengaturan": {
+      "get": {
+        "operationId": "lihat_pengaturan_api_notifikasi_pengaturan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PengaturanNotifikasi"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status notifikasi pengguna ini",
+        "tags": [
+          "notifikasi"
+        ]
+      },
       "put": {
         "operationId": "pengaturan_notifikasi_api_notifikasi_pengaturan_put",
         "requestBody": {

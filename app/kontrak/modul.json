@@ -124,6 +124,10 @@
     "router_dev": {
       "jenis": "router"
     },
+    "ubah_peran": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(email: 'str', peran: 'str', instansi_id: 'str | None' = None) -> 'Pengguna'"
+    },
     "wajib_masuk": {
       "jenis": "fungsi",
       "tanda_tangan": "(pengguna: 'Pengguna | None' = Depends(pengguna_opsional)) -> 'Pengguna'"
@@ -437,6 +441,10 @@
     "jumlah_dukungan": {
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_id: 'int') -> 'int'"
+    },
+    "jumlah_dukungan_massal": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(laporan_ids: 'list[int]') -> 'dict[int, int]'"
     },
     "pasang": {
       "jenis": "fungsi",

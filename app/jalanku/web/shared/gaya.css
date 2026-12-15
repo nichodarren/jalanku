@@ -16,6 +16,7 @@
   --radius: 12px;
   --jarak: 16px;
   --sentuh-min: 44px;
+  --tinggi-nav-bawah: 56px; /* bar menu bawah di layar sempit: 44px item + 2×4px padding + ruang */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--warna-teks);
   background: var(--warna-latar);
@@ -42,6 +43,10 @@ h1 { font-size: 1.4rem; margin: 0 0 12px; }
   min-height: var(--sentuh-min); display: inline-flex; align-items: center;
 }
 #navigasi a.aktif, #navigasi a:hover { background: var(--warna-utama-gelap); }
+/* "Lainnya" hanya untuk bar bawah layar sempit; di layar lebar isi panel tampil sebaris seperti menu biasa. */
+#tombol-lainnya { display: none; }
+#nav-lainnya { display: contents; }
+.judul-pendek { display: none; }
 .status-akun { font-size: 0.85rem; opacity: 0.9; }
 
 .kaki { padding: 12px var(--jarak); font-size: 0.8rem; color: var(--warna-redup); text-align: center; }
@@ -70,6 +75,39 @@ input, select, textarea {
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
   background: var(--warna-teks); color: #fff; padding: 12px 16px; border-radius: 8px; z-index: 2000;
+}
+
+/* Layar sempit (HP): menu utama pindah ke bar bawah yang menempel, satu baris dan bisa digeser
+   bila itemnya banyak (Admin). Header tinggal merek + status akun, jadi peta tidak terdorong ke bawah. */
+@media (max-width: 719px) {
+  .kepala { flex-wrap: nowrap; justify-content: space-between; }
+  .status-akun { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #navigasi {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
+    flex: none; flex-wrap: nowrap; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--warna-utama); box-shadow: 0 -2px 8px rgb(0 0 0 / 20%);
+    scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  #navigasi::-webkit-scrollbar { display: none; }
+  #navigasi a, #tombol-lainnya { flex: 1 0 auto; min-width: 56px; justify-content: center; padding: 10px 6px; font-size: 0.9rem; scroll-snap-align: start; }
+  #navigasi > a .judul-pendek { display: inline; }
+  #navigasi > a .judul-panjang { display: none; }
+  #tombol-lainnya {
+    display: inline-flex; align-items: center; min-height: var(--sentuh-min);
+    background: transparent; color: #fff; border-radius: 8px;
+  }
+  #tombol-lainnya[aria-expanded="true"], #tombol-lainnya.aktif { background: var(--warna-utama-gelap); }
+  #nav-lainnya {
+    display: none; position: fixed; right: 8px; z-index: 1100;
+    bottom: calc(var(--tinggi-nav-bawah) + 8px + env(safe-area-inset-bottom));
+    flex-direction: column; min-width: 200px; padding: 6px;
+    background: var(--warna-utama); border-radius: var(--radius); box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  }
+  #nav-lainnya.terbuka { display: flex; }
+  #nav-lainnya a { justify-content: flex-start; }
+  body { padding-bottom: calc(var(--tinggi-nav-bawah) + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(var(--tinggi-nav-bawah) + 16px + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

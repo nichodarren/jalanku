@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from jalanku.core import BelumDibuat, TidakValid, batasi
 from jalanku.modules.akun import PERAN_ADMIN, Pengguna, wajib_peran, wajib_terverifikasi
@@ -28,7 +29,8 @@ async def periksa(foto: UploadFile = File(...), pengguna: Pengguna = Depends(waj
     data = await foto.read(UKURAN_MAKS + 1)
     if len(data) > UKURAN_MAKS:
         raise TidakValid("Foto terlalu besar (maks 10 MB).")
-    return layanan.periksa_foto(data).sebagai_dict()
+    hasil = await run_in_threadpool(layanan.periksa_foto, data)
+    return hasil.sebagai_dict()
 
 
 @router.get("/api/admin/ai/metrik", response_model=MetrikAIKeluaran, summary="FR-AI-03 kinerja AI")
