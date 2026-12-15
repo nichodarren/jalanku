@@ -4,6 +4,7 @@
 // Isian memakai autocomplete dan boleh ditempel (WCAG 3.3.8); kata sandi bisa ditampilkan.
 import { api } from "/shared/api.js";
 import { bukaLembar, catatan, el, ikon, konfirmasi, kosongkan, muatCssModul, tandaiSibuk, umumkan } from "/shared/ui.js";
+import { halamanPrivasi } from "/modules/akun/privasi.js";
 
 const CSS_MODUL = "/modules/akun/akun.css";
 const LABEL_PERAN = { pelapor: "Warga", admin: "Admin", petugas: "Petugas" };
@@ -131,7 +132,12 @@ function formDaftar() {
         { name: "password", type: "password", minlength: 8, maxlength: 128, autocomplete: "new-password" },
         "Minimal 8 karakter.",
       ),
-      centang("Saya menyetujui kebijakan privasi", { name: "privasi" }),
+      // Satu span: label .centang berupa flex dengan gap, jadi teks dan tautan harus satu anak.
+      // Tab baru supaya isian form tidak hilang saat membaca kebijakan.
+      centang(
+        el("span", {}, "Saya menyetujui ", el("a", { href: "#/privasi", target: "_blank", rel: "noopener" }, "kebijakan privasi")),
+        { name: "privasi" },
+      ),
     ],
     tombol: "Buat akun",
     teksSibuk: "Membuat akun…",
@@ -299,7 +305,12 @@ function halamanProfil(wadah, pengguna) {
       ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi", { nada: "netral" }))
       : null,
     pengguna.peran === "petugas" ? kelompok("Petugas", barisTautan("#/petugas", "hard-hat", "Tugas wilayah saya", { nada: "dikerjakan" })) : null,
-    kelompok("Lainnya", barisTautan("#/statistik", "chart-column", "Statistik per Sudin", { nada: "netral" }), barisTombol("info", "Tentang JalanKu", bukaTentang)),
+    kelompok(
+      "Lainnya",
+      barisTautan("#/statistik", "chart-column", "Statistik per Sudin", { nada: "netral" }),
+      barisTautan("#/privasi", "shield-check", "Kebijakan privasi", { nada: "netral" }),
+      barisTombol("info", "Tentang JalanKu", bukaTentang),
+    ),
     kelompok(null, el("li", {}, el("button", { type: "button", class: "baris bahaya", onclick: keluar }, ikon("log-out"), "Keluar"))),
     // Akun staf tidak bisa dihapus sendiri (server menjawab 403), jadi tombolnya hanya untuk pelapor.
     pengguna.peran === "pelapor"
@@ -365,6 +376,16 @@ export const rute = [
       await muatCss();
       if (sesi.pengguna) halamanProfil(wadah, sesi.pengguna);
       else halamanTamu(wadah);
+    },
+  },
+  {
+    jalur: "#/privasi",
+    judul: "Kebijakan privasi",
+    menu: false,
+    peran: null,
+    async tampil(wadah) {
+      await muatCss();
+      wadah.append(...halamanPrivasi());
     },
   },
   {

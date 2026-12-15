@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ def _baca(nama: str) -> str:
     return (FOLDER / nama).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("nama", ["index.js", "akun.css"])
+@pytest.mark.parametrize("nama", ["index.js", "akun.css", "privasi.js"])
 def test_aset_tersaji(klien, nama):
     r = klien.get(f"/modules/akun/{nama}")
     assert r.status_code == 200
@@ -32,6 +33,66 @@ def test_centang_privasi_sebaris_dengan_labelnya():
     assert ".centang input" in css and "width: 22px" in css
 
 
-def test_tanpa_innerhtml_dan_inline_style():
-    kode = _baca("index.js")
+@pytest.mark.parametrize("nama", ["index.js", "privasi.js"])
+def test_tanpa_innerhtml_dan_inline_style(nama):
+    kode = _baca(nama)
     assert ".innerHTML" not in kode and ".style." not in kode and '"style"' not in kode
+
+
+def test_halaman_kebijakan_privasi_terdaftar_tanpa_menu():
+    """NFR-PRI-03: form daftar meminta persetujuan, jadi teks kebijakannya harus bisa dibuka di aplikasi."""
+    kode = _baca("index.js")
+    assert 'from "/modules/akun/privasi.js"' in kode
+    assert 'jalur: "#/privasi"' in kode
+    blok = kode.split('jalur: "#/privasi"', 1)[1].split("},", 1)[0]
+    assert "menu: false" in blok and "peran: null" in blok
+    assert "muatCss()" in blok  # gaya .privasi ada di akun.css
+    css = _baca("akun.css")
+    assert ".privasi h2" in css and "var(--teks-subjudul)" in css  # token sistem desain, bukan ukuran mentah
+
+
+def test_form_daftar_menautkan_kebijakan_privasi():
+    """Tautan dibuka di tab baru supaya isian form daftar tidak hilang. Teks + tautan dibungkus satu span:
+    label .centang berupa flex dengan gap, jadi tanpa span ada jarak lebar di depan tautan."""
+    kode = _baca("index.js")
+    form = kode.split("function formDaftar()", 1)[1].split("\n}\n", 1)[0]
+    assert 'href: "#/privasi"' in form
+    assert 'target: "_blank"' in form and 'rel: "noopener"' in form
+    assert re.search(r'el\(\s*"span",\s*\{\},\s*"Saya menyetujui ",\s*el\(\s*"a"', form)
+
+
+def test_kebijakan_privasi_bisa_dibuka_lagi_dari_profil():
+    kode = _baca("index.js")
+    profil = kode.split("function halamanProfil(", 1)[1].split("\n}\n", 1)[0]
+    assert 'barisTautan("#/privasi"' in profil
+
+
+def test_kebijakan_privasi_mengikuti_pola_halaman_dan_istilah_ui():
+    """Judul memakai kepala-halaman seperti halaman lain; nama tombol dan istilah sama dengan yang tampil di UI."""
+    kode = _baca("privasi.js")
+    assert '"kepala-halaman"' in kode
+    assert '"Hapus akun"' in kode and "Hapus akun saya" not in kode
+    assert "password" not in kode.lower() and "kata sandi" in kode.lower()
+
+
+@pytest.mark.parametrize(
+    "isi",
+    [
+        "Data yang kami simpan",
+        "Foto laporan",
+        "EXIF",
+        "melatih ulang model",  # NFR-PRI-03 menyebut pemakaian ini secara eksplisit
+        "tidak pernah ditampilkan",  # NFR-PRI-01: identitas pelapor tidak muncul di publik
+        "Menghapus akun",
+        "#/masuk",
+    ],
+)
+def test_isi_kebijakan_privasi(isi):
+    assert isi in _baca("privasi.js")
+
+
+def test_kebijakan_tidak_menyebut_foto_tampil_di_peta():
+    """Peta hanya memuat titik tanpa foto (lihat test_peta_web: tanpa foto_id); foto publik hanya di detail."""
+    kode = _baca("privasi.js")
+    assert "di peta" not in kode
+    assert "di halaman detail laporan" in kode
