@@ -11,19 +11,34 @@
 | **Kejadian** | — |
 | **Frontend** | `app/jalanku/web/modules/ai/ (halaman Kinerja AI untuk Admin)` |
 
+## Sumber model dan data latih
+
+Backbone EfficientNet-B0 memakai bobot pralatih ImageNet dari timm
+(`efficientnet_b0_ra-3dd342df.pth`), lalu diekspor ke ONNX untuk inferensi CPU.
+Lihat [kartu model timm](https://huggingface.co/timm/efficientnet_b0.ra_in1k)
+dan [lisensi Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+Kepala klasifikasi dan fitur referensi berasal dari pelatihan dengan arsip foto
+kondisi jalan tiga kelas (`archive.zip`, disimpan di Google Drive tim, di luar repo).
+Prosesnya tercatat di `jalanku-v0@0c726e1`, `app/ml/README.md` dan
+`app/ml/buat_notebook.py`. Asal foto, lisensinya, dan izin distribusi ulang
+belum tercatat dan masih perlu dikonfirmasi.
+
 ## Antarmuka publik
 
 Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci di `app/kontrak/modul.json`; endpoint di `app/kontrak/openapi.json` (lihat juga `/api/docs` saat server jalan). Mengubah yang sudah ada = change request (issue template *Change request*); menambah sesuatu yang opsional cukup PR biasa + `python -m jalanku kontrak --tulis`.
 
-## Status stub (baseline 19 Nov 2026)
+## Status pratinjau foto
 
-Model tidak aktif: setiap foto → admin, setiap laporan → `tidak_aktif`. `POST /api/ai/periksa` sudah memakai stub ini. 501: metrik, ekspor. Cari `TODO(` di folder ini.
+`POST /api/ai/periksa` menjalankan inferensi satu foto di thread pool agar event loop tetap bisa melayani permintaan lain. Model dimuat sekali per proses. Jika model gagal dimuat atau `JALANKU_AI_AKTIF=0`, foto diarahkan ke Admin. Versi dan ambang efektif tersedia di `GET /api/ai/info`.
+
+Menu Kinerja AI disembunyikan untuk v1.0.0 (CR #104). Rute Admin tetap terdaftar. Endpoint metrik dan ekspor masih stub.
 
 ## Pekerjaan
 
-- [ ] US-05: port model (`backbone_efficientnet_b0.onnx`, `kepala.json`, `referensi_fitur.npy`, `metrik.json`) dan kode inferensi dari jalanku-v0 branch `trial/mvp-v2` ke `modules/ai/model/` + `_model.py`; model dimuat sekali saat start
-- [ ] US-06: isi `putuskan` sesuai BR-07 (fungsi murni → mulai dari test, TDD)
-- [ ] US-05: CLI `python -m jalanku uji-ai FOLDER --csv` (termasuk waktu per foto untuk NFR-PERF-01)
+- [x] US-05 pratinjau: model dan inferensi dari MVP Yosua (`jalanku-v0@0c726e1`, `app/jalanku/ai.py` dan `app/jalanku/model/`).
+- [x] US-06 (per laporan): `putuskan` menggabungkan keputusan foto sesuai BR-07. Decision table diuji dengan hasil foto SIMULASI. Saat model nonaktif, laporan mendapat keputusan `tidak_aktif`.
+- [x] CLI `python -m jalanku uji-ai FOLDER --csv HASIL.csv`: evaluasi folder `baik|kurang_baik|rusak|bukan_jalan`, ringkasan keputusan dan waktu per foto. Memerlukan model aktif (US-05).
 - [ ] SPIKE-02: ≥ 100 foto Jakarta asli → simpan hasil nyata (CSV `uji-ai`) untuk laporan testing
 - [ ] US-22: metrik & ekspor; notebook ML pindah ke `app/ml/` (milik M4)
 

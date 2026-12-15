@@ -1,6 +1,7 @@
 // Frontend modul pelaporan. Pemilik: M3. Kontrak data: app/kontrak/openapi.json (/api/docs)
-// STUB: halaman penanda. Ganti isi tampil() tanpa mengubah `jalur` (jalur dipakai modul lain sebagai tautan).
-import { belumDibuat } from "/shared/ui.js";
+// `jalur` dipakai modul lain sebagai tautan: jangan diubah.
+import { halamanLapor } from "./lapor.js";
+import { halamanSaya } from "./saya.js";
 
 export const rute = [
   {
@@ -8,17 +9,13 @@ export const rute = [
     judul: "Laporkan",
     menu: true,
     peran: null,
-    tampil(wadah, param) {
-      wadah.append(belumDibuat("Laporkan jalan rusak", "US-03, US-04, US-09", "M3", "Tiga langkah: foto + hasil AI, lokasi (pin), kirim. Pakai /shared/peta-dasar.js untuk pin."));
-    },
+    tampil: halamanLapor,
   },
   {
     jalur: "#/saya",
     judul: "Laporan saya",
     menu: true,
     peran: ["pelapor", "petugas", "admin"],
-    tampil(wadah, param) {
-      wadah.append(belumDibuat("Laporan saya", "US-11", "M3", ""));
-    },
+    tampil: halamanSaya,
   },
 ];

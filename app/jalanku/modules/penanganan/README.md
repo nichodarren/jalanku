@@ -17,15 +17,18 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 ## Status stub (baseline 19 Nov 2026)
 
-Semua endpoint 501 dengan skema lengkap; otorisasi peran petugas sudah bekerja. Cari `TODO(` di folder ini.
+`GET /api/petugas/laporan` (termasuk `urut=prioritas`) dan `POST /api/petugas/laporan/{nomor}/status` sudah bekerja (wilayah dicek di server, foto wajib saat Selesai, foto Selesai diperiksa AI dan hasilnya ada di `verifikasi_foto`). Frontend `#/petugas`: ringkasan, filter status, pilihan urutan Terbaru/Prioritas dengan rumus bobot, peta titik wilayah, kartu laporan dengan skor prioritas, tombol Mulai dikerjakan, dan form Selesai + foto. Cari `TODO(` di folder ini.
 
 ## Pekerjaan
 
-- [ ] US-18: laporan publik aktif di kota instansinya (`wilayah.boleh_menangani`), peta + daftar
-- [ ] US-19: cek wilayah → 403 bila bukan wilayahnya; Selesai tanpa foto → 400 bila `pengaturan().wajib_foto_selesai`
-- [ ] US-20: skor BR-05 sebagai fungsi murni (TDD)
+- [x] US-18 (backend): laporan Belum/Sedang/Selesai di kota instansinya (`wilayah.boleh_menangani`, DINAS_BM semua), filter status; test di `tests/test_petugas_api.py`
+- [x] US-18 (frontend): `#/petugas` ringkasan, filter status, peta + daftar kartu (penjaga statis di `tests/test_petugas_web.py`)
+- [x] US-19 (backend): cek wilayah → 403 bila bukan wilayahnya (dicek sebelum foto); Selesai tanpa foto → 400 bila `pengaturan().wajib_foto_selesai`; foto maks 10 MB
+- [x] US-19 (frontend): tombol Mulai dikerjakan, form Selesai + unggah foto, pesan galat server tampil di kartu
+- [x] US-20: skor BR-05 sebagai fungsi murni `skor_prioritas` (TDD), `urut=prioritas`, skor dan bobot tampil di `#/petugas`; test di `tests/test_prioritas.py`
 
-- [ ] **US-31 bukti perbaikan diverifikasi AI (Should, pembeda utama):** saat Selesai, `ai.periksa_foto(foto)` → `laporan.ubah_status(..., hasil_ai_sesudah=hasil.sebagai_dict())`; isi `verifikasi_foto` di respons; foto yang tidak dinilai `baik` → tanda "perlu ditinjau"
+- [x] **US-31 bukti perbaikan diverifikasi AI (Should, pembeda utama):** saat Selesai, `ai.periksa_foto(foto)` → `laporan.ubah_status(..., hasil_ai_sesudah=...)`; `verifikasi_foto` di respons = hasil AI + `perlu_ditinjau`; foto yang tidak dinilai `baik`, AI ragu, model mati, atau galat AI → `perlu_ditinjau: true` (status tetap Selesai). Hasil AI foto sesudah tampil publik di `GET /api/laporan/{nomor}`; test di `tests/test_verifikasi_ai.py`
+  - Tampilan di halaman detail laporan (`web/modules/laporan/`, milik M1) dan antrean tinjau Admin (milik M5) belum dibuat: koordinasi lewat issue #29.
 
 ## Cara kerja di modul ini
 
