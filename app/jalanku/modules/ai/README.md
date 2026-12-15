@@ -23,7 +23,7 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 - [x] US-05 pratinjau: model dan inferensi dari MVP Yosua (`jalanku-v0@0c726e1`, `app/jalanku/ai.py` dan `app/jalanku/model/`).
 - [x] US-06 (per laporan): `putuskan` menggabungkan keputusan foto sesuai BR-07. Decision table diuji dengan hasil foto SIMULASI. Saat model nonaktif, laporan mendapat keputusan `tidak_aktif`.
-- [ ] US-05: CLI `python -m jalanku uji-ai FOLDER --csv` (termasuk waktu per foto untuk NFR-PERF-01)
+- [x] CLI `python -m jalanku uji-ai FOLDER --csv HASIL.csv`: evaluasi folder `baik|kurang_baik|rusak|bukan_jalan`, ringkasan keputusan dan waktu per foto. Memerlukan model aktif (US-05).
 - [ ] SPIKE-02: ≥ 100 foto Jakarta asli → simpan hasil nyata (CSV `uji-ai`) untuk laporan testing
 - [ ] US-22: metrik & ekspor; notebook ML pindah ke `app/ml/` (milik M4)
 
