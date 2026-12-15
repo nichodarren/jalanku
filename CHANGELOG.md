@@ -27,6 +27,24 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - When a report is merged, its supporters and reporter become supporters of the parent report in the same transaction, keeping the original support time and never making the parent's reporter a supporter of their own report; new public function `laporan.jumlah_dukungan_massal` counts supports for many reports in one query (CR #23, #34).
 - OpenStreetMap tile proxy `GET /api/tile/{z}/{x}/{y}.png` limited to zoom 10–19 inside the Jakarta bounding box, with PNG validation, a 7-day disk cache and per-client then global rate limits (#22, #31, #39).
 - `JALANKU_PROXY_TEPERCAYA` setting so the server reads the real client IP behind a trusted reverse proxy (default `127.0.0.1`) (#39).
+- Admin moderation queue `GET /api/admin/antrean` with verify, reject (reason of at least 5 characters) and merge actions (US-12, #10).
+- Per-Sudin statistics `GET /api/statistik?hari=` and a public `#/statistik` page: reports per status, median hours to start and to finish shown only when n ≥ 5 (BR-04), and the share of reports decided by AI (US-23, #70).
+- Account flow: sign-up with mandatory privacy consent, a one-time email verification link valid for 24 hours (token stored hashed), resend, and sign-in with argon2id passwords and at most 10 failed attempts per IP per 15 minutes (IP stored hashed), with sign-up, sign-in and verification forms (US-01, #79).
+- `python -m jalanku peran EMAIL admin|petugas|pelapor [--instansi ID]` changes a user's role from the command line; the change applies immediately to active sessions (US-01, CR #51, #79, #81).
+- Report submission `POST /api/laporan`: 1–3 photos, region lookup, duplicate check within 25 m, AI check, and a limit of 10 reports per hour (US-03, #53).
+- Location preview `POST /api/lokasi`: district and responsible Sudin, a pin confirmation when GPS accuracy is worse than 50 m (BR-01), and active reports within 25 m offered for support, without identities or photos (US-04, US-09, #54).
+- Supporting an active report with `POST /api/laporan/{nomor}/dukung`: one support per account, never one's own report, rate-limited (US-10, #55).
+- "My reports" `GET /api/saya/laporan`, newest first, with the first photo and whether an appeal is still possible (US-11, #56).
+- Three-step report page `#/lapor` (photo with AI preview, location from photo EXIF, phone GPS or a pin, then submit) and the `#/saya` page, with SP4N-LAPOR! guidance outside Jakarta, an offer to support a report within 25 m, and a safety note before the first report (US-03, US-04, US-08, US-09, US-11, #72).
+- The report detail page records an anonymous `buka_status` event for hypothesis metric A3 (US-24, #80).
+- Per-report AI decision from per-photo results following BR-07: the damage level follows the most severe accepted photo, and reports go to the Admin queue while the model is off (US-06, #95).
+- Admins can edit an agency's official channel with `PATCH /api/admin/instansi/{id}` and the `#/admin/instansi` page; links must be http(s), saving without changes leaves the record untouched, and every change is logged with the old and new values (US-26, #82, #100).
+- Reporters can delete their account with `DELETE /api/akun/saya`: the account becomes an anonymised tombstone, sessions and tokens are removed, reports stay without a link to the person, and supports and notifications are deleted; the deletion event is published exactly once (US-02, #85, #101).
+- Officers can sort their list by the BR-05 priority score (`urut=prioritas`); the score and its formula are shown on the officer page (US-20, #88).
+- Production Dockerfile and a CI workflow that builds the image and smoke-tests the health check and data volume (TS-03, #64).
+- `python -m jalanku backup` writes a SQLite snapshot and the photos into a ZIP archive under `<JALANKU_DATA>/backup/` (TS-03, #87).
+- Reporters can appeal an AI rejection once per report with `POST /api/laporan/{nomor}/banding`; the report returns to awaiting verification at the top of the Admin queue, and other users get 404 so the rejection does not leak (US-13, #65).
+- `POST /api/statistik/kejadian` records anonymous `buka_status` events (no user id, at most 30 per minute per IP), and `GET /api/statistik` gains an optional `metrik_a3` field with the share of reports opened by their reporter and the average support per report (US-24, FR-STAT-02, #96).
 
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
@@ -35,12 +53,16 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - `python -m jalanku contoh-data` stops with a clear message and exit code 1 when region data has not been set up (#33).
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).
+- The map endpoint fetches support counts for all points in one query instead of one query per report (CR #23, #94).
+- The `dev` extra includes `pytest-playwright` for browser system tests, which run separately with `pytest -m sistem` and are excluded from the default test run (#69).
 
 ### Fixed
 - Bug and change-request issue templates did not appear because comma-containing labels were unquoted (#30).
 - Base map tiles were blocked by OpenStreetMap ("Access blocked") in Codespaces; tiles are now served through the proxy and the CSP allows images only from the app itself (#22, #31).
+- Rejection notifications now go only to the reporter, not to supporters, so a rejected report no longer leaks through a notification link (BR-06, US-25, #58).
 
 ### Security
 - Report photos are validated by content (JPEG/PNG/WebP only, max 10 MB), re-encoded as JPEG ≤ 1 MB, and stripped of all EXIF metadata including GPS before storage (TS-02).
 - Photos of non-public reports (awaiting verification, rejected) are served with `Cache-Control: private, no-store`; photos of public reports with `public, max-age=86400` (BR-06, TS-02).
 - Report visibility (BR-06) is covered by a full status × viewer test matrix for details, photos and AI results; a report whose reporter account was deleted is visible only to Admin (TS-02).
+- Sign-in takes the same time whether or not the email is registered, closing an account-enumeration timing gap (US-01, #86).
