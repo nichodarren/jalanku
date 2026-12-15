@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -46,15 +47,32 @@ def test_halaman_kebijakan_privasi_terdaftar_tanpa_menu():
     blok = kode.split('jalur: "#/privasi"', 1)[1].split("},", 1)[0]
     assert "menu: false" in blok and "peran: null" in blok
     assert "muatCss()" in blok  # gaya .privasi ada di akun.css
-    assert ".privasi h2" in _baca("akun.css")
+    css = _baca("akun.css")
+    assert ".privasi h2" in css and "var(--teks-subjudul)" in css  # token sistem desain, bukan ukuran mentah
 
 
 def test_form_daftar_menautkan_kebijakan_privasi():
-    """Tautan dibuka di tab baru supaya isian form daftar tidak hilang."""
+    """Tautan dibuka di tab baru supaya isian form daftar tidak hilang. Teks + tautan dibungkus satu span:
+    label .centang berupa flex dengan gap, jadi tanpa span ada jarak lebar di depan tautan."""
     kode = _baca("index.js")
     form = kode.split("function formDaftar()", 1)[1].split("\n}\n", 1)[0]
     assert 'href: "#/privasi"' in form
     assert 'target: "_blank"' in form and 'rel: "noopener"' in form
+    assert re.search(r'el\(\s*"span",\s*\{\},\s*"Saya menyetujui ",\s*el\(\s*"a"', form)
+
+
+def test_kebijakan_privasi_bisa_dibuka_lagi_dari_profil():
+    kode = _baca("index.js")
+    profil = kode.split("function halamanProfil(", 1)[1].split("\n}\n", 1)[0]
+    assert 'barisTautan("#/privasi"' in profil
+
+
+def test_kebijakan_privasi_mengikuti_pola_halaman_dan_istilah_ui():
+    """Judul memakai kepala-halaman seperti halaman lain; nama tombol dan istilah sama dengan yang tampil di UI."""
+    kode = _baca("privasi.js")
+    assert '"kepala-halaman"' in kode
+    assert '"Hapus akun"' in kode and "Hapus akun saya" not in kode
+    assert "password" not in kode.lower() and "kata sandi" in kode.lower()
 
 
 @pytest.mark.parametrize(

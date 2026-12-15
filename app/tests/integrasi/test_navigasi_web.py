@@ -1,8 +1,9 @@
-"""Penjaga statis kerangka navigasi (web/app.js + web/shared/gaya.css), masukan UX M6.
+"""Penjaga statis kerangka navigasi (web/app.js + web/shared/gaya.css).
 
-Di layar sempit menu utama pindah ke bar bawah yang menempel, supaya tidak menumpuk di atas dan
-mendorong peta ke bawah. Repo belum punya test runner JS; perilaku visual dicek di Chrome headless
-(lihat PR). Yang dijaga di sini: aturan CSS-nya ada dan menu aktif ditandai untuk pembaca layar.
+Desain ulang 15 Des 2026 mengikuti Apple HIG (Tab bars): bar tab melayang berisi paling banyak 5 tujuan
+per peran, tanpa menu "Lainnya"; "Lapor" adalah aksi (tombol), bukan tab. Di layar lebar (>= 900 px)
+navigasi pindah ke bar atas. Repo belum punya test runner JS; perilaku visual dicek di Chrome headless
+(lihat PR). Yang dijaga di sini: aturan CSS-nya ada dan struktur navigasinya tetap sesuai HIG.
 """
 
 from __future__ import annotations
@@ -13,94 +14,132 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[2] / "jalanku" / "web"
 
 
-def _blok_media_sempit(css: str) -> str:
-    m = re.search(r"@media \(max-width: 719px\) \{(.*?)\n\}", css, re.S)
-    assert m, "blok @media (max-width: 719px) tidak ada"
-    return m.group(1)
-
-
-def test_menu_jadi_bar_bawah_di_layar_sempit():
-    blok = _blok_media_sempit((WEB / "shared" / "gaya.css").read_text(encoding="utf-8"))
-    nav = re.search(r"#navigasi \{(.*?)\}", blok, re.S).group(1)
-    for aturan in ("position: fixed", "bottom: 0", "flex-wrap: nowrap", "overflow-x: auto", "safe-area-inset-bottom"):
-        assert aturan in nav, aturan
-    # isi halaman & toast tidak tertutup bar
-    assert re.search(r"body \{[^}]*padding-bottom", blok)
-    assert re.search(r"\.toast \{[^}]*bottom", blok)
-    # bar di atas kontrol peta Leaflet (z-index 1000)
-    assert int(re.search(r"z-index: (\d+)", nav).group(1)) > 1000
-
-
-def test_item_menu_tetap_mudah_disentuh():
-    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
-    assert "min-height: var(--sentuh-min)" in re.search(r"#navigasi a \{(.*?)\}", css, re.S).group(1)
-
-
-def test_menu_aktif_ditandai_dan_terlihat():
-    js = (WEB / "app.js").read_text(encoding="utf-8")
-    assert '"aria-current"' in js
-    assert "scrollIntoView" in js
-
-
-def test_tampilan_lebar_tidak_berubah():
-    # di luar blok media sempit, navigasi tetap di header (tidak fixed)
-    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
-    luar = css.replace(_blok_media_sempit(css), "")
-    assert "position: fixed" not in re.search(r"#navigasi \{(.*?)\}", luar, re.S).group(1)
-
-
-def test_membuka_halaman_tidak_menggulir_sendiri():
-    # Saran review #32: fokus ke isi untuk pembaca layar tanpa membuat halaman melompat.
-    assert "wadah.focus({ preventScroll: true })" in (WEB / "app.js").read_text(encoding="utf-8")
-
-
-# --- Menu "Lainnya" di layar sempit (temuan QA M5, 3 Des): bar bawah maksimal 5 isi ---------------
-
-
 def _js() -> str:
     return (WEB / "app.js").read_text(encoding="utf-8")
 
 
-def test_bar_bawah_maksimal_lima_isi():
+def _css() -> str:
+    return (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
+
+
+def _blok(css: str, selektor: str) -> str:
+    m = re.search(rf"(?m)^{re.escape(selektor)} \{{(.*?)\n\}}", css, re.S)
+    assert m, f"aturan {selektor} tidak ada"
+    return m.group(1)
+
+
+def _blok_lebar(css: str) -> str:
+    m = re.search(r"@media \(min-width: 900px\) \{(.*?)\n\}", css, re.S)
+    assert m, "blok @media (min-width: 900px) tidak ada"
+    return m.group(1)
+
+
+def _tab_peran() -> dict[str, list[str]]:
+    blok = re.search(r"const TAB_PERAN = \{(.*?)\};", _js(), re.S).group(1)
+    return {peran: re.findall(r'"(#/[a-z/]+)"', isi) for peran, isi in re.findall(r"(\w+): \[(.*?)\]", blok)}
+
+
+def test_bar_tab_melayang_di_bawah_dan_aman_dari_notch():
+    bar = _blok(_css(), ".bar-tab")
+    for aturan in ("position: fixed", "bottom:", "var(--aman-bawah)", "border-radius: var(--radius-pil)"):
+        assert aturan in bar, aturan
+    # di atas kontrol peta Leaflet (z-index 1000)
+    assert int(re.search(r"z-index: (\d+)", bar).group(1)) > 1000
+
+
+def test_isi_halaman_dan_pengumuman_tidak_tertutup_bar_tab():
+    css = _css()
+    assert "var(--ruang-bawah)" in _blok(css, "main")
+    assert "var(--ruang-bawah)" in _blok(css, ".pengumuman")
+    assert "scroll-padding-bottom: var(--ruang-bawah)" in css  # WCAG 2.4.11 (teknik C43)
+
+
+def test_item_tab_mudah_disentuh():
+    assert "min-height: var(--sentuh-min)" in _blok(_css(), ".bar-tab a")
+
+
+def test_layar_lebar_memakai_navigasi_di_bar_atas():
+    lebar = _blok_lebar(_css())
+    assert re.search(r"\.bar-tab \{\s*display: none;", lebar)
+    assert re.search(r"\.nav-lebar \{[^}]*display: flex", lebar)
+
+
+def test_paling_banyak_lima_tab_per_peran_tanpa_menu_lainnya():
     js = _js()
-    assert re.search(r"const MAKS_BAR = 5;", js), "batas isi bar bawah harus 5 (4 menu + Lainnya)"
-    # prioritas per peran: halaman kerja petugas/Admin dulu, lalu alur warga
-    urutan = re.search(r"const PRIORITAS_BAR = \[(.*?)\];", js, re.S).group(1)
-    jalur = re.findall(r'"(#/[a-z/]+)"', urutan)
-    assert jalur[:2] == ["#/petugas", "#/admin"]
-    assert jalur.index("#/peta") < jalur.index("#/lapor") < jalur.index("#/saya") < jalur.index("#/kabar")
+    assert re.search(r"const MAKS_TAB = 5;", js)
+    tab = _tab_peran()
+    assert set(tab) == {"tamu", "pelapor", "admin", "petugas"}
+    for peran, daftar in tab.items():
+        assert 1 <= len(daftar) <= 5, peran
+        assert "#/lapor" not in daftar, f"Lapor adalah aksi, bukan tab ({peran})"
+    kode = re.sub(r"(?m)^\s*//.*$", "", js)  # komentar boleh menyebut alasan tidak ada "Lainnya"
+    assert '"Lainnya"' not in kode and "nav-lainnya" not in kode
 
 
-def test_tombol_lainnya_aksesibel():
+def test_halaman_kerja_staf_di_depan():
+    tab = _tab_peran()
+    assert tab["admin"][0] == "#/admin"
+    assert tab["petugas"][0] == "#/petugas"
+    assert tab["pelapor"][0] == "#/peta"
+
+
+def test_label_tab_pendek_dan_berikon():
+    blok = re.search(r"const TAB = \{(.*?)\};", _js(), re.S).group(1)
+    label = re.findall(r'label: "([^"]+)", ikon: "([a-z0-9-]+)"', blok)
+    assert len(label) >= 7
+    for teks, _ikon in label:
+        assert len(teks) <= 10, f"label tab '{teks}' > 10 karakter (tidak muat 72 px di 360 px)"
+
+
+def test_tab_aktif_ditandai_untuk_pembaca_layar_dan_bukan_warna_saja():
+    assert '"aria-current"' in _js()
+    aktif = _blok(_css(), '.bar-tab a[aria-current="page"]')
+    assert "background:" in aktif  # lensa terang, bukan hanya warna teks
+    assert "stroke-width" in _blok(_css(), '.bar-tab a[aria-current="page"] .ikon')
+
+
+def test_pindah_halaman_memfokus_judul_tanpa_menggulir_sendiri():
     js = _js()
-    for wajib in ('"aria-expanded"', '"aria-controls"', '"nav-lainnya"', '"Escape"', "Lainnya"):
-        assert wajib in js, wajib
-    # menu aktif yang tersembunyi di panel tetap ditandai lewat tombolnya
-    assert re.search(r"tombol\.classList\.add\(\"aktif\"\)|class: .*aktif", js)
+    assert 'wadah.querySelector("h1")' in js
+    assert "focus({ preventScroll: true })" in js
 
 
-def test_panel_lainnya_hanya_di_layar_sempit():
-    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
-    blok = _blok_media_sempit(css)
-    luar = css.replace(blok, "")
-    # layar lebar: tombol disembunyikan dan isi panel tampil sebaris seperti menu biasa
-    assert re.search(r"#tombol-lainnya \{[^}]*display: none", luar)
-    assert re.search(r"#nav-lainnya \{[^}]*display: contents", luar)
-    # layar sempit: panel melayang di atas bar dan tertutup sampai dibuka
-    panel = re.search(r"#nav-lainnya \{(.*?)\}", blok, re.S).group(1)
-    assert "position: fixed" in panel and "display: none" in panel
-    assert re.search(r"#nav-lainnya\.terbuka \{[^}]*display: flex", blok)
-    assert re.search(r"#tombol-lainnya \{[^}]*display: inline-flex", blok)
+def test_lencana_kabar_ikut_dibacakan_bersama_labelnya():
+    """WCAG 2.5.3 Label in Name: angka lencana yang terlihat ("Kabar 3") ikut di nama aksesibel.
+
+    Dulu tautan diberi aria-label terpisah sementara angkanya aria-hidden, sehingga teks yang terlihat
+    bukan bagian dari nama yang dibacakan (ditemukan axe saat ada kabar belum dibaca).
+    """
+    blok = re.search(r"function gambarLencanaKabar\(\) \{(.*?)\n\}", _js(), re.S).group(1)
+    assert 'setAttribute("aria-label"' not in blok
+    assert '"aria-hidden": "true"' not in blok
+    assert '" belum dibaca"' in blok
 
 
-def test_label_pendek_hanya_di_bar_sempit():
+def test_koneksi_putus_berbahasa_indonesia_dan_menyebut_data_terakhir():
+    """fetch gagal (tanpa koneksi) jadi GalatApi berbahasa Indonesia, bukan "Failed to fetch" bawaan browser.
+
+    Banner tanpa koneksi menyebut apa yang masih bisa dipakai: data di layar dan jam terakhir dimuat.
+    """
+    api_js = (WEB / "shared" / "api.js").read_text(encoding="utf-8")
+    assert re.search(
+        r"try \{\s*respons = await fetch\(jalur, opsi\);\s*\} catch \{\s*throw new GalatApi\(PESAN_TANPA_KONEKSI, 0\);",
+        api_js,
+    )
+    assert 'PESAN_TANPA_KONEKSI = "Tidak ada koneksi internet.' in api_js
+    assert 'if (metode === "GET") dataTerakhir = new Date();' in api_js
     js = _js()
-    pendek = re.search(r"const JUDUL_BAR = \{(.*?)\};", js, re.S).group(1)
-    assert '"#/saya": "Laporanku"' in pendek and '"#/petugas": "Tugas"' in pendek
-    css = (WEB / "shared" / "gaya.css").read_text(encoding="utf-8")
-    blok = _blok_media_sempit(css)
-    luar = css.replace(blok, "")
-    assert re.search(r"\.judul-pendek \{[^}]*display: none", luar)
-    # hanya item bar (anak langsung #navigasi) yang memakai label pendek; panel tetap judul lengkap
-    assert re.search(r"#navigasi > a \.judul-pendek \{[^}]*display: inline", blok)
-    assert re.search(r"#navigasi > a \.judul-panjang \{[^}]*display: none", blok)
+    assert "waktuDataTerakhir()" in js
+    assert "terakhir dimuat pukul ${formatJam(terakhir)}" in js
+
+
+def test_halaman_detail_punya_tombol_kembali():
+    js = _js()
+    berkembali = re.search(r"const BERKEMBALI = new Set\(\[(.*?)\]\);", js, re.S).group(1)
+    assert '"#/laporan/:nomor"' in berkembali
+    assert '"aria-label": "Kembali"' in js
+
+
+def test_alur_lapor_menyembunyikan_bar_tab():
+    assert '"#/lapor": "alur"' in _js()
+    assert re.search(r'body\[data-tata="alur"\] \.bar-tab \{\s*display: none;', _css())

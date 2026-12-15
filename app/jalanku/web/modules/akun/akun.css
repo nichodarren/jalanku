@@ -1,11 +1,145 @@
 /* Modul akun (M2). Dimuat dari index.js; tanpa inline style (CSP style-src 'self'). */
 
-/* Kotak centang + teksnya sebaris. Aturan global `input { width: 100% }` di gaya.css membuat kotak
-   centang melebar dan terpisah dari labelnya; di sini ukurannya dikembalikan (pola .kabar-sakelar). */
-.centang { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: var(--sentuh-min); }
-.centang input { width: 22px; min-height: 22px; height: 22px; margin: 0; flex: none; }
+/* Kotak centang + teksnya sebaris. Aturan global isian di gaya.css tidak berlaku untuk kotak centang;
+   ukurannya dipastikan di sini (pola yang sama dipakai halaman lain). */
+.centang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  min-height: var(--sentuh-min);
+}
 
-/* Halaman #/privasi: gaya.css hanya mengatur h1, jadi h2 bawaan browser lebih besar dari judul halaman. */
-.privasi h2 { font-size: 1.15rem; margin: 0 0 8px; }
-.privasi ul { margin: 0; padding-left: 20px; }
-.privasi li + li { margin-top: 6px; }
+.centang input {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+}
+
+.akun-form {
+  display: grid;
+  gap: var(--ruang-4);
+}
+
+.akun-form > .utama {
+  margin-top: var(--ruang-2);
+}
+
+.akun-sandi {
+  position: relative;
+}
+
+.akun-sandi input {
+  padding-right: 52px;
+}
+
+.akun-lihat {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: transparent;
+  color: var(--warna-teks-redup);
+}
+
+.akun-kepala {
+  justify-items: center;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.akun-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: var(--bayang-2);
+  margin-bottom: var(--ruang-2);
+}
+
+.akun-dev {
+  margin-top: var(--ruang-6);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--warna-garis-kontrol);
+}
+
+.akun-dev h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-2);
+  font-size: var(--teks-subjudul);
+}
+
+/* Kartu profil */
+.akun-profil {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  margin-bottom: var(--ruang-2);
+}
+
+.akun-profil h1 {
+  font-size: var(--teks-judul);
+}
+
+.akun-avatar {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--ruang-2);
+  border-radius: 50%;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--warna-aksen) 70%, var(--warna-permukaan)), var(--warna-aksen));
+  color: var(--warna-pada-aksen);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: var(--bayang-2);
+}
+
+.akun-avatar .ikon {
+  width: 38px;
+  height: 38px;
+}
+
+.akun-tentang {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.akun-tentang img {
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  margin-bottom: var(--ruang-2);
+}
+
+/* Halaman #/privasi */
+.privasi h2 {
+  font-size: var(--teks-subjudul);
+  margin: 0 0 var(--ruang-2);
+}
+
+.privasi ul {
+  margin: 0;
+  padding-left: var(--ruang-5);
+}
+
+.privasi li + li {
+  margin-top: var(--ruang-2);
+}
+
+.privasi ul + p {
+  margin-top: var(--ruang-3);
+}
+
+.akun-verifikasi {
+  display: grid;
+  justify-items: center;
+  gap: var(--ruang-3);
+  text-align: center;
+  margin-top: var(--ruang-8);
+}

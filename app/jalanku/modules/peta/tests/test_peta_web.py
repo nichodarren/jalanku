@@ -59,6 +59,22 @@ def test_css_mematikan_animasi_untuk_reduced_motion():
     assert "animation: none" in blok[1]
 
 
+def test_petunjuk_keyboard_hanya_untuk_pengguna_keyboard():
+    """Leaflet bisa dipakai lewat keyboard tetapi tidak memberi tahu tombolnya (laporan riset desain).
+
+    Petunjuk tampil hanya saat peta/penanda difokus lewat keyboard (:focus-visible), tidak mengganggu
+    pengguna layar sentuh, dan dibacakan pembaca layar lewat aria-describedby pada wadah peta.
+    """
+    kode = _baca("index.js")
+    assert 'id: "petunjuk-peta"' in kode
+    assert 'kanvas.setAttribute("aria-describedby", "petunjuk-peta")' in kode
+    for tombol in ("Tab:", "Panah:", "Enter:", "Esc:"):
+        assert tombol in kode, tombol
+    css = _baca("peta.css")
+    assert re.search(r"\.petunjuk-keyboard \{[^}]*display: none", css)
+    assert re.search(r"\.layar-peta:has\([^)]*:focus-visible[^{]*\.petunjuk-keyboard \{\s*display: block", css)
+
+
 def test_rute_peta_dan_riwayat_terdaftar():
     kode = _baca("index.js")
     assert '"#/peta"' in kode and '"#/riwayat"' in kode
@@ -90,21 +106,47 @@ def _kontras(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-def _warna_teks(css: str, selektor: str) -> str:
-    """Warna teks yang dipasang untuk selektor ini di peta.css (bawaan putih)."""
-    cocok = re.search(rf"{re.escape(selektor)}\s*\{{[^}}]*?[^-]color:\s*(#[0-9a-fA-F]{{6}}|var\(--[\w-]+\))", css)
-    if not cocok:
-        return "#ffffff"
-    nilai = cocok.group(1)
-    return _token(nilai[4:-1]) if nilai.startswith("var(") else nilai
+def _var_di_blok(css: str, selektor: str, nama: str) -> str:
+    """Token yang dipasang ke variabel `nama` di blok `selektor` peta.css (mis. --glyph: var(--warna-pada-rusak))."""
+    blok = re.search(rf"{re.escape(selektor)}\s*\{{([^}}]*)\}}", css)
+    assert blok, selektor
+    cocok = re.search(rf"{re.escape(nama)}:\s*var\((--[\w-]+)\)", blok.group(1))
+    assert cocok, f"{selektor} tidak memasang {nama}"
+    return _token(cocok.group(1))
+
+
+# Warna daratan ubin OSM Carto (diasumsikan; ubin diredam saturate(.5) di gaya.css sehingga lebih netral).
+DARATAN_PETA = "#f2efe9"
 
 
 @pytest.mark.parametrize("kelas", ["rusak", "kurang-baik", "selesai"])
-@pytest.mark.parametrize("dasar", [".bubble-cluster", ".lencana"])
-def test_teks_di_atas_warna_tingkat_cukup_kontras(dasar, kelas):
-    latar = _token(f"--warna-{kelas}")
-    teks = _warna_teks(_baca("peta.css"), f"{dasar}.{kelas}")
-    assert _kontras(latar, teks) >= 4.5, f"{dasar}.{kelas}: {teks} di atas {latar} = {_kontras(latar, teks):.2f}:1"
+def test_glyph_gelembung_kontras_dengan_isiannya(kelas):
+    """Status dibedakan glyph + polaritas (WCAG 1.4.1); glyph adalah objek grafis, minimal 3:1 (1.4.11)."""
+    css = _baca("peta.css")
+    isian = _var_di_blok(css, f".bubble.{kelas}", "--warna")
+    glyph = _var_di_blok(css, f".bubble.{kelas}", "--glyph")
+    assert _kontras(isian, glyph) >= 3, f"{kelas}: {_kontras(isian, glyph):.2f}:1"
+
+
+@pytest.mark.parametrize("kelas", ["rusak", "kurang-baik", "selesai"])
+def test_cincin_klaster_terlihat_di_atas_peta(kelas):
+    """Klaster netral berangka; cincin keparahannya minimal 3:1 terhadap daratan peta."""
+    cincin = _var_di_blok(_baca("peta.css"), f".bubble-cluster.{kelas}", "--cincin")
+    assert _kontras(cincin, DARATAN_PETA) >= 3, f"{kelas}: {_kontras(cincin, DARATAN_PETA):.2f}:1"
+
+
+def test_angka_klaster_terbaca():
+    css = _baca("peta.css")
+    blok = re.search(r"\.bubble-cluster\s*\{([^}]*)\}", css).group(1)
+    teks = _token(re.search(r"[^-]color:\s*var\((--[\w-]+)\)", blok).group(1))
+    latar = _token(re.search(r"background:\s*var\((--[\w-]+)\)", blok).group(1))
+    assert _kontras(teks, latar) >= 4.5
+
+
+def test_kurang_baik_diberi_tepi_gelap_karena_isiannya_terang():
+    """Isian oranye hanya ±1,9:1 terhadap peta, jadi tepi gelap yang membuat batasnya >= 3:1."""
+    tepi = _var_di_blok(_baca("peta.css"), ".bubble.kurang-baik", "--tepi")
+    assert _kontras(tepi, DARATAN_PETA) >= 3
 
 
 def test_titik_lama_dikosongkan_bila_peta_gagal_dimuat():

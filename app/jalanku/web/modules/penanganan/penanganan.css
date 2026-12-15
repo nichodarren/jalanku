@@ -1,60 +1,200 @@
-/* Gaya modul penanganan (#/petugas, US-18/US-19). Pemilik: M6.
-   Warna dari token shared/gaya.css; tanpa atribut style= di JS (CSP style-src 'self'). */
+/* Gaya modul penanganan (#/petugas, US-18/US-19/US-20). Pemilik: M6.
+   Warna dari token shared/gaya.css; tanpa atribut style= di JS (CSP style-src 'self').
+   Lencana status/tingkat memakai komponen bersama (.lencana di gaya.css) supaya sama dengan halaman lain. */
 
-.ringkas-petugas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
-.ringkas-petugas div { background: var(--warna-kartu); border: 1px solid var(--warna-garis); border-radius: 8px; padding: 8px; }
-.ringkas-petugas dt { font-size: 0.85rem; color: var(--warna-redup); }
-.ringkas-petugas dd { margin: 0; font-size: 1.4rem; font-weight: 700; }
-
-.grup-chip { border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.grup-chip legend { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
-.chip {
-  min-height: var(--sentuh-min); background: var(--warna-kartu); color: var(--warna-teks);
-  border: 1px solid var(--warna-garis); border-radius: 999px; padding: 8px 14px; font-size: 0.9rem;
+/* --- Petak status yang sekaligus filter (pola daftar pintar Pengingat iOS) --- */
+.petak-status {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--ruang-3);
+  margin-bottom: var(--ruang-6);
 }
-.chip[aria-pressed="true"] { background: var(--warna-utama); border-color: var(--warna-utama); color: #fff; }
 
-.peta-petugas { margin-bottom: 12px; }
-
-/* Titik laporan di peta (SVG circleMarker) */
-.titik-petugas { stroke: #fff; stroke-width: 2; fill-opacity: 1; fill: var(--warna-redup); }
-.titik-petugas.rusak { fill: var(--warna-rusak); }
-.titik-petugas.kurang-baik { fill: var(--warna-kurang-baik); }
-.titik-petugas.selesai { fill: var(--warna-selesai); }
-.titik-petugas.dikerjakan { stroke: var(--warna-dikerjakan); stroke-width: 3; stroke-dasharray: 3 2; }
-
-/* Kartu laporan */
-.daftar-petugas { display: grid; gap: 10px; }
-.kartu-petugas {
-  background: var(--warna-kartu); border: 1px solid var(--warna-garis); border-radius: var(--radius); padding: 12px;
+@media (min-width: 900px) {
+  .petak-status {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
-.kartu-petugas:focus { outline: 3px solid var(--warna-utama); outline-offset: 2px; }
-.kartu-petugas h2 { font-size: 1rem; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.kartu-petugas p { margin: 0 0 4px; }
-.kartu-petugas .skor-prioritas { font-weight: 600; }
+
+.petak-tombol {
+  --nada: var(--warna-aksen);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "ikon jumlah" "nama nama";
+  align-items: center;
+  justify-content: stretch;
+  gap: var(--ruang-2);
+  min-height: 92px;
+  padding: var(--ruang-3) var(--ruang-4);
+  border-radius: var(--radius);
+  background: var(--warna-permukaan);
+  color: var(--warna-teks);
+  text-align: left;
+  box-shadow: var(--bayang-1);
+}
+
+.petak-tombol:hover {
+  background: var(--warna-permukaan);
+  box-shadow: var(--bayang-2);
+}
+
+.petak-tombol[data-nada="netral"] {
+  --nada: var(--warna-netral);
+}
+
+.petak-tombol[data-nada="dikerjakan"] {
+  --nada: var(--warna-dikerjakan);
+}
+
+.petak-tombol[data-nada="selesai"] {
+  --nada: var(--warna-selesai);
+}
+
+/* Terpilih: cincin aksen 2 px + latar tint (bukan warna saja: bentuk cincin berubah) */
+.petak-tombol[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--warna-aksen) 8%, var(--warna-permukaan));
+  box-shadow: inset 0 0 0 2px var(--warna-aksen);
+}
+
+.petak-ikon-bulat {
+  grid-area: ikon;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nada);
+  color: var(--warna-permukaan);
+}
+
+.petak-ikon-bulat .ikon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.3;
+}
+
+.petak-jumlah {
+  grid-area: jumlah;
+  justify-self: end;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.petak-nama {
+  grid-area: nama;
+  font-size: var(--teks-kecil);
+  font-weight: 600;
+  color: var(--warna-teks-redup);
+}
+
+/* --- Tata letak: daftar + peta (layar lebar: peta menempel di kanan) --- */
+.tata-petugas {
+  display: grid;
+  gap: var(--ruang-4);
+}
+
+/* Label + segmen boleh terlipat (teks besar/zoom 200%) supaya tidak memaksa halaman menggulir menyamping. */
+.urutan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-2) var(--ruang-3);
+}
+
+.urutan .segmen {
+  flex: 1 1 240px;
+  min-width: 0;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.urutan .segmen > button {
+  min-height: var(--sentuh-min);
+  white-space: normal;
+}
+
+.peta-petugas {
+  order: -1;
+  height: 260px;
+}
+
+@media (min-width: 900px) {
+  .tata-petugas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .peta-petugas {
+    order: 0;
+    position: sticky;
+    top: calc(var(--tinggi-bar-atas) + var(--ruang-4));
+    height: calc(100dvh - var(--tinggi-bar-atas) - var(--ruang-8));
+  }
+}
 
 /* US-20: rumus dan bobot BR-05 selalu terlihat di bawah pilihan urutan */
-.bobot-prioritas { font-size: 0.85rem; margin: 0 0 12px; }
-
-.lencana-p { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #fff; }
-.lencana-p.rusak { background: var(--warna-rusak); }
-.lencana-p.kurang-baik { background: var(--warna-kurang-baik); color: var(--warna-teks); } /* putih di oranye cuma 3,08:1 */
-.lencana-p.selesai { background: var(--warna-selesai); }
-.lencana-p.dikerjakan { background: var(--warna-dikerjakan); }
-.lencana-p.belum { background: transparent; color: var(--warna-teks); border: 1px solid var(--warna-garis); }
-
-.baris-tombol { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.tombol {
-  min-height: var(--sentuh-min); padding: 8px 14px; border-radius: 8px; font-weight: 600;
-  border: 1px solid var(--warna-utama); background: var(--warna-kartu); color: var(--warna-utama);
+.bobot-prioritas {
+  font-size: var(--teks-mini);
 }
-.tombol.utama { background: var(--warna-utama); color: #fff; }
-.tombol:disabled { opacity: 0.6; cursor: progress; }
 
-.form-selesai { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--warna-garis); }
-.form-selesai label { font-weight: 600; font-size: 0.9rem; }
-.form-selesai input[type="file"] { min-height: var(--sentuh-min); }
+/* --- Kartu laporan --- */
+.daftar-petugas {
+  display: grid;
+  gap: var(--ruang-3);
+}
+
+.kartu-petugas {
+  display: grid;
+  gap: var(--ruang-2);
+  padding: var(--ruang-4);
+  border-radius: var(--radius);
+  background: var(--warna-permukaan);
+  box-shadow: var(--bayang-1);
+  scroll-margin: var(--ruang-8);
+}
+
+.kartu-petugas:focus {
+  outline: 3px solid var(--warna-fokus);
+  outline-offset: 2px;
+}
+
+.kartu-petugas-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-2);
+}
+
+.kartu-petugas h2 {
+  font-size: var(--teks-subjudul);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kartu-petugas-lokasi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skor-prioritas {
+  padding: 2px 10px;
+  border-radius: var(--radius-pil);
+  background: var(--warna-isi);
+  font-size: var(--teks-mini);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kartu-petugas .baris-aksi {
+  margin-top: var(--ruang-1);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .kartu-petugas { scroll-behavior: auto; }
+  .kartu-petugas,
+  .petak-tombol {
+    scroll-behavior: auto;
+    transition: none;
+  }
 }

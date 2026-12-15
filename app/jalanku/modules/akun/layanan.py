@@ -154,7 +154,7 @@ def pengguna_opsional(request: Request) -> Pengguna | None:
 
 def wajib_masuk(pengguna: Pengguna | None = Depends(pengguna_opsional)) -> Pengguna:
     if pengguna is None:
-        raise PerluMasuk("Silakan masuk dulu.")
+        raise PerluMasuk("Masuk dulu untuk memakai fitur ini.")
     return pengguna
 
 
@@ -172,7 +172,7 @@ def wajib_peran(*peran: str):
 
     def _cek(pengguna: Pengguna = Depends(wajib_terverifikasi)) -> Pengguna:
         if pengguna.peran not in peran:
-            raise TidakBerhak("Kamu tidak punya akses ke fitur ini.")
+            raise TidakBerhak("Anda tidak punya akses ke fitur ini.")
         return pengguna
 
     return _cek

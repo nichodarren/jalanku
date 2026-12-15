@@ -32,7 +32,7 @@ def test_us01_login_diminta_saat_akan_melapor(klien):
     # Peralihan #/lapor -> #/masuk -> #/lapor di browser (web/modules/akun/index.js) belum dicakup test ini.
     respons = _kirim_laporan(klien)
     assert respons.status_code == 401
-    assert respons.json()["detail"] == "Silakan masuk dulu."
+    assert respons.json()["detail"] == "Masuk dulu untuk memakai fitur ini."
 
 
 def test_us01_persetujuan_privasi_wajib(klien):
