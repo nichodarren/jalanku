@@ -1,6 +1,7 @@
 """Evaluasi folder berlabel, diadaptasi dari CLI MVP Yosua."""
 
 import csv
+import math
 import os
 import sys
 from pathlib import Path
@@ -32,19 +33,27 @@ def jalankan(folder: str, csv_path: str | None) -> int:
         if not foto:
             raise ValueError("Tidak ada foto. Gunakan FOLDER/baik|kurang_baik|rusak|bukan_jalan/.")
         tujuan = Path(csv_path).resolve() if csv_path else None
+        # Dicek sebelum inferensi, supaya folder besar tidak diproses sia-sia.
+        if tujuan and not tujuan.parent.is_dir():
+            raise ValueError(f"Folder tujuan CSV tidak ditemukan: {tujuan.parent}")
         if tujuan and tujuan in {berkas.resolve() for _, berkas in foto}:
             raise ValueError("Tujuan CSV tidak boleh menimpa foto sumber.")
         info = ai.info_model()
         rows = []
         for label, berkas in foto:
+            nama = f"{label}/{berkas.name}"
+            data = berkas.read_bytes()  # dibaca sebelum stopwatch: waktu_ms = waktu inferensi saja
             awal = perf_counter()
-            hasil = ai.periksa_foto(berkas.read_bytes())
+            try:
+                hasil = ai.periksa_foto(data)
+            except GalatDomain as galat:
+                raise ValueError(f"Foto {nama} tidak bisa diperiksa: {galat}") from galat
             waktu = (perf_counter() - awal) * 1000
             if hasil.kelas is None or hasil.confidence is None or hasil.kemiripan is None:
-                raise ValueError(f"Inferensi gagal pada {label}/{berkas.name}. Evaluasi dihentikan.")
+                raise ValueError(f"Inferensi gagal pada {nama}. Evaluasi dihentikan.")
             rows.append(
                 {
-                    "file": f"{label}/{berkas.name}",
+                    "file": nama,
                     "label": label,
                     "prediksi": hasil.kelas,
                     "confidence": hasil.confidence,
@@ -84,7 +93,8 @@ def jalankan(folder: str, csv_path: str | None) -> int:
     admin = sum(r["keputusan"] == "admin" for r in rows)
     print(f"Ke Admin (semua foto): {admin}/{len(rows)} = {100 * admin / len(rows):.1f}%")
     waktu = sorted(r["waktu_ms"] for r in rows)
-    print(f"Waktu per foto: median {median(waktu):.2f} ms, p95 {waktu[int(0.95 * (len(waktu) - 1))]:.2f} ms")
+    p95 = waktu[math.ceil(0.95 * len(waktu)) - 1]  # nearest-rank
+    print(f"Waktu per foto: median {median(waktu):.2f} ms, p95 {p95:.2f} ms")
     if tujuan:
         print(f"Detail per foto: {tujuan}")
     return 0
