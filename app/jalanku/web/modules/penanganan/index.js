@@ -58,6 +58,14 @@ function ringkasan(semua) {
   );
 }
 
+// US-31: hasil AI atas foto setelah perbaikan, dari respons POST .../status (field verifikasi_foto).
+function teksVerifikasi(verifikasi) {
+  if (!verifikasi) return "";
+  return verifikasi.perlu_ditinjau
+    ? "AI JalanKu belum bisa memastikan jalan sudah baik, jadi foto akan ditinjau Admin."
+    : "AI JalanKu: jalan tampak sudah baik.";
+}
+
 async function kirimStatus(nomor, ke, { catatan = "", foto = null } = {}) {
   const fd = new FormData();
   fd.append("ke", ke);
@@ -81,8 +89,8 @@ function formSelesai(lap, setelahBerhasil) {
         pesan.hidden = true;
         tombol.disabled = true;
         try {
-          await kirimStatus(lap.nomor, "selesai", { catatan: inputCatatan.value, foto: inputFoto.files[0] || null });
-          umumkan(`${lap.nomor} ditandai Selesai dan pindah ke peta riwayat.`);
+          const hasil = await kirimStatus(lap.nomor, "selesai", { catatan: inputCatatan.value, foto: inputFoto.files[0] || null });
+          umumkan(`${lap.nomor} ditandai Selesai dan pindah ke peta riwayat. ${teksVerifikasi(hasil?.verifikasi_foto)}`.trim());
           setelahBerhasil();
         } catch (galat) {
           pesan.textContent = galat.message;

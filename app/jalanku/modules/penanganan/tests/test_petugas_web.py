@@ -57,6 +57,14 @@ def test_urut_prioritas_skor_dan_bobot_terlihat():
         assert angka in kode, angka
 
 
+def test_hasil_verifikasi_ai_diumumkan_setelah_selesai():
+    """US-31: setelah Selesai, petugas diberi tahu apakah AI menilai jalan sudah baik atau perlu ditinjau Admin."""
+    kode = _baca("index.js")
+    assert "verifikasi_foto" in kode and "perlu_ditinjau" in kode
+    assert "AI JalanKu: jalan tampak sudah baik." in kode
+    assert "foto akan ditinjau Admin" in kode
+
+
 def test_daftar_dan_titik_dikosongkan_bila_gagal_memuat():
     kode = _baca("index.js").split("semua = await api.get(`/api/petugas/laporan?urut=${urut}`);", 1)[1]
     blok = kode.split("} catch (galat) {", 1)
