@@ -127,6 +127,11 @@ def test_dukung_dari_halaman_detail(server, buka):
     admin = buka("admin", f"#/laporan/{nomor}")
     admin.page.wait_for_timeout(800)
     assert admin.page.get_by_role("button", name="Dukung laporan ini").count() == 0
+    pemilik = buka("pemilik", f"#/laporan/{nomor}")
+    pemilik.page.wait_for_timeout(800)
+    assert pemilik.page.get_by_role("button", name="Dukung laporan ini").count() == 0, (
+        "tidak ditawari mendukung laporan sendiri"
+    )
 
     warga = buka("pelapor2", f"#/laporan/{nomor}")
     p = warga.page

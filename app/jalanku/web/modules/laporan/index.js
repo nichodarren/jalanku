@@ -144,8 +144,8 @@ function bagianFoto(d) {
  * POST /api/laporan/{nomor}/dukung (modul pelaporan). Hanya untuk warga (bukan Admin/petugas) dan laporan
  * aktif. Satu dukungan per akun per laporan; laporan sendiri ditolak server dengan pesan yang ditampilkan.
  */
-function bagianDukung(d, sesi, teksJumlah) {
-  if (!BISA_DIDUKUNG.has(d.status)) return null;
+function bagianDukung(d, sesi, teksJumlah, milikSaya) {
+  if (!BISA_DIDUKUNG.has(d.status) || milikSaya) return null;
   const pengguna = sesi?.pengguna;
   if (pengguna && pengguna.peran !== "pelapor") return null;
   const ket = el(
@@ -183,7 +183,17 @@ function bagianDukung(d, sesi, teksJumlah) {
   return el("div", { class: "detail-dukung" }, tombol, ket, pesan);
 }
 
-function kepala(d, instansi, sesi) {
+/** Laporan milik pengguna yang sedang masuk? Supaya tidak ditawari mendukung laporannya sendiri. */
+async function milikSendiri(nomor, sesi) {
+  if (sesi?.pengguna?.peran !== "pelapor") return false;
+  try {
+    return (await api.get("/api/saya/laporan")).some((l) => l.nomor === nomor);
+  } catch {
+    return false; // pelengkap saja: server tetap menolak dukungan untuk laporan sendiri
+  }
+}
+
+function kepala(d, instansi, sesi, milikSaya) {
   const pemeriksa = d.diperiksa_oleh ? LABEL_PELAKU[d.diperiksa_oleh] || d.diperiksa_oleh : null;
   const teksJumlah = el("dd", {}, `${angka(d.jumlah_dukungan)} warga`);
   return el(
@@ -208,7 +218,7 @@ function kepala(d, instansi, sesi) {
       el("div", { class: "baris" }, ikon("calendar"), el("dt", {}, "Dilaporkan"), el("dd", {}, formatWaktu(d.dibuat_pada))),
       pemeriksa ? el("div", { class: "baris" }, ikon("sparkles"), el("dt", {}, "Diperiksa oleh"), el("dd", {}, pemeriksa)) : null,
     ),
-    bagianDukung(d, sesi, teksJumlah),
+    bagianDukung(d, sesi, teksJumlah, milikSaya),
   );
 }
 
@@ -396,11 +406,19 @@ async function tampilDetail(wadah, param, sesi) {
     return;
   }
   document.title = `${d.nomor} · JalanKu`;
-  const instansi = await ambilInstansi(d.instansi_id);
+  const [instansi, milikSaya] = await Promise.all([ambilInstansi(d.instansi_id), milikSendiri(d.nomor, sesi)]);
   const { bagian, peta } = bagianLokasi(d, instansi);
   const jejak = el("div", { "aria-live": "polite" });
   wadah.append(
-    el("article", { class: "detail" }, bagianFoto(d), kepala(d, instansi, sesi), bagianKeterangan(d), bagian, bagianTimeline(d, jejak)),
+    el(
+      "article",
+      { class: "detail" },
+      bagianFoto(d),
+      kepala(d, instansi, sesi, milikSaya),
+      bagianKeterangan(d),
+      bagian,
+      bagianTimeline(d, jejak),
+    ),
   );
   isiLencanaJejak(jejak, d.nomor);
   catatBukaStatus(d.nomor);

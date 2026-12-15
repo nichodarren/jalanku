@@ -27,6 +27,8 @@ GEOJSON = APP / "var" / "wilayah-dki-jakarta.geojson"
 AKUN = {
     "pelapor": {"email": "warga.uji@contoh.test", "peran": "pelapor", "instansi_id": None},
     "pelapor2": {"email": "warga.dua@contoh.test", "peran": "pelapor", "instansi_id": None},
+    # Pelapor semua laporan contoh-data (jalanku/contoh.py).
+    "pemilik": {"email": "warga.simulasi@contoh.test", "peran": "pelapor", "instansi_id": None},
     "admin": {"email": "admin.uji@contoh.test", "peran": "admin", "instansi_id": None},
     "petugas": {"email": "petugas.uji@contoh.test", "peran": "petugas", "instansi_id": "SUDIN_JP"},
 }

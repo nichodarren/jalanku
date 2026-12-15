@@ -89,6 +89,9 @@ def test_dukung_dari_detail_hanya_untuk_warga_dan_laporan_aktif():
     assert "Masuk untuk mendukung" in kode
     assert "hasil.jumlah_dukungan" in kode and "hasil.baru" in kode
     assert '"aria-describedby": "ket-dukung"' in kode
+    # Pemilik laporan tidak ditawari mendukung laporannya sendiri (server juga menolaknya).
+    assert '"/api/saya/laporan"' in kode
+    assert "!BISA_DIDUKUNG.has(d.status) || milikSaya" in kode
 
 
 def test_foto_sebelum_sesudah_dan_label_pelaku():
