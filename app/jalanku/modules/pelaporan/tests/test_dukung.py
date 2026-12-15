@@ -84,10 +84,24 @@ def test_laporan_sendiri_tidak_bisa_didukung(buat_klien):
     assert "sendiri" in r2.json()["detail"]
 
 
-def test_laporan_ditolak_tidak_bisa_didukung(buat_klien):
+def test_laporan_ditolak_milik_orang_lain_dijawab_seperti_tidak_ada(buat_klien):
+    """BR-06: nomor JK berurutan, jadi penolakan milik orang lain tidak boleh bisa ditebak."""
     lap = _siapkan(keputusan="ditolak")
-    r = _dukung(buat_klien("pelapor"), lap.nomor)
+    klien = buat_klien("pelapor")
+    r = _dukung(klien, lap.nomor)
+    tidak_ada = _dukung(klien, "JK-99999")
+    assert r.status_code == 404
+    assert r.json() == tidak_ada.json()
+    assert jumlah_dukungan(lap.id) == 0
+
+
+def test_laporan_ditolak_milik_sendiri_tetap_409(buat_klien):
+    klien = buat_klien("pelapor")
+    pengguna_id = klien.get("/api/akun/saya").json()["id"]
+    lap = _siapkan(keputusan="ditolak", pelapor_id=pengguna_id)
+    r = _dukung(klien, lap.nomor)
     assert r.status_code == 409
+    assert jumlah_dukungan(lap.id) == 0
 
 
 def test_laporan_tidak_ada_404(buat_klien):

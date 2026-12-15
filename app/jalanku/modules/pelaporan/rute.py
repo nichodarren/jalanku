@@ -13,10 +13,11 @@ from __future__ import annotations
 
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from jalanku.core import batasi
 from jalanku.modules.akun import Pengguna, wajib_masuk, wajib_terverifikasi
 
 from .layanan import MAKS_BYTE_FOTO, DuplikatDitemukan, dukung_laporan
@@ -36,9 +37,15 @@ from .skema import (
 
 router = APIRouter(tags=["pelaporan"])
 
+# POST /api/lokasi terbuka tanpa login dan tiap panggilan menghitung wilayah + duplikat, jadi dibatasi per IP.
+# Longgar: halaman lapor memanggilnya tiap pin digeser, dan beberapa warga bisa berbagi satu IP.
+BATAS_LOKASI_PER_MENIT = 120
+
 
 @router.post("/api/lokasi", response_model=PratinjauLokasiKeluaran, summary="FR-WIL-01/02 + FR-PEL-05 pratinjau lokasi")
-def pratinjau_lokasi(masukan: LokasiMasukan):
+def pratinjau_lokasi(masukan: LokasiMasukan, request: Request):
+    klien = request.client.host if request.client else "-"
+    batasi(f"lokasi:{klien}", BATAS_LOKASI_PER_MENIT, 60, "Terlalu sering mengecek lokasi. Coba lagi sebentar.")
     hasil = pratinjau(masukan.lat, masukan.lon, masukan.akurasi_gps)
     inst = hasil.wilayah.instansi
     return PratinjauLokasiKeluaran(

@@ -100,3 +100,11 @@ def test_duplikat_tidak_membocorkan_identitas_pelapor(buat_klien, klien):
     teks = _lokasi(klien, *MONAS).text
     assert "rahasia" not in teks
     assert "pelapor_id" not in teks
+
+
+def test_pengecekan_lokasi_ke_120_lolos_ke_121_kena_rate_limit(klien):
+    for _ in range(120):
+        assert _lokasi(klien, *MONAS).status_code == 200
+    r = _lokasi(klien, *MONAS)
+    assert r.status_code == 429
+    assert "Terlalu sering" in r.json()["detail"]
