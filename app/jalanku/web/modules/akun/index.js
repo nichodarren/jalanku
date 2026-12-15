@@ -1,6 +1,7 @@
 // Frontend modul akun. Pemilik: M2. Kontrak: /api/akun/* (app/kontrak/openapi.json, /api/docs)
 import { api } from "/shared/api.js";
 import { el, umumkan } from "/shared/ui.js";
+import { halamanPrivasi } from "/modules/akun/privasi.js";
 
 const CSS_MODUL = "/modules/akun/akun.css";
 
@@ -29,9 +30,9 @@ function isian(judul, atribut) {
   return el("label", {}, judul, el("input", { required: true, ...atribut }));
 }
 
-// Kotak centang dulu, lalu teks, sebaris (lihat akun.css).
-function centang(judul, atribut) {
-  return el("label", { class: "centang" }, el("input", { required: true, type: "checkbox", ...atribut }), judul);
+// Kotak centang dulu, lalu teks, sebaris (lihat akun.css). `judul` boleh berisi node (mis. tautan).
+function centang(atribut, ...judul) {
+  return el("label", { class: "centang" }, el("input", { required: true, type: "checkbox", ...atribut }), el("span", {}, ...judul));
 }
 
 function formulir(judul, bidang, tombol, kirim) {
@@ -80,7 +81,9 @@ function formDaftar() {
     isian("Password (minimal 8 karakter)", {
       name: "password", type: "password", minlength: 8, maxlength: 128, autocomplete: "new-password",
     }),
-    centang("Saya menyetujui kebijakan privasi", { name: "privasi" }),
+    // Tab baru supaya isian form tidak hilang saat membaca kebijakan.
+    centang({ name: "privasi" }, "Saya menyetujui ",
+      el("a", { href: "#/privasi", target: "_blank", rel: "noopener" }, "kebijakan privasi")),
   ];
   return formulir("Daftar akun", bidang, "Daftar", async ({ nama, email, password, privasi }) =>
     (await api.post("/api/akun/daftar", { nama, email, password, setuju_privasi: privasi === "on" })).detail);
@@ -202,6 +205,16 @@ export const rute = [
       }).catch(() => {
         // Form akun biasa tetap dapat digunakan jika skema tidak tersedia.
       });
+    },
+  },
+  {
+    jalur: "#/privasi",
+    judul: "Kebijakan privasi",
+    menu: false,
+    peran: null,
+    tampil(wadah) {
+      muatCss();
+      wadah.append(...halamanPrivasi());
     },
   },
   {

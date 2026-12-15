@@ -34,7 +34,7 @@ export function halamanPrivasi() {
       daftar(
         "Sebelum disimpan, foto diubah menjadi JPEG baru dan seluruh metadata EXIF dibuang, termasuk lokasi kamera dan model HP.",
         "AI memeriksa foto untuk menilai apakah ada kerusakan jalan dan seberapa parah. Admin dapat memeriksa ulang hasilnya.",
-        "Setelah laporan diverifikasi, foto tampil untuk publik di peta dan halaman detail laporan, dan disertakan dalam paket yang diteruskan ke Sudin. Laporan yang ditolak tidak tampil untuk publik.",
+        "Setelah laporan diverifikasi, foto tampil untuk publik di halaman detail laporan, dan disertakan dalam paket yang diteruskan ke Sudin. Laporan yang ditolak tidak tampil untuk publik.",
         "Foto laporan dapat dipakai untuk melatih ulang model AI JalanKu supaya pemeriksaan foto berikutnya lebih akurat.",
       ),
       el("p", {}, "Nama dan email pelapor tidak pernah ditampilkan di halaman publik, API publik, atau paket yang diteruskan ke Sudin."),

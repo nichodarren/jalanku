@@ -4,3 +4,8 @@
    centang melebar dan terpisah dari labelnya; di sini ukurannya dikembalikan (pola .kabar-sakelar). */
 .centang { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: var(--sentuh-min); }
 .centang input { width: 22px; min-height: 22px; height: 22px; margin: 0; flex: none; }
+
+/* Halaman #/privasi: gaya.css hanya mengatur h1, jadi h2 bawaan browser lebih besar dari judul halaman. */
+.privasi h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.privasi ul { margin: 0; padding-left: 20px; }
+.privasi li + li { margin-top: 6px; }
