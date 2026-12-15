@@ -115,14 +115,19 @@ window.addEventListener("jalanku:kabar-berubah", (e) => {
   gambarLencanaKabar();
 });
 
+// Nama aksesibel diambil dari isi tautan, bukan aria-label, supaya teks yang terlihat ("Kabar 3") selalu
+// menjadi bagian dari nama yang dibacakan (WCAG 2.5.3 Label in Name): "Kabar 3 belum dibaca".
 function gambarLencanaKabar() {
   for (const tautan of document.querySelectorAll('a[data-tab="#/kabar"]')) {
     tautan.querySelector(".lencana-angka")?.remove();
-    const label = jumlahKabarBaru ? `Kabar, ${jumlahKabarBaru} belum dibaca` : null;
-    if (label) tautan.setAttribute("aria-label", label);
-    else tautan.removeAttribute("aria-label");
-    if (jumlahKabarBaru && tautan.closest("#bar-tab")) {
-      tautan.append(el("span", { class: "lencana-angka", "aria-hidden": "true" }, jumlahKabarBaru > 99 ? "99+" : String(jumlahKabarBaru)));
+    tautan.querySelector(".kabar-belum-dibaca")?.remove();
+    tautan.removeAttribute("aria-label");
+    if (!jumlahKabarBaru) continue;
+    if (tautan.closest("#bar-tab")) {
+      const angkaTampil = jumlahKabarBaru > 99 ? "99+" : String(jumlahKabarBaru);
+      tautan.append(el("span", { class: "lencana-angka" }, angkaTampil, el("span", { class: "sr-only" }, " belum dibaca")));
+    } else {
+      tautan.append(el("span", { class: "sr-only kabar-belum-dibaca" }, `, ${jumlahKabarBaru} belum dibaca`));
     }
   }
 }

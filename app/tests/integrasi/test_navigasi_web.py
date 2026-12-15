@@ -104,6 +104,18 @@ def test_pindah_halaman_memfokus_judul_tanpa_menggulir_sendiri():
     assert "focus({ preventScroll: true })" in js
 
 
+def test_lencana_kabar_ikut_dibacakan_bersama_labelnya():
+    """WCAG 2.5.3 Label in Name: angka lencana yang terlihat ("Kabar 3") ikut di nama aksesibel.
+
+    Dulu tautan diberi aria-label terpisah sementara angkanya aria-hidden, sehingga teks yang terlihat
+    bukan bagian dari nama yang dibacakan (ditemukan axe saat ada kabar belum dibaca).
+    """
+    blok = re.search(r"function gambarLencanaKabar\(\) \{(.*?)\n\}", _js(), re.S).group(1)
+    assert 'setAttribute("aria-label"' not in blok
+    assert '"aria-hidden": "true"' not in blok
+    assert '" belum dibaca"' in blok
+
+
 def test_koneksi_putus_berbahasa_indonesia_dan_menyebut_data_terakhir():
     """fetch gagal (tanpa koneksi) jadi GalatApi berbahasa Indonesia, bukan "Failed to fetch" bawaan browser.
 
