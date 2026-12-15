@@ -19,10 +19,10 @@ Lihat [kartu model timm](https://huggingface.co/timm/efficientnet_b0.ra_in1k)
 dan [lisensi Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 Kepala klasifikasi dan fitur referensi berasal dari pelatihan dengan arsip foto
-kondisi jalan tiga kelas milik tim JalanKu (`archive.zip` di Drive tim).
+kondisi jalan tiga kelas (`archive.zip`, disimpan di Google Drive tim, di luar repo).
 Prosesnya tercatat di `jalanku-v0@0c726e1`, `app/ml/README.md` dan
-`app/ml/buat_notebook.py`. Rincian lisensi foto dan izin distribusi ulang
-masih perlu dikonfirmasi kepada pemilik data. Arsip foto disimpan di luar repo.
+`app/ml/buat_notebook.py`. Asal foto, lisensinya, dan izin distribusi ulang
+belum tercatat dan masih perlu dikonfirmasi.
 
 ## Antarmuka publik
 
