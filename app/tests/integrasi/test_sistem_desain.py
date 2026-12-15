@@ -275,6 +275,15 @@ def test_teks_antarmuka_tanpa_kamu_dan_basa_basi():
     assert not temuan, temuan
 
 
+def test_bantuan_nama_tampilan_tidak_menjanjikan_tampil_di_publik():
+    """NFR-PRI-01: nama pelapor tidak pernah tampil di halaman atau API publik, jadi teks bantuan form daftar
+    harus mengatakan hal yang sama (bukan "tampil di laporan")."""
+    kode = (WEB / "modules" / "akun" / "index.js").read_text(encoding="utf-8")
+    baris = next(b for b in kode.splitlines() if '"Nama tampilan"' in b)
+    assert "Tidak ditampilkan ke publik" in baris
+    assert "Tampil di laporan" not in kode
+
+
 # --- Aset PWA ---------------------------------------------------------------------------------------------------
 
 

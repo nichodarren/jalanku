@@ -125,7 +125,7 @@ function formMasuk() {
 function formDaftar() {
   return formulir({
     bidang: [
-      isian("Nama tampilan", { name: "nama", maxlength: 40, autocomplete: "nickname" }, "Tampil di laporan Anda. Boleh nama panggilan."),
+      isian("Nama tampilan", { name: "nama", maxlength: 40, autocomplete: "nickname" }, "Tidak ditampilkan ke publik. Boleh nama panggilan."),
       email(),
       isian(
         "Kata sandi",
