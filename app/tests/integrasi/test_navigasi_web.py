@@ -104,6 +104,23 @@ def test_pindah_halaman_memfokus_judul_tanpa_menggulir_sendiri():
     assert "focus({ preventScroll: true })" in js
 
 
+def test_koneksi_putus_berbahasa_indonesia_dan_menyebut_data_terakhir():
+    """fetch gagal (tanpa koneksi) jadi GalatApi berbahasa Indonesia, bukan "Failed to fetch" bawaan browser.
+
+    Banner tanpa koneksi menyebut apa yang masih bisa dipakai: data di layar dan jam terakhir dimuat.
+    """
+    api_js = (WEB / "shared" / "api.js").read_text(encoding="utf-8")
+    assert re.search(
+        r"try \{\s*respons = await fetch\(jalur, opsi\);\s*\} catch \{\s*throw new GalatApi\(PESAN_TANPA_KONEKSI, 0\);",
+        api_js,
+    )
+    assert 'PESAN_TANPA_KONEKSI = "Tidak ada koneksi internet.' in api_js
+    assert 'if (metode === "GET") dataTerakhir = new Date();' in api_js
+    js = _js()
+    assert "waktuDataTerakhir()" in js
+    assert "terakhir dimuat pukul ${formatJam(terakhir)}" in js
+
+
 def test_halaman_detail_punya_tombol_kembali():
     js = _js()
     berkembali = re.search(r"const BERKEMBALI = new Set\(\[(.*?)\]\);", js, re.S).group(1)

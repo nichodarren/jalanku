@@ -94,19 +94,24 @@
   gap: var(--ruang-4);
 }
 
+/* Label + segmen boleh terlipat (teks besar/zoom 200%) supaya tidak memaksa halaman menggulir menyamping. */
 .urutan {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ruang-3);
+  gap: var(--ruang-2) var(--ruang-3);
 }
 
 .urutan .segmen {
-  min-width: 220px;
+  flex: 1 1 240px;
+  min-width: 0;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .urutan .segmen > button {
   min-height: var(--sentuh-min);
+  white-space: normal;
 }
 
 .peta-petugas {

@@ -231,6 +231,33 @@ def test_semua_ikon_yang_dipakai_ada_di_sprite():
     assert dipakai <= ada, sorted(dipakai - ada)
 
 
+def test_kartu_modul_tetap_berbatas_di_forced_colors():
+    """Mode kontras tinggi membuang latar dan bayangan; kartu yang batasnya hanya dari keduanya butuh border."""
+    blok = re.search(r"@media \(forced-colors: active\) \{(.*?)\n\}", GAYA.read_text(encoding="utf-8"), re.S).group(1)
+    for kelas in (".kartu-mod", ".kartu-petugas", ".kartu-stat", ".petak", ".panel-peta", "dialog.lembar"):
+        assert kelas in blok, kelas
+
+
+# --- Teks antarmuka: sapaan "Anda", kalimat perintah yang hemat kata ----------------------------------------
+
+PY = sorted(p for p in WEB.parent.rglob("*.py") if "tests" not in p.parts)
+KATA_TERLARANG = re.compile(r"\b(silakan|mohon|tolong|kamu|oops)\b", re.IGNORECASE)
+
+
+def test_teks_antarmuka_tanpa_kamu_dan_basa_basi():
+    """Sapaan "Anda" (tidak bercampur "kamu") dan tanpa silakan/mohon/tolong/oops di web maupun pesan server.
+
+    Acuan: laporan riset desain JalanKu (pedoman gaya Microsoft bahasa Indonesia dan HIG Writing).
+    """
+    temuan = {}
+    for berkas in [*JS, WEB / "index.html", *PY]:
+        kata = KATA_TERLARANG.findall(berkas.read_text(encoding="utf-8"))
+        if kata:
+            temuan[str(berkas.relative_to(WEB.parent))] = kata
+    assert len(PY) > 20
+    assert not temuan, temuan
+
+
 # --- Aset PWA ---------------------------------------------------------------------------------------------------
 
 

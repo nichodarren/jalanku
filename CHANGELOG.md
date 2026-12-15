@@ -45,6 +45,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - `python -m jalanku backup` writes a SQLite snapshot and the photos into a ZIP archive under `<JALANKU_DATA>/backup/` (TS-03, #87).
 - Reporters can appeal an AI rejection once per report with `POST /api/laporan/{nomor}/banding`; the report returns to awaiting verification at the top of the Admin queue, and other users get 404 so the rejection does not leak (US-13, #65).
 - `POST /api/statistik/kejadian` records anonymous `buka_status` events (no user id, at most 30 per minute per IP), and `GET /api/statistik` gains an optional `metrik_a3` field with the share of reports opened by their reporter and the average support per report (US-24, FR-STAT-02, #96).
+- Browser system tests in `app/tests/sistem/` (`pytest -m sistem`, not part of CI): axe-core WCAG 2.2 AA on 16 core pages per role in light and dark at 390 and 1280 px, reflow at 320 px, and the main flows with the real CSP (keyboard map, sheets, reporting, out-of-area US-08, supporting from detail, Admin queue, offline). axe-core 4.14.1 is vendored under MPL-2.0.
 
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
@@ -54,10 +55,12 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
   - a floating glass tab bar with at most five destinations per role and no overflow menu (replaces the "Lainnya" panel from #98); "Lapor" is an action button on the map, in My reports and in the wide-screen header, not a tab;
   - full-screen map with an Aktif | Selesai segment, glass map controls, keyboard-operable markers, neutral numbered clusters with a severity ring, and one non-modal panel that switches between summary + legend, a report preview and an accessible list view; filters open in a bottom sheet;
   - report flow in three steps ("Langkah N dari 3") with separate camera and gallery buttons, per-photo AI hints, a fixed centre pin, a "check your answers" summary and a designed confirmation screen with the report number and what happens next;
-  - report detail with a swipeable photo gallery (before | after), a next-actor status note, iOS-style info rows, directions link and a status timeline that also shows upcoming steps;
-  - status and damage level always shown as colour + icon + label with the same badges on every page; skeleton loading, empty states, error states, an offline banner and a permanent live region for announcements;
+  - report detail with a swipeable photo gallery (before | after), a next-actor status note, iOS-style info rows, directions link and a status timeline that also shows upcoming steps; signed-in citizens can now support an active report directly from its detail page (US-10), guests are invited to sign in;
+  - Admin queue (#67, #68) restyled with the shared components: photos open full size, reject/forwarding package/correction forms open in sheets, and focus moves to the next report after each decision;
+  - status and damage level always shown as colour + icon + label with the same badges on every page; skeleton loading, empty states, error states, an offline banner that says when the data on screen was last loaded, network errors in Indonesian instead of the browser's "Failed to fetch", and a permanent live region for announcements;
+  - a keyboard hint on the map that appears only when the map or a marker has keyboard focus; module cards keep visible borders in Windows high-contrast (forced colours) mode; the officer sort control wraps at 200% text;
   - Lucide icons (ISC) as an SVG sprite, a new app icon with PNG and maskable icons for installation, and service-worker caching of static files for offline start;
-  - interface copy now addresses users as "Anda", with labels in sentence case.
+  - interface copy now addresses users as "Anda", with labels in sentence case and without "silakan/mohon/tolong" (also in server messages), guarded by a test.
 - `python -m jalanku contoh-data` stops with a clear message and exit code 1 when region data has not been set up (#33).
 - CI prepares the region GeoJSON before running tests (TS-03, #19).
 - Setup docs (README, CONTRIBUTING, PR template) now include the region data step and use the `Closes #N` keyword so issues close automatically (#42).

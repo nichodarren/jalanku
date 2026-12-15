@@ -59,6 +59,22 @@ def test_css_mematikan_animasi_untuk_reduced_motion():
     assert "animation: none" in blok[1]
 
 
+def test_petunjuk_keyboard_hanya_untuk_pengguna_keyboard():
+    """Leaflet bisa dipakai lewat keyboard tetapi tidak memberi tahu tombolnya (laporan riset desain).
+
+    Petunjuk tampil hanya saat peta/penanda difokus lewat keyboard (:focus-visible), tidak mengganggu
+    pengguna layar sentuh, dan dibacakan pembaca layar lewat aria-describedby pada wadah peta.
+    """
+    kode = _baca("index.js")
+    assert 'id: "petunjuk-peta"' in kode
+    assert 'kanvas.setAttribute("aria-describedby", "petunjuk-peta")' in kode
+    for tombol in ("Tab:", "Panah:", "Enter:", "Esc:"):
+        assert tombol in kode, tombol
+    css = _baca("peta.css")
+    assert re.search(r"\.petunjuk-keyboard \{[^}]*display: none", css)
+    assert re.search(r"\.layar-peta:has\([^)]*:focus-visible[^{]*\.petunjuk-keyboard \{\s*display: block", css)
+
+
 def test_rute_peta_dan_riwayat_terdaftar():
     kode = _baca("index.js")
     assert '"#/peta"' in kode and '"#/riwayat"' in kode

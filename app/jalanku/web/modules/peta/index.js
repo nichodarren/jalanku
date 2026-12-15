@@ -134,11 +134,20 @@ function halamanPeta(mode) {
           tombolFilter,
         ),
         el("div", { class: "peta-kontrol kaca", role: "group", "aria-label": "Kontrol peta" }, tombolLokasi, tombolBesar, tombolKecil),
+        // Leaflet bisa dipakai dengan keyboard tetapi tidak memberi tahu tombolnya; petunjuk ini muncul
+        // hanya saat peta/penanda difokus lewat keyboard (CSS :has + :focus-visible), dan dibacakan
+        // pembaca layar lewat aria-describedby pada wadah peta.
+        el(
+          "p",
+          { class: "petunjuk-keyboard kaca", id: "petunjuk-peta" },
+          "Tab: pindah laporan · Panah: geser peta · + / −: perbesar atau perkecil · Enter: buka · Esc: tutup",
+        ),
         panel,
       ),
     );
 
     const peta = buatPeta(kanvas, { kontrol: false });
+    kanvas.setAttribute("aria-describedby", "petunjuk-peta");
     // Atribusi ubin pindah ke kaki panel: selalu terlihat dan tidak berebut tempat dengan tombol peta.
     peta.attributionControl.remove();
     aturSkalaBubble(peta, kanvas);

@@ -16,19 +16,25 @@ import {
   el,
   formatTanggal,
   formatWaktu,
+  getar,
   ikon,
   keadaanKosong,
+  kosongkan,
   lencanaSimulasi,
   lencanaStatus,
   lencanaTingkat,
   muatCssModul,
+  tandaiSibuk,
   teksLokasi,
   tungguDengan,
+  umumkan,
 } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/laporan/laporan.css";
 const POLA_NOMOR = /\bJK-\d{5}\b/g;
 const ALUR_AKTIF = ["belum_dikerjakan", "sedang_dikerjakan", "selesai"];
+// Laporan yang bisa didukung dari halaman ini (publik & aktif, BR-02/BR-06).
+const BISA_DIDUKUNG = new Set(["belum_dikerjakan", "sedang_dikerjakan"]);
 
 /** Teks biasa, tetapi nomor laporan (mis. "Digabung ke JK-00012") menjadi tautan. Tanpa HTML mentah. */
 function teksBertaut(teks) {
@@ -133,8 +139,53 @@ function bagianFoto(d) {
   return el("div", { class: "detail-foto tumpuk rapat" }, pilihan, wadah);
 }
 
-function kepala(d, instansi) {
+/**
+ * US-10 / FR-PEL-06 "saya juga mengalami": dukung langsung dari halaman detail, lewat
+ * POST /api/laporan/{nomor}/dukung (modul pelaporan). Hanya untuk warga (bukan Admin/petugas) dan laporan
+ * aktif. Satu dukungan per akun per laporan; laporan sendiri ditolak server dengan pesan yang ditampilkan.
+ */
+function bagianDukung(d, sesi, teksJumlah) {
+  if (!BISA_DIDUKUNG.has(d.status)) return null;
+  const pengguna = sesi?.pengguna;
+  if (pengguna && pengguna.peran !== "pelapor") return null;
+  const ket = el(
+    "p",
+    { class: "bantuan", id: "ket-dukung" },
+    "Dukungan berarti Anda juga mengalami kerusakan ini. Jumlah dukungan ikut menentukan urutan prioritas petugas.",
+  );
+  if (!pengguna) {
+    return el("div", { class: "detail-dukung" }, el("a", { href: "#/masuk", class: "tombol lembut penuh" }, ikon("hand-heart"), "Masuk untuk mendukung"), ket);
+  }
+  if (!pengguna.terverifikasi) {
+    return el(
+      "div",
+      { class: "detail-dukung" },
+      catatan("info", el("p", {}, "Verifikasi email Anda dulu untuk mendukung laporan."), el("a", { href: "#/masuk" }, "Buka Akun")),
+    );
+  }
+  const pesan = el("div", { role: "alert" });
+  const tombol = el("button", { type: "button", class: "utama penuh", "aria-describedby": "ket-dukung" }, ikon("hand-heart"), "Dukung laporan ini");
+  tombol.addEventListener("click", async () => {
+    kosongkan(pesan);
+    const pulihkan = tandaiSibuk(tombol, "Mengirim…");
+    try {
+      const hasil = await api.post(`/api/laporan/${encodeURIComponent(d.nomor)}/dukung`);
+      teksJumlah.textContent = `${angka(hasil.jumlah_dukungan)} warga`;
+      const teks = hasil.baru ? "Dukungan Anda tercatat. Terima kasih." : "Anda sudah mendukung laporan ini.";
+      tombol.replaceWith(el("p", { class: "dukung-tercatat" }, ikon("circle-check"), teks));
+      umumkan(teks);
+      getar(12);
+    } catch (galat) {
+      pulihkan();
+      pesan.append(catatan("galat", el("p", {}, galat.message)));
+    }
+  });
+  return el("div", { class: "detail-dukung" }, tombol, ket, pesan);
+}
+
+function kepala(d, instansi, sesi) {
   const pemeriksa = d.diperiksa_oleh ? LABEL_PELAKU[d.diperiksa_oleh] || d.diperiksa_oleh : null;
+  const teksJumlah = el("dd", {}, `${angka(d.jumlah_dukungan)} warga`);
   return el(
     "header",
     { class: "detail-kepala" },
@@ -153,10 +204,11 @@ function kepala(d, instansi) {
     el(
       "dl",
       { class: "grup detail-angka" },
-      el("div", { class: "baris" }, ikon("users"), el("dt", {}, "Dukungan"), el("dd", {}, `${angka(d.jumlah_dukungan)} warga`)),
+      el("div", { class: "baris" }, ikon("users"), el("dt", {}, "Dukungan"), teksJumlah),
       el("div", { class: "baris" }, ikon("calendar"), el("dt", {}, "Dilaporkan"), el("dd", {}, formatWaktu(d.dibuat_pada))),
       pemeriksa ? el("div", { class: "baris" }, ikon("sparkles"), el("dt", {}, "Diperiksa oleh"), el("dd", {}, pemeriksa)) : null,
     ),
+    bagianDukung(d, sesi, teksJumlah),
   );
 }
 
@@ -323,7 +375,7 @@ async function ambilInstansi(id) {
   }
 }
 
-async function tampilDetail(wadah, param) {
+async function tampilDetail(wadah, param, sesi) {
   await muatCssModul(CSS_MODUL);
   const nomor = String(param.nomor || "").toUpperCase();
   let d;
@@ -348,7 +400,7 @@ async function tampilDetail(wadah, param) {
   const { bagian, peta } = bagianLokasi(d, instansi);
   const jejak = el("div", { "aria-live": "polite" });
   wadah.append(
-    el("article", { class: "detail" }, bagianFoto(d), kepala(d, instansi), bagianKeterangan(d), bagian, bagianTimeline(d, jejak)),
+    el("article", { class: "detail" }, bagianFoto(d), kepala(d, instansi, sesi), bagianKeterangan(d), bagian, bagianTimeline(d, jejak)),
   );
   isiLencanaJejak(jejak, d.nomor);
   catatBukaStatus(d.nomor);

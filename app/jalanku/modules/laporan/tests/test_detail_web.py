@@ -74,6 +74,23 @@ def test_catat_buka_status_anonim_dan_tidak_mengganggu_halaman():
     assert "await catatBukaStatus" not in kode  # tidak menunda tampilan halaman
 
 
+def test_dukung_dari_detail_hanya_untuk_warga_dan_laporan_aktif():
+    """US-10 (FR-PEL-06): dukung lewat kontrak pelaporan, hanya laporan aktif yang publik, bukan Admin/petugas.
+
+    Tamu diajak masuk, akun yang belum terverifikasi diberi tahu lebih dulu (server mewajibkan verifikasi),
+    dan jumlah dukungan diperbarui dari respons server, bukan ditebak di browser.
+    """
+    kode = _baca("index.js")
+    assert "/dukung`" in kode
+    status = re.search(r"const BISA_DIDUKUNG = new Set\(\[(.*?)\]\)", kode).group(1)
+    assert re.findall(r'"(\w+)"', status) == ["belum_dikerjakan", "sedang_dikerjakan"]
+    assert 'pengguna.peran !== "pelapor"' in kode
+    assert "pengguna.terverifikasi" in kode
+    assert "Masuk untuk mendukung" in kode
+    assert "hasil.jumlah_dukungan" in kode and "hasil.baru" in kode
+    assert '"aria-describedby": "ket-dukung"' in kode
+
+
 def test_foto_sebelum_sesudah_dan_label_pelaku():
     kode = _baca("index.js")
     assert '"bukti"' in kode and '"sesudah"' in kode

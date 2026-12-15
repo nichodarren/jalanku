@@ -207,7 +207,7 @@ def kirim_laporan(
     if not wilayah.di_dalam or wilayah.instansi is None:
         nama, url = KANAL_LUAR_WILAYAH
         raise TidakValid(
-            f"Lokasi ini di luar wilayah layanan JalanKu (DKI Jakarta daratan). Silakan lapor lewat {nama} di {url}."
+            f"Lokasi ini di luar wilayah layanan JalanKu (DKI Jakarta daratan). Laporkan lewat {nama} di {url}."
         )
 
     if not abaikan_duplikat:

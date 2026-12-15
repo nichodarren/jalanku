@@ -2248,6 +2248,19 @@ dialog.lembar.menutup::backdrop {
     border: 1px solid CanvasText;
   }
 
+  /* Kartu dan panel modul yang batasnya hanya dari latar + bayangan (keduanya hilang di forced colors). */
+  .kartu-mod,
+  .kartu-petugas,
+  .kartu-stat,
+  .petak,
+  .pl-foto-baris,
+  .pl-peta,
+  .pl-nomor,
+  .panel-peta,
+  dialog.lembar {
+    border: 1px solid CanvasText;
+  }
+
   .bar-tab a[aria-current="page"],
   .nav-lebar a[aria-current="page"],
   .chip[aria-pressed="true"] {

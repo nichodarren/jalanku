@@ -154,7 +154,7 @@ def pengguna_opsional(request: Request) -> Pengguna | None:
 
 def wajib_masuk(pengguna: Pengguna | None = Depends(pengguna_opsional)) -> Pengguna:
     if pengguna is None:
-        raise PerluMasuk("Silakan masuk dulu.")
+        raise PerluMasuk("Masuk dulu untuk memakai fitur ini.")
     return pengguna
 
 

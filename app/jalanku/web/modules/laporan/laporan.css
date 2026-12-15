@@ -253,6 +253,34 @@
   font-size: 0.9375rem;
 }
 
+/* --- Dukung (US-10): tombol di bawah jumlah dukungan, lalu konfirmasi di tempat yang sama --- */
+.detail-dukung {
+  display: grid;
+  gap: var(--ruang-2);
+}
+
+.detail-dukung .bantuan {
+  margin: 0;
+}
+
+.dukung-tercatat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruang-2);
+  min-height: var(--sentuh-min);
+  margin: 0;
+  padding: var(--ruang-2) var(--ruang-4);
+  border-radius: var(--radius-pil);
+  background: color-mix(in srgb, var(--warna-selesai) 12%, var(--warna-permukaan));
+  color: var(--warna-teks);
+  font-weight: 600;
+}
+
+.dukung-tercatat .ikon {
+  color: var(--warna-selesai);
+}
+
 /* Layar lebar: dua kolom seperti halaman produk di Mac. Foto menempel di kiri, informasi di kanan. */
 @media (min-width: 900px) {
   .detail {

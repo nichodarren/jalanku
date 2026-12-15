@@ -8,8 +8,8 @@
 // menu "Lainnya"; "Lapor" adalah aksi (tombol di Peta, Laporan Saya, dan bar atas layar lebar), bukan tab.
 // Tujuan lain (Riwayat, Kanal instansi, Laporan Saya untuk staf) dicapai dari Peta atau halaman Akun.
 
-import { api } from "/shared/api.js";
-import { el, ikon, keadaanKosong, kosongkan, tutupSemuaLembar, umumkan } from "/shared/ui.js";
+import { api, waktuDataTerakhir } from "/shared/api.js";
+import { el, formatJam, ikon, keadaanKosong, kosongkan, tutupSemuaLembar, umumkan } from "/shared/ui.js";
 
 import * as akun from "/modules/akun/index.js";
 import * as pelaporan from "/modules/pelaporan/index.js";
@@ -329,14 +329,16 @@ function gambarKoneksi() {
     }
     return;
   }
+  // Sebut apa yang masih bisa dipakai: data yang sudah tampil di layar, beserta jam terakhir dimuat.
+  const terakhir = waktuDataTerakhir();
+  const teks = terakhir
+    ? `Tidak ada koneksi internet. Data di layar terakhir dimuat pukul ${formatJam(terakhir)}.`
+    : "Tidak ada koneksi internet. Data terbaru belum bisa dimuat.";
   if (!banner) {
-    banner = el(
-      "div",
-      { id: "banner-koneksi", class: "banner-koneksi kaca", role: "status" },
-      ikon("wifi-off"),
-      "Tidak ada koneksi internet. Data terbaru belum bisa dimuat.",
-    );
+    banner = el("div", { id: "banner-koneksi", class: "banner-koneksi kaca", role: "status" }, ikon("wifi-off"), el("span", {}, teks));
     document.body.append(banner);
+  } else {
+    banner.querySelector("span").textContent = teks;
   }
 }
 

@@ -328,6 +328,11 @@ export function formatWaktu(iso) {
   return d ? `${FMT_TANGGAL.format(d)}, ${FMT_JAM.format(d)} WIB` : "-";
 }
 
+/** "14.30 WIB" dari objek Date (mis. waktu data terakhir dimuat). */
+export function formatJam(waktu) {
+  return `${FMT_JAM.format(waktu)} WIB`;
+}
+
 /** "2 jam yang lalu" untuk < 7 hari, selain itu tanggal. */
 export function waktuRelatif(iso) {
   const d = keTanggal(iso);

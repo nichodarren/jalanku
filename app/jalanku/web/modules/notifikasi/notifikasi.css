@@ -5,12 +5,19 @@
   font-weight: 400;
 }
 
+/* Ringkasan + "Tandai semua dibaca": tombol turun ke baris berikutnya bila tidak muat, tidak terlipat. */
 .kabar-atas {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ruang-3);
+  gap: 0 var(--ruang-3);
   padding-inline: var(--ruang-4) 0;
+}
+
+.kabar-atas > button {
+  margin-inline-start: auto;
+  white-space: nowrap;
 }
 
 .daftar-kabar .baris {

@@ -20,7 +20,7 @@ def kirim_verifikasi(email: str, token: str) -> None:
     tautan = f"{cfg.url_dasar}/#/verifikasi/{token}"
     if not cfg.smtp_host:
         if cfg.mode == "prod":
-            raise _EmailTidakTersedia("Pengiriman email belum tersedia. Silakan minta tautan baru nanti.")
+            raise _EmailTidakTersedia("Pengiriman email belum tersedia. Minta tautan baru beberapa saat lagi.")
         if cfg.mode == "dev":
             log.warning("Tautan verifikasi lokal: %s", tautan)
         return
@@ -36,4 +36,4 @@ def kirim_verifikasi(email: str, token: str) -> None:
                 smtp.login(cfg.smtp_user, cfg.smtp_password or "")
             smtp.send_message(pesan)
     except (smtplib.SMTPException, OSError) as galat:
-        raise _EmailTidakTersedia("Email belum terkirim. Silakan minta tautan baru.") from galat
+        raise _EmailTidakTersedia("Email belum terkirim. Minta tautan baru.") from galat
