@@ -102,14 +102,45 @@ def test_us32_klaim_perbaikan_yang_diubah_diam_diam_ketahuan(klien, kolom, nilai
     assert klien.get(f"/api/laporan/{lap.nomor}/jejak").json()["utuh"] is False
 
 
+def _panggilan_el(kode: str, mulai: int) -> tuple[str, int]:
+    """Satu panggilan ``el(...)`` utuh yang dimulai di ``mulai`` (boleh didahului spasi), beserta posisi akhirnya.
+
+    Kurung dihitung berpasangan dan isi string dilewati, jadi ``el()`` bersarang (ikon + judul + keterangan)
+    tetap terbaca sebagai satu cabang. Regex non-greedy berhenti di ``)`` pertama, yaitu milik anak pertamanya.
+    """
+    m = re.compile(r"\s*el\(").match(kode, mulai)
+    assert m, "cabang ternary jejak.utuh harus berupa el(...)"
+    kedalaman, kutip, i = 0, None, m.end() - 1
+    while i < len(kode):
+        c = kode[i]
+        if kutip:
+            if c == "\\":
+                i += 1
+            elif c == kutip:
+                kutip = None
+        elif c in "\"'`":
+            kutip = c
+        elif c == "(":
+            kedalaman += 1
+        elif c == ")":
+            kedalaman -= 1
+            if kedalaman == 0:
+                return kode[m.end() - 3 : i + 1], i + 1
+        i += 1
+    raise AssertionError("kurung el(...) tidak tertutup")
+
+
 def test_us32_lencana_hanya_tampil_bila_riwayat_utuh():
     """Given halaman detail laporan memeriksa ``/jejak`` / When hasilnya utuh / Then tampil lencana
     "Riwayat terverifikasi"; bila tidak utuh, yang tampil peringatan, bukan lencana (AC 2)."""
     kode = JS_DETAIL.read_text(encoding="utf-8")
     assert "/jejak`" in kode
-    m = re.search(r"jejak\.utuh\s*\?\s*(el\(.*?\))\s*:\s*(el\(.*?\))", kode, re.S)
-    assert m, "cabang lencana berdasarkan jejak.utuh tidak ditemukan"
-    lencana, peringatan = m.groups()
+    tanya = re.search(r"jejak\.utuh\s*\?", kode)
+    assert tanya, "cabang lencana berdasarkan jejak.utuh tidak ditemukan"
+    lencana, akhir = _panggilan_el(kode, tanya.end())
+    titik_dua = re.compile(r"\s*:").match(kode, akhir)
+    assert titik_dua, "cabang kedua ternary jejak.utuh tidak ditemukan"
+    peringatan, _ = _panggilan_el(kode, titik_dua.end())
     assert "Riwayat terverifikasi" in lencana
     assert "Riwayat terverifikasi" not in peringatan
     assert "tidak bisa dibuktikan utuh" in peringatan
