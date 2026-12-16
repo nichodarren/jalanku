@@ -31,7 +31,7 @@ function formInstansi(instansi) {
       el("span", { class: "baris-isi" }, el("h2", { class: "baris-judul" }, instansi.nama_pendek), el("span", { class: "baris-ket" }, instansi.kota ?? "Semua wilayah (Dinas provinsi)")),
     ),
     isian("Nama kanal", { name: "kanal_nama", maxlength: 120, value: instansi.kanal_nama }),
-    isian("Tautan kanal", {
+    isian("Tautan kanal (http:// atau https://)", {
       name: "kanal_url", type: "url", inputmode: "url", maxlength: 300, pattern: POLA_URL, value: instansi.kanal_url,
     }),
     pesan,

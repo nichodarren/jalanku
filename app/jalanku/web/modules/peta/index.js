@@ -8,7 +8,7 @@
 
 import { api } from "/shared/api.js";
 import { LABEL_TINGKAT } from "/shared/konstanta.js";
-import { buatPeta, kurangiGerak, saatDipilih, terbangKe } from "/shared/peta-dasar.js";
+import { buatPeta, kurangiGerak, saatDipilih, terbangKe, tombolSumberPeta } from "/shared/peta-dasar.js";
 import {
   angka,
   bukaLembar,
@@ -137,6 +137,7 @@ function halamanPeta(mode) {
           tombolFilter,
         ),
         el("div", { class: "peta-kontrol kaca", role: "group", "aria-label": "Kontrol peta" }, tombolLokasi, tombolBesar, tombolKecil),
+        tombolSumberPeta(),
         // Leaflet bisa dipakai dengan keyboard tetapi tidak memberi tahu tombolnya; petunjuk ini muncul
         // hanya saat peta/penanda difokus lewat keyboard (CSS :has + :focus-visible), dan dibacakan
         // pembaca layar lewat aria-describedby pada wadah peta.
@@ -149,10 +150,8 @@ function halamanPeta(mode) {
       ),
     );
 
-    const peta = buatPeta(kanvas, { kontrol: false });
+    const peta = buatPeta(kanvas, { kontrol: false, sumber: false });
     kanvas.setAttribute("aria-describedby", "petunjuk-peta");
-    // Atribusi ubin pindah ke kaki panel: selalu terlihat dan tidak berebut tempat dengan tombol peta.
-    peta.attributionControl.remove();
     aturSkalaBubble(peta, kanvas);
     const pengamatKlaster = beriNamaKlaster(peta);
     const cluster = buatCluster().addTo(peta);
@@ -202,7 +201,6 @@ function halamanPeta(mode) {
         rusak: n((l) => l.status !== "selesai" && l.tingkat === "rusak"),
         kurang: n((l) => l.status !== "selesai" && l.tingkat !== "rusak"),
         sedang: n((l) => l.status === "sedang_dikerjakan"),
-        simulasi: data.some((l) => l.simulasi),
       };
     }
 
@@ -216,10 +214,6 @@ function halamanPeta(mode) {
           ]
         : [item(gelembungMini({ status: "selesai" }), h.total, "selesai", "selesai")];
       return el("ul", { class: "legenda-peta", "aria-label": "Keterangan warna peta" }, isi);
-    }
-
-    function catatanSimulasi() {
-      return el("p", { class: "catatan-simulasi" }, ikon("info", { kelas: "kecil" }), "Sebagian data SIMULASI");
     }
 
     function tombolLapor(kelas = "") {
@@ -255,7 +249,6 @@ function halamanPeta(mode) {
       else panel.append(el("p", { class: "redup" }, filterAktif() ? "Tidak ada laporan untuk filter ini." : aktif ? "Belum ada laporan aktif di peta." : "Belum ada jalan yang selesai diperbaiki."));
       if (data.length) panel.append(kartuGeser());
       else panel.append(tombolLapor("penuh"));
-      if (h.simulasi) panel.append(catatanSimulasi());
     }
 
     function urutParah() {
@@ -302,7 +295,6 @@ function halamanPeta(mode) {
         return;
       }
       if (data.length) panel.append(legenda(h));
-      if (h.simulasi) panel.append(catatanSimulasi());
       const urut = urutParah().slice(0, MAKS_DAFTAR);
       panel.append(
         urut.length
@@ -382,23 +374,12 @@ function halamanPeta(mode) {
       }
     }
 
-    function atribusi() {
-      return el(
-        "p",
-        { class: "atribusi-peta" },
-        el("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener noreferrer" }, "© kontributor OpenStreetMap"),
-        " · batas wilayah © GADM · ",
-        el("a", { href: "https://leafletjs.com", target: "_blank", rel: "noopener noreferrer" }, "Leaflet"),
-      );
-    }
-
     function gambarPanel({ fokus = false } = {}) {
       kosongkan(panel);
       panel.dataset.tampilan = tampilan;
       if (tampilan === "pratinjau" && terpilih) gambarPratinjau();
       else if (tampilan === "daftar") gambarDaftar();
       else gambarRingkas();
-      panel.append(atribusi());
       if (fokus) panel.querySelector("#panel-judul")?.focus({ preventScroll: true });
     }
 

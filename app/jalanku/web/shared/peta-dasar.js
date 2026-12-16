@@ -4,9 +4,10 @@
 // di kotak DKI Jakarta; BATAS_TILE harus sama dengan BATAS di core/tile.py.
 // Aksesibilitas: label kontrol berbahasa Indonesia, animasi Leaflet (JS) ikut prefers-reduced-motion,
 // dan peta kecil yang hanya hiasan dibuat `inert` (lokasinya selalu juga ditulis sebagai teks).
+// Atribusi wajib lisensi ODbL, jadi tidak boleh hilang: teksnya dibuka lewat tombol info kecil di peta.
 
 import { PUSAT_JAKARTA } from "/shared/konstanta.js";
-import { el, ikon } from "/shared/ui.js";
+import { bukaLembar, el, ikon } from "/shared/ui.js";
 
 const ZOOM_MIN = 10;
 const ZOOM_MAKS = 19;
@@ -19,18 +20,53 @@ export function kurangiGerak() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Tombol info kecil yang membuka sumber data peta. */
+export function tombolSumberPeta() {
+  const baris = (judul, href, teks) =>
+    el(
+      "li",
+      {},
+      el("div", { class: "baris" }, el("span", { class: "baris-isi" }, judul), el("a", { href, target: "_blank", rel: "noopener noreferrer" }, teks)),
+    );
+  return el(
+    "button",
+    {
+      type: "button",
+      class: "sumber-peta",
+      "aria-label": "Sumber peta",
+      "aria-haspopup": "dialog",
+      onclick: () =>
+        bukaLembar({
+          judul: "Sumber peta",
+          isi: [
+            el(
+              "ul",
+              { class: "grup" },
+              baris("Peta", "https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
+              baris("Batas wilayah", "https://gadm.org/license.html", "© GADM"),
+              baris("Pustaka", "https://leafletjs.com", "Leaflet"),
+            ),
+          ],
+        }),
+    },
+    ikon("info"),
+  );
+}
+
 /**
  * @param {HTMLElement} wadah
  * @param {{zoom?: number, pusat?: number[], kontrol?: string|false, interaktif?: boolean}} opsi
  *   kontrol: posisi tombol zoom ("topright", "bottomright", ...) atau false.
+ *   sumber: false bila halaman menaruh `tombolSumberPeta()` sendiri.
  *   interaktif: false untuk peta hiasan (tanpa geser/zoom, tidak bisa difokus).
  */
-export function buatPeta(wadah, { zoom = 12, pusat = PUSAT_JAKARTA, kontrol = "topright", interaktif = true } = {}) {
+export function buatPeta(wadah, { zoom = 12, pusat = PUSAT_JAKARTA, kontrol = "topright", interaktif = true, sumber = true } = {}) {
   if (!window.L) throw new Error("Pustaka peta belum termuat. Muat ulang halaman.");
   const L = window.L;
   const tenang = kurangiGerak();
   const peta = L.map(wadah, {
     zoomControl: false,
+    attributionControl: false,
     minZoom: ZOOM_MIN,
     maxZoom: ZOOM_MAKS,
     zoomAnimation: !tenang,
@@ -44,18 +80,25 @@ export function buatPeta(wadah, { zoom = 12, pusat = PUSAT_JAKARTA, kontrol = "t
     keyboard: interaktif,
     tapHold: false,
   }).setView(pusat, zoom);
-  peta.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.tileLayer("/api/tile/{z}/{x}/{y}.png", {
     minZoom: ZOOM_MIN,
     maxZoom: ZOOM_MAKS,
     bounds: BATAS_TILE, // jangan minta tile di luar wilayah yang dilayani server
-    attribution: '&copy; kontributor <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>; batas wilayah &copy; GADM',
   }).addTo(peta);
   if (interaktif && kontrol) {
     L.control.zoom({ position: kontrol, zoomInTitle: "Perbesar", zoomOutTitle: "Perkecil" }).addTo(peta);
     peta.getContainer().querySelector(".leaflet-control-zoom")?.classList.add("kaca");
   }
-  if (!interaktif) wadah.setAttribute("inert", "");
+  if (!interaktif) peta.getPane("mapPane").setAttribute("inert", "");
+  if (sumber) {
+    const kontrolSumber = L.control({ position: "bottomright" });
+    kontrolSumber.onAdd = () => {
+      const bungkus = el("div", {}, tombolSumberPeta());
+      L.DomEvent.disableClickPropagation(bungkus);
+      return bungkus;
+    };
+    kontrolSumber.addTo(peta);
+  }
   // Wadah bisa berubah ukuran setelah peta dibuat (CSS modul termuat, lembar dibuka, layar diputar).
   if ("ResizeObserver" in window) {
     const pengamat = new ResizeObserver(() => peta.invalidateSize({ animate: false }));

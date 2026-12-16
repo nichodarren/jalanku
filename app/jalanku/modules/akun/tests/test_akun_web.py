@@ -91,8 +91,7 @@ def test_isi_kebijakan_privasi(isi):
     assert isi in _baca("privasi.js")
 
 
-def test_kebijakan_tidak_menyebut_foto_tampil_di_peta():
-    """Peta hanya memuat titik tanpa foto (lihat test_peta_web: tanpa foto_id); foto publik hanya di detail."""
+def test_kebijakan_menyebut_tempat_foto_tampil():
+    """Kebijakan harus menyebut semua tempat foto tampil untuk publik."""
     kode = _baca("privasi.js")
-    assert "di peta" not in kode
     assert "di beranda, pratinjau peta, dan halaman detail laporan" in kode

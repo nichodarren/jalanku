@@ -229,7 +229,7 @@ function bagianKeterangan(d) {
 }
 
 function bagianLokasi(d, instansi) {
-  const peta = el("div", { class: "peta detail-peta", role: "img", "aria-label": `Lokasi laporan ${d.nomor} di peta` });
+  const peta = el("div", { class: "peta detail-peta", role: "group", "aria-label": `Lokasi laporan ${d.nomor} di peta` });
   const tujuan = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}`;
   const bagian = el(
     "section",

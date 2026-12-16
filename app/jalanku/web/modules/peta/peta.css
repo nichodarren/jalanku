@@ -121,18 +121,6 @@
   animation: kedip 1s ease-in-out infinite;
 }
 
-/* Atribusi ubin di kaki panel: selalu terlihat (NFR-LEG-01) */
-.atribusi-peta {
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--warna-teks-redup);
-  text-align: center;
-}
-
-.atribusi-peta a {
-  color: inherit;
-}
-
 /* --- Panel non-modal --- */
 .panel-peta {
   position: absolute;
@@ -225,14 +213,6 @@
   display: flex;
   align-items: center;
   gap: var(--ruang-2);
-}
-
-.catatan-simulasi {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--teks-mini);
-  color: var(--warna-teks-redup);
 }
 
 .pratinjau {
@@ -695,10 +675,6 @@
   color: var(--warna-aksen);
 }
 
-.atribusi-peta {
-  font-size: 0.75rem;
-}
-
 @media (min-width: 900px) {
   .peta-merek {
     display: none;
@@ -735,20 +711,6 @@
 
 .kartu-statistik {
   align-content: start;
-}
-
-.atribusi-peta {
-  margin-top: -4px;
-  padding-inline: 0 76px;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  text-align: left;
-}
-
-@media (min-width: 900px) {
-  .atribusi-peta {
-    padding: 0;
-  }
 }
 
 .peta-atas .segmen > a {
@@ -1080,4 +1042,21 @@
 
 .beranda-merek img {
   box-shadow: 0 0 0 2px #ffffff, 0 4px 10px rgb(38 50 56 / 0.14);
+}
+
+/* Tombol info sumber peta: kiri atas di HP (bawahnya tertutup panel), kanan bawah di layar lebar */
+.layar-peta > .sumber-peta {
+  position: absolute;
+  z-index: 1000;
+  top: calc(var(--aman-atas) + 84px);
+  left: var(--ruang-3);
+}
+
+@media (min-width: 900px) {
+  .layar-peta > .sumber-peta {
+    top: auto;
+    right: var(--ruang-4);
+    bottom: var(--ruang-4);
+    left: auto;
+  }
 }

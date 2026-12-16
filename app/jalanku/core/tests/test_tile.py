@@ -259,6 +259,7 @@ def test_peta_dasar_memakai_proxy_dengan_batas_yang_sama_dengan_server():
     assert 'tileLayer("/api/tile/{z}/{x}/{y}.png"' in js
     assert "tile.openstreetmap.org/{z}" not in js  # tidak ada lagi permintaan tile langsung ke OSM
     assert "openstreetmap.org/copyright" in js  # atribusi wajib (NFR-LEG-01)
+    assert "tombolSumberPeta()" in js.split("export function buatPeta")[1]  # bisa dibuka dari setiap peta
     assert f"const ZOOM_MIN = {t.ZOOM_MIN};" in js
     assert f"const ZOOM_MAKS = {t.ZOOM_MAX};" in js
     angka = [float(a) for a in re.findall(r"-?\d+\.\d+", js.split("const BATAS_TILE")[1].split(";")[0])]
