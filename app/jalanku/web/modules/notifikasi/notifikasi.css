@@ -51,3 +51,70 @@
 .kabar.baru .kabar-pesan {
   font-weight: 600;
 }
+
+/* Simbol jenis perubahan. Belum dibaca = titik biru di sudut simbol + teks tebal (dua isyarat). */
+.kabar-jenis {
+  --nada: var(--warna-netral);
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nada) 12%, var(--warna-permukaan));
+  color: var(--nada);
+}
+
+.kabar-jenis[data-nada="selesai"] {
+  --nada: var(--warna-selesai);
+}
+
+.kabar-jenis[data-nada="rusak"] {
+  --nada: var(--warna-rusak);
+}
+
+.kabar-jenis[data-nada="dikerjakan"] {
+  --nada: var(--warna-dikerjakan);
+}
+
+.kabar-jenis[data-nada="merek"] {
+  --nada: var(--warna-aksen);
+}
+
+.kabar.baru .kabar-jenis::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--warna-permukaan);
+  border-radius: 50%;
+  background: var(--warna-aksen);
+}
+
+.kabar-jenis .ikon {
+  width: 20px;
+  height: 20px;
+}
+
+.kabar-atas {
+  padding-inline: 0;
+}
+
+.kabar-atas > button {
+  padding-inline: 0;
+}
+
+.daftar-kabar .baris-isi {
+  min-width: 0;
+}
+
+.kabar-atas + .bagian {
+  margin-top: 0;
+}
+
+.kabar-atas {
+  justify-content: flex-end;
+}

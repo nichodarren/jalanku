@@ -16,7 +16,6 @@ export function halamanPrivasi() {
       "header",
       { class: "kepala-halaman" },
       el("h1", {}, "Kebijakan privasi"),
-      el("p", {}, "Data apa yang disimpan JalanKu, untuk apa foto laporan dipakai, dan cara menghapus akun."),
     ),
     bagian(
       "Data yang kami simpan",

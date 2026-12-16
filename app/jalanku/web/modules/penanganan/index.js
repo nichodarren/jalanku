@@ -118,7 +118,7 @@ function kartuLaporan(lap, muatUlang) {
     el(
       "p",
       { class: "redup" },
-      `${lap.jumlah_dukungan ? `${angka(lap.jumlah_dukungan)} warga mendukung` : "Belum ada dukungan"} · terverifikasi ${formatTanggal(lap.diverifikasi_pada)}`,
+      `${lap.jumlah_dukungan ? `${angka(lap.jumlah_dukungan)} warga mendukung · ` : ""}${formatTanggal(lap.diverifikasi_pada)}`,
     ),
     aksi,
   );
@@ -162,7 +162,19 @@ async function halamanPetugas(wadah, _param, sesi) {
   const petak = el("div", { class: "petak-status", role: "group", "aria-label": "Saring menurut status" });
   const daftar = el("div", { class: "daftar-petugas", "aria-live": "polite" });
   const kanvas = el("div", { class: "peta peta-petugas", role: "region", "aria-label": "Peta laporan di wilayah instansi Anda" });
-  const keteranganUrut = el("p", { class: "redup bobot-prioritas" }, TEKS_BOBOT);
+  const keteranganUrut = el("p", { class: "redup bobot-prioritas", hidden: true }, TEKS_BOBOT);
+
+  const judulHalaman = el("h1", {}, "Tugas wilayah");
+  if (instansi) {
+    // Nama wilayah hanya pelengkap: bila gagal dimuat, judul umum di atas tetap dipakai.
+    api
+      .get("/api/instansi")
+      .then((semua) => {
+        const milik = semua.find((i) => (i.id ?? i.instansi_id) === instansi);
+        if (milik?.kota) judulHalaman.textContent = `Tugas ${milik.kota}`;
+      })
+      .catch(() => {});
+  }
 
   function gambarPetak() {
     kosongkan(petak);
@@ -202,6 +214,7 @@ async function halamanPetugas(wadah, _param, sesi) {
           "aria-pressed": String(nilai === urut),
           onclick: (e) => {
             urut = nilai;
+            keteranganUrut.hidden = urut !== "prioritas"; // rumus hanya relevan saat diurutkan dengan skor
             for (const b of segmenUrut.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.currentTarget));
             muat();
           },
@@ -215,8 +228,7 @@ async function halamanPetugas(wadah, _param, sesi) {
     el(
       "header",
       { class: "kepala-halaman" },
-      el("h1", {}, "Tugas wilayah"),
-      el("p", {}, instansi ? `Laporan terverifikasi di wilayah ${instansi}.` : "Laporan terverifikasi di wilayah instansi Anda."),
+      judulHalaman,
     ),
     petak,
     el("div", { class: "tata-petugas" }, el("div", { class: "tumpuk" }, el("div", { class: "urutan" }, el("span", { class: "tebal" }, "Urutkan"), segmenUrut), keteranganUrut, daftar), kanvas),
@@ -252,7 +264,7 @@ async function halamanPetugas(wadah, _param, sesi) {
         keadaanKosong({
           ikon: filter ? "list" : "circle-check",
           judul: filter ? "Tidak ada laporan untuk filter ini" : "Belum ada laporan di wilayah Anda",
-          teks: filter ? "Pilih status lain atau Semua." : "Laporan baru muncul di sini setelah terverifikasi AI atau Admin.",
+          teks: filter ? "Pilih status lain atau Semua." : "Laporan baru muncul setelah terverifikasi.",
           tingkat: "h3",
         }),
       );

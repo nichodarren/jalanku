@@ -32,7 +32,7 @@ function barisLaporan(lap) {
       ? el(
           "div",
           { class: "pl-baris-banding" },
-          el("p", { class: "redup" }, "Ditolak AI. Bila menurut Anda jalannya rusak, minta peninjauan sekali."),
+          el("p", { class: "redup" }, "Ditolak AI. Jalannya memang rusak?"),
           tombolBanding(lap.nomor),
         )
       : null,
@@ -54,8 +54,7 @@ export async function halamanSaya(wadah) {
       el(
         "header",
         { class: "kepala-halaman" },
-        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Laporan Saya"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil" }, ikon("camera"), "Lapor"))),
-        el("p", {}, "Status setiap laporan yang Anda kirim."),
+        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Laporan Saya"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil hanya-lebar" }, ikon("camera"), "Lapor"))),
       ),
       isi,
     ),
@@ -72,7 +71,7 @@ export async function halamanSaya(wadah) {
           keadaanKosong({
             ikon: "camera",
             judul: "Belum ada laporan",
-            teks: "Laporan yang Anda kirim akan muncul di sini, lengkap dengan statusnya.",
+            teks: "Foto jalan rusak, kirim, lalu pantau di sini.",
             aksi: el("a", { href: "#/lapor", class: "tombol utama" }, ikon("camera"), "Laporkan jalan rusak"),
           }),
         );

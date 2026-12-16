@@ -3,12 +3,11 @@
 // Diport dari jalanku-v0 app/jalanku/web/js/views/statistik.js (karya Yosua), disesuaikan: field skema
 // StatistikKeluaran, kartu per Sudin (bukan tabel) agar nyaman di 360 px, pilihan periode 7/30/90 hari,
 // label "data uji/simulasi" wajib (BR-04), warna lewat statistik.css (CSP), hanya impor dari /shared/.
-// Desain ulang 15 Des 2026: petak angka utama, bar bersegmen per Sudin (status = warna + ikon di legenda +
-// angka di blok), dan tabel sebagai padanan aksesibel grafik.
+// Desain ulang 16 Des 2026: kartu sorotan, cincin selesai per Sudin, dan tabel untuk rincian tiap status.
 
 import { api } from "/shared/api.js";
-import { LABEL_STATUS, TAMPILAN_STATUS } from "/shared/konstanta.js";
-import { angka, catatan, el, ikon, kosongkan, muatCssModul, tungguDengan } from "/shared/ui.js";
+import { LABEL_STATUS } from "/shared/konstanta.js";
+import { angka, catatan, el, ikon, ikonDuo, kosongkan, muatCssModul, tungguDengan } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/statistik/statistik.css";
 const PERIODE = [7, 30, 90];
@@ -32,60 +31,56 @@ function median(label, jam, n) {
   );
 }
 
-function statusTerurut(item) {
-  const ada = Object.keys(item.jumlah_per_status);
-  return [...URUT_STATUS.filter((s) => ada.includes(s)), ...ada.filter((s) => !URUT_STATUS.includes(s))];
+/** Cincin porsi selesai. Angkanya selalu ditulis juga di sampingnya, jadi cincin disembunyikan dari pembaca layar. */
+function cincin(selesai, total, kelas = "") {
+  const persen = total ? Math.round((selesai / total) * 100) : 0;
+  const elemen = el("div", { class: `cincin ${kelas}`.trim(), "aria-hidden": "true" }, el("span", {}, total ? `${persen}%` : "–"));
+  elemen.style.setProperty("--isi", `${persen}%`);
+  return elemen;
 }
 
-/** Bar bersegmen: satu keseluruhan dibagi bagian. Lebar sebanding jumlah; angka di dalam blok bila muat. */
-function barStatus(item) {
-  const status = statusTerurut(item);
-  const total = status.reduce((a, s) => a + item.jumlah_per_status[s], 0);
-  const porsi = (n) => (total ? Math.round((n / total) * 100) : 0);
-  const nama = status.map((s) => `${LABEL_STATUS[s] || s} ${item.jumlah_per_status[s]} (${porsi(item.jumlah_per_status[s])}%)`).join(", ");
-  if (!total) return el("p", { class: "redup bar-kosong" }, "Belum ada laporan terverifikasi pada periode ini.");
-  const bar = el("div", { class: "bar-status", role: "img", "aria-label": `Sebaran status: ${nama}` });
-  for (const s of status) {
-    const n = item.jumlah_per_status[s];
-    if (!n) continue; // bagian bernilai nol tidak digambar
-    const blok = el(
-      "span",
-      { class: `bar-bagian status-${s.replaceAll("_", "-")}`, title: `${LABEL_STATUS[s] || s}: ${n} (${porsi(n)}%)` },
-      porsi(n) >= 14 ? String(n) : null,
-    );
-    blok.style.setProperty("--porsi", String(n));
-    bar.append(blok);
-  }
-  return bar;
-}
-
-function legenda() {
+function sorotan(selesai, total) {
   return el(
-    "ul",
-    { class: "legenda-status", "aria-label": "Keterangan warna status" },
-    URUT_STATUS.map((s) =>
-      el("li", { class: `status-${s.replaceAll("_", "-")}` }, el("span", { class: "legenda-tanda", "aria-hidden": "true" }, ikon(TAMPILAN_STATUS[s].ikon)), LABEL_STATUS[s]),
-    ),
+    "div",
+    { class: "stat-sorotan" },
+    cincin(selesai, total, "besar"),
+    el("div", {}, el("p", { class: "stat-sorotan-angka" }, angka(selesai), el("small", {}, ` dari ${angka(total)}`)), el("p", {}, "jalan sudah diperbaiki")),
   );
 }
 
-function kartuInstansi(item) {
-  const total = Object.values(item.jumlah_per_status).reduce((a, n) => a + n, 0);
+function petakAngka(namaIkon, label, nilai, keterangan = null) {
   return el(
-    "article",
-    { class: "kartu-stat", "aria-labelledby": `stat-${item.instansi_id}` },
+    "div",
+    { class: "petak" },
+    el("span", { class: "petak-simbol", "aria-hidden": "true" }, ikonDuo(namaIkon)),
+    el("p", { class: "petak-nilai" }, nilai),
+    el("p", { class: "petak-label" }, label),
+    keterangan ? el("p", { class: "petak-catatan" }, keterangan) : null,
+  );
+}
+
+/** Satu baris per Sudin: cincin selesai + kalimat. Rincian status lengkap ada di tabel. */
+function barisInstansi(item) {
+  const total = Object.values(item.jumlah_per_status).reduce((a, n) => a + n, 0);
+  const adaMedian = item.median_jam_dikerjakan !== null || item.median_jam_selesai !== null;
+  const selesai = item.jumlah_per_status.selesai || 0;
+  return el(
+    "li",
+    { class: "stat-baris" },
+    cincin(selesai, total),
     el(
-      "header",
-      { class: "kartu-stat-kepala" },
-      el("h3", { id: `stat-${item.instansi_id}` }, item.nama_pendek),
-      el("span", { class: "redup" }, `${angka(total)} laporan`),
-    ),
-    barStatus(item),
-    el(
-      "dl",
-      { class: "angka-median" },
-      median("Median sampai dikerjakan", item.median_jam_dikerjakan, item.n_dikerjakan),
-      median("Median sampai selesai", item.median_jam_selesai, item.n_selesai),
+      "div",
+      { class: "stat-baris-isi" },
+      el("h3", {}, item.nama_pendek.replace("Sudin Bina Marga ", "")),
+      el("p", { class: "redup" }, total ? `${angka(selesai)} dari ${angka(total)} selesai` : "Belum ada laporan"),
+      adaMedian
+        ? el(
+            "dl",
+            { class: "angka-median" },
+            median("Median sampai dikerjakan", item.median_jam_dikerjakan, item.n_dikerjakan),
+            median("Median sampai selesai", item.median_jam_selesai, item.n_selesai),
+          )
+        : null,
     ),
   );
 }
@@ -132,19 +127,17 @@ function bagianA3(m) {
   return el(
     "section",
     { class: "bagian", "aria-labelledby": "judul-a3" },
-    el("h2", { class: "judul-bagian", id: "judul-a3" }, "Apakah warga kembali mengecek laporannya?"),
+    el("h2", { class: "judul-bagian", id: "judul-a3" }, "Keterlibatan warga"),
     el(
       "div",
       { class: "petak-angka" },
-      el("div", { class: "petak" }, el("p", { class: "petak-label" }, "Status dibuka lagi oleh pelapornya"), el("p", { class: "petak-nilai" }, nilai(m.persen_dibuka_pelapor, "%"))),
-      el("div", { class: "petak" }, el("p", { class: "petak-label" }, "Rata-rata dukungan per laporan"), el("p", { class: "petak-nilai" }, nilai(m.rata_dukungan, ""))),
+      el("div", { class: "petak" }, el("p", { class: "petak-label" }, "Pelapor cek ulang"), el("p", { class: "petak-nilai" }, nilai(m.persen_dibuka_pelapor, "%"))),
+      el("div", { class: "petak" }, el("p", { class: "petak-label" }, "Dukungan per laporan"), el("p", { class: "petak-nilai" }, nilai(m.rata_dukungan, ""))),
     ),
     el(
       "p",
       { class: "grup-catatan" },
-      m.persen_dibuka_pelapor === null
-        ? `Butuh minimal ${N_MINIMUM} laporan untuk dihitung (baru ${m.n_laporan}). Dicatat tanpa identitas pengguna.`
-        : `Dari ${m.n_laporan} laporan dalam periode ini. Dicatat tanpa identitas pengguna.`,
+      `Dari ${m.n_laporan} laporan.`,
     ),
   );
 }
@@ -153,8 +146,9 @@ async function halamanStatistik(wadah) {
   await muatCssModul(CSS_MODUL);
   let hari = 30;
   const label = el("div", { role: "note" });
+  const utama = el("div", {});
   const ringkas = el("div", { class: "petak-angka" });
-  const daftar = el("div", { class: "daftar-stat kisi", "aria-live": "polite" });
+  const daftar = el("div", { class: "daftar-stat", "aria-live": "polite" });
   const sisanya = el("div", { class: "tumpuk lega" });
 
   const chip = (nilai) =>
@@ -178,13 +172,13 @@ async function halamanStatistik(wadah) {
     el(
       "header",
       { class: "kepala-halaman" },
-      el("h1", {}, "Statistik per Sudin"),
-      el("p", {}, `Seberapa cepat laporan ditangani tiap Suku Dinas Bina Marga. Waktu dihitung sejak laporan terverifikasi; median hanya tampil bila ada minimal ${N_MINIMUM} laporan.`),
+      el("h1", {}, "Statistik"),
     ),
     el("div", { class: "segmen stat-periode", role: "group", "aria-label": "Periode" }, PERIODE.map(chip)),
-    label,
+    utama,
     ringkas,
-    el("section", { class: "bagian" }, el("div", { class: "kepala-bagian" }, el("h2", { class: "judul-bagian" }, "Per Sudin"), legenda()), daftar),
+    label,
+    el("section", { class: "bagian" }, el("h2", { class: "judul-bagian" }, "Per Sudin"), daftar),
     sisanya,
   );
 
@@ -198,6 +192,7 @@ async function halamanStatistik(wadah) {
     } catch (galat) {
       if (ke !== permintaan) return;
       kosongkan(daftar);
+      kosongkan(utama);
       kosongkan(ringkas);
       daftar.append(catatan("galat", el("p", {}, `Statistik gagal dimuat: ${galat.message}`)));
       return;
@@ -205,34 +200,27 @@ async function halamanStatistik(wadah) {
     if (ke !== permintaan) return;
     kosongkan(label);
     if (data.label_simulasi) {
-      label.append(catatan("peringatan", el("p", {}, "Data uji/simulasi: petugas pemerintah diperankan tim proyek, bukan kinerja nyata instansi.")));
+      label.append(el("p", { class: "redup stat-simulasi" }, "Data uji/simulasi, bukan kinerja nyata instansi."));
     }
     const total = data.instansi.reduce((a, i) => a + Object.values(i.jumlah_per_status).reduce((x, n) => x + n, 0), 0);
     const selesai = data.instansi.reduce((a, i) => a + (i.jumlah_per_status.selesai || 0), 0);
     const ai = data.persen_diputuskan_ai;
+    kosongkan(utama);
+    utama.append(sorotan(selesai, total));
     kosongkan(ringkas);
     ringkas.append(
-      el("div", { class: "petak" }, el("p", { class: "petak-label" }, `Laporan terverifikasi, ${data.periode_hari} hari`), el("p", { class: "petak-nilai" }, angka(total))),
-      el("div", { class: "petak" }, el("p", { class: "petak-label" }, "Sudah diperbaiki"), el("p", { class: "petak-nilai" }, angka(selesai))),
-      el(
-        "div",
-        { class: "petak lebar" },
-        el("p", { class: "petak-label" }, "Diputuskan otomatis oleh AI"),
-        el("p", { class: "petak-nilai" }, ai === null ? "–" : `${angka(ai)}%`),
-        el(
-          "p",
-          { class: "petak-catatan" },
-          ai === null
-            ? "Belum ada laporan baru pada periode ini."
-            : "Laporan yang langsung diterima atau ditolak tanpa Admin. Ini bukan ukuran ketepatan model.",
-        ),
+      petakAngka(
+        "sparkles",
+        "Diputuskan AI tanpa Admin",
+        ai === null ? "–" : `${angka(ai)}%`,
       ),
     );
     kosongkan(daftar);
-    for (const item of data.instansi) daftar.append(kartuInstansi(item));
+    daftar.append(el("ul", { class: "grup stat-daftar" }, data.instansi.map(barisInstansi)));
     kosongkan(sisanya);
     if (data.instansi.length) sisanya.append(tabel(data));
-    if (data.metrik_a3) sisanya.append(bagianA3(data.metrik_a3));
+    if (data.instansi.length) sisanya.append(el("p", { class: "grup-catatan" }, `Median waktu tampil mulai ${N_MINIMUM} laporan. Porsi AI bukan ukuran ketepatan model.`));
+    if (data.metrik_a3 && data.metrik_a3.persen_dibuka_pelapor !== null) sisanya.append(bagianA3(data.metrik_a3));
   }
   await muat();
 }

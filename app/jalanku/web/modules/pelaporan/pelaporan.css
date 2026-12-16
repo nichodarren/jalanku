@@ -55,7 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ruang-4);
-  min-height: calc(100dvh - var(--aman-atas) - var(--aman-bawah) - 112px);
+  min-height: calc(100dvh - var(--aman-atas) - var(--aman-bawah) - 84px);
 }
 
 .alur-langkah > .alur-aksi {
@@ -117,7 +117,7 @@
   height: 56px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--warna-kurang-baik) 18%, var(--warna-permukaan));
   color: var(--warna-kurang-baik-teks);
 }
@@ -397,7 +397,7 @@
   display: grid;
   gap: var(--ruang-2);
   padding: var(--ruang-3);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--warna-latar);
 }
 
@@ -425,7 +425,7 @@
 .pl-foto-mini {
   width: 64px;
   height: 64px;
-  border-radius: 10px;
+  border-radius: 12px;
   object-fit: cover;
   background: var(--warna-isi);
 }
@@ -578,4 +578,201 @@
   .pin-tengah.angkat .pin-kepala {
     transform: rotate(-45deg);
   }
+}
+
+/* --- Kemajuan: tiga ruas, selalu didampingi teks "Langkah N dari 3" --- */
+.alur-kepala {
+  margin-bottom: var(--ruang-4);
+}
+
+.alur-kemajuan-teks {
+  color: var(--warna-teks);
+}
+
+.alur-ruas {
+  width: min(100%, 180px);
+}
+
+.alur-ruas span {
+  height: 6px;
+}
+
+.alur-ruas span.isi {
+  background: var(--warna-pada-merek);
+}
+
+/* --- Panduan memotret --- */
+.pl-bidik {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.pl-bidik img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.pl-pilih-foto .besar {
+  min-height: 60px;
+  line-height: 1.2;
+}
+
+.pl-tips ul {
+  gap: var(--ruang-3);
+  padding: 0 var(--ruang-4) var(--ruang-4);
+  list-style: none;
+}
+
+.pl-tips li {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  color: var(--warna-teks);
+  font-size: var(--teks-kecil);
+  line-height: 1.4;
+}
+
+.pl-tips li img {
+  flex: none;
+}
+
+.pl-daftar-foto {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pl-mini {
+  padding-left: calc(var(--ruang-4) + 40px + var(--ruang-3));
+}
+
+.alur-langkah > h2,
+.alur-selesai-isi > h2,
+.kartu.pl-awas > h2 {
+  margin-bottom: 0;
+  font-size: var(--teks-judul-besar);
+  font-weight: 700;
+}
+
+/* --- Ilustrasi: panduan keselamatan dan layar berhasil --- */
+.kartu.pl-awas {
+  margin-top: 0;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.pl-awas-gambar {
+  justify-self: stretch;
+  margin: 0 calc(-1 * var(--ruang-5));
+  padding: var(--ruang-4) var(--ruang-4) var(--ruang-2);
+  background: color-mix(in srgb, var(--warna-aksen) 6%, var(--warna-permukaan));
+}
+
+.pl-awas-gambar img,
+.pl-rayakan img {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.pl-rayakan {
+  width: 100%;
+}
+
+/* Aksi menempel di bidang putih sendiri: isi yang digulir tidak lagi terbaca di balik teksnya */
+.alur-aksi {
+  border-top: 1px solid var(--warna-garis);
+  background: var(--warna-permukaan);
+}
+
+/* --- Kepala alur: bar navy seperti halaman turunan lain, kemajuan di bawah judul --- */
+.alur-kepala {
+  grid-template-columns: 48px 1fr 48px;
+  margin: calc(-1 * (var(--aman-atas) + var(--ruang-5))) calc(-1 * var(--ruang-4)) var(--ruang-5);
+  padding: calc(var(--aman-atas) + var(--ruang-2)) var(--ruang-2) var(--ruang-3);
+  background: var(--warna-kepala);
+}
+
+.alur-kepala .tombol-bulat {
+  background: transparent;
+  color: var(--warna-pada-merek);
+  box-shadow: none;
+}
+
+.alur-kemajuan-teks {
+  color: var(--warna-pada-merek);
+}
+
+.alur-ruas span {
+  height: 4px;
+  background: rgb(38 50 56 / 0.2);
+}
+
+.pl-bidik {
+  border-radius: 12px;
+}
+
+@media (min-width: 900px) {
+  .alur-kepala {
+    margin-top: 0;
+    border-radius: 12px;
+  }
+}
+
+.alur-judul {
+  text-align: center;
+}
+
+.pl-ringkasan .petak-ikon {
+  align-self: flex-start;
+}
+
+.pl-gps,
+.pl-gps:hover {
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--warna-permukaan);
+}
+
+.pl-awas-gambar {
+  background: linear-gradient(180deg, var(--warna-krim), var(--warna-mint));
+}
+
+/* Tips memotret: tiga gambar dengan keterangan dua kata */
+.pl-tips {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ruang-3);
+  margin: var(--ruang-3) 0 0;
+  padding: 0;
+}
+
+.pl-tips[hidden] {
+  display: none;
+}
+
+.pl-tips li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--ruang-2);
+  font-size: var(--teks-mini);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.pl-tips img {
+  width: 56px;
+  height: 56px;
+}
+
+.pl-rayakan {
+  padding-top: var(--ruang-5);
+  border-radius: 20px;
+  background: radial-gradient(closest-side, var(--warna-krim), transparent);
 }
