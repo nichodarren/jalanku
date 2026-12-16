@@ -94,7 +94,6 @@ Known limitations:
 
 - **No public deployment yet.** The app runs locally or in the production container built from `app/Dockerfile`, which CI smoke-tests on every pull request.
 - **The image model has not been evaluated on real Jakarta street photos yet.** Its metrics come from the prototype's dataset, so automatic decisions are triage, not ground truth; uncertain photos always go to a human moderator.
-- **The privacy policy text is not in the app yet.** Sign-up asks users to accept a privacy policy, but the policy itself still has to be written and linked from the form.
 
 ## Contributing · Security · Conduct
 
