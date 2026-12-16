@@ -3,7 +3,7 @@
 // sudah masuk = kartu profil + daftar berkelompok (Laporan Saya, alat Admin, Tentang, Keluar, Hapus akun).
 // Isian memakai autocomplete dan boleh ditempel (WCAG 3.3.8); kata sandi bisa ditampilkan.
 import { api } from "/shared/api.js";
-import { bukaLembar, catatan, el, ikon, ikonDuo, konfirmasi, kosongkan, muatCssModul, tandaiSibuk, umumkan } from "/shared/ui.js";
+import { bukaLembar, catatan, el, ikon, konfirmasi, kosongkan, muatCssModul, tandaiSibuk, umumkan } from "/shared/ui.js";
 import { halamanPrivasi } from "/modules/akun/privasi.js";
 
 const CSS_MODUL = "/modules/akun/akun.css";
@@ -243,7 +243,7 @@ function barisTautan(href, namaIkon, judul, { nada = null, ket = null } = {}) {
     el(
       "a",
       { class: "baris", href },
-      el("span", { class: "petak-ikon", "data-nada": nada }, ikonDuo(namaIkon)),
+      el("span", { class: "petak-ikon", "data-nada": nada }, ikon(namaIkon)),
       el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul), ket ? el("span", { class: "baris-ket" }, ket) : null),
       ikon("chevron-right", { kelas: "chevron" }),
     ),
@@ -257,7 +257,7 @@ function barisTombol(namaIkon, judul, onclick, { nada = "netral" } = {}) {
     el(
       "button",
       { type: "button", class: "baris", onclick },
-      el("span", { class: "petak-ikon", "data-nada": nada }, ikonDuo(namaIkon)),
+      el("span", { class: "petak-ikon", "data-nada": nada }, ikon(namaIkon)),
       el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul)),
       ikon("chevron-right", { kelas: "chevron" }),
     ),

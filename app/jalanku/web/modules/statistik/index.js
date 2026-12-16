@@ -7,7 +7,7 @@
 
 import { api } from "/shared/api.js";
 import { LABEL_STATUS } from "/shared/konstanta.js";
-import { angka, catatan, el, ikon, ikonDuo, kosongkan, muatCssModul, tungguDengan } from "/shared/ui.js";
+import { angka, catatan, el, ikon, kosongkan, muatCssModul, tungguDengan } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/statistik/statistik.css";
 const PERIODE = [7, 30, 90];
@@ -52,7 +52,7 @@ function petakAngka(namaIkon, label, nilai, keterangan = null) {
   return el(
     "div",
     { class: "petak" },
-    el("span", { class: "petak-simbol", "aria-hidden": "true" }, ikonDuo(namaIkon)),
+    el("span", { class: "petak-simbol", "aria-hidden": "true" }, ikon(namaIkon)),
     el("p", { class: "petak-nilai" }, nilai),
     el("p", { class: "petak-label" }, label),
     keterangan ? el("p", { class: "petak-catatan" }, keterangan) : null,

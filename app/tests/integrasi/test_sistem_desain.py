@@ -158,7 +158,7 @@ def test_kaca_terbaca_pada_kasus_terburuk(tema, terburuk):
     ("isian", "depan"),
     [
         ("--warna-merek", "--warna-pada-merek"),
-        ("--warna-hijau", "--warna-permukaan"),
+        ("--isi-netral", "--warna-permukaan"),
         ("--isi-rusak", "--warna-permukaan"),
         ("--isi-kurang-baik", "--warna-teks"),
         ("--isi-dikerjakan", "--warna-permukaan"),

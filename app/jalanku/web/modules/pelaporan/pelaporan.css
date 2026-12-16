@@ -738,7 +738,7 @@
 }
 
 .pl-awas-gambar {
-  background: linear-gradient(180deg, var(--warna-krim), var(--warna-mint));
+  background: var(--ilus-ubin);
 }
 
 /* Tips memotret: tiga gambar dengan keterangan dua kata */
@@ -774,5 +774,5 @@
 .pl-rayakan {
   padding-top: var(--ruang-5);
   border-radius: 20px;
-  background: radial-gradient(closest-side, var(--warna-krim), transparent);
+  background: radial-gradient(closest-side, var(--ilus-ubin), transparent);
 }

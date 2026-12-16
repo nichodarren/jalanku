@@ -15,7 +15,6 @@ import {
   el,
   formatTanggal,
   ikon,
-  ikonDuo,
   keadaanKosong,
   kosongkan,
   lencanaSimulasi,
@@ -274,7 +273,7 @@ function halamanPeta(mode) {
         "ul",
         { class: "deret-geser", "aria-label": aktif ? "Laporan terparah" : "Perbaikan terbaru" },
         urutParah().slice(0, 6).map(kartu),
-        el("li", {}, el("a", { class: "kartu-geser kartu-statistik", href: "#/statistik" }, ikonDuo("chart-column"), el("strong", {}, "Lihat statistik"))),
+        el("li", {}, el("a", { class: "kartu-geser kartu-statistik", href: "#/statistik" }, ikon("chart-column"), el("strong", {}, "Lihat statistik"))),
       );
     }
 

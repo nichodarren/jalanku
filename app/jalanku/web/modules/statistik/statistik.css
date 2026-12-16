@@ -380,7 +380,7 @@
   padding: var(--ruang-5);
   overflow: hidden;
   border-radius: 20px;
-  background: radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.28) 0 70px, transparent 71px), radial-gradient(circle at 88% 120%, rgb(255 255 255 / 0.14) 0 90px, transparent 91px), var(--gradasi-hijau);
+  background: radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.28) 0 70px, transparent 71px), radial-gradient(circle at 88% 120%, rgb(255 255 255 / 0.14) 0 90px, transparent 91px), var(--gradasi-aspal);
   color: #ffffff;
   font-size: 1.1875rem;
   font-weight: 700;

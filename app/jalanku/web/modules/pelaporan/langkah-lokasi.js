@@ -6,7 +6,7 @@
 
 import { api } from "/shared/api.js";
 import { buatPeta, kurangiGerak } from "/shared/peta-dasar.js";
-import { catatan, el, ikon, ikonDuo, kosongkan, lencanaStatus, lencanaTingkat } from "/shared/ui.js";
+import { catatan, el, ikon, kosongkan, lencanaStatus, lencanaTingkat } from "/shared/ui.js";
 
 const ZOOM_TITIK = 18;
 
@@ -172,7 +172,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
         el(
           "div",
           { class: "baris" },
-          el("span", { class: "petak-ikon" }, ikonDuo("map-pin")),
+          el("span", { class: "petak-ikon" }, ikon("map-pin")),
           el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, `Kec. ${l.kecamatan}, ${l.kota}`), el("span", { class: "baris-ket" }, `Diteruskan ke ${l.instansi.nama_pendek}`)),
         ),
       ),

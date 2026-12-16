@@ -7,7 +7,7 @@
 // dan layar akhir yang dirancang (peak-end): nomor laporan + apa yang terjadi selanjutnya.
 
 import { api } from "/shared/api.js";
-import { catatan, el, getar, ikon, ikonDuo, keadaanKosong, konfirmasi, kosongkan, lencanaStatus, lencanaTingkat, tandaiSibuk } from "/shared/ui.js";
+import { catatan, el, getar, ikon, keadaanKosong, konfirmasi, kosongkan, lencanaStatus, lencanaTingkat, tandaiSibuk } from "/shared/ui.js";
 import { muatCss, tombolBanding } from "./bantu.js";
 import { langkahFoto } from "./langkah-foto.js";
 import { langkahLokasi } from "./langkah-lokasi.js";
@@ -185,7 +185,7 @@ function formulir(wadah, ulangi) {
     return el(
       "div",
       { class: "baris" },
-      el("span", { class: "petak-ikon" }, ikonDuo(namaIkon)),
+      el("span", { class: "petak-ikon" }, ikon(namaIkon)),
       el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judulBaris), ket ? el("span", { class: "baris-ket" }, ket) : null),
       ubah ? el("button", { type: "button", class: "polos kecil", onclick: ubah, "aria-label": `Ubah ${judulBaris.toLowerCase()}` }, "Ubah") : null,
     );

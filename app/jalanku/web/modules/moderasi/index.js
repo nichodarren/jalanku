@@ -17,7 +17,7 @@ import {
   catatan,
   el,
   formatWaktu,
-  ikon, ikonDuo,
+  ikon,
   keadaanKosong,
   kosongkan,
   muatCssModul,
@@ -284,7 +284,7 @@ function barisAlat(namaIkon, judul, onclick) {
   return el(
     "button",
     { type: "button", class: "baris", onclick },
-    el("span", { class: "petak-ikon", "data-nada": "netral" }, ikonDuo(namaIkon)),
+    el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon(namaIkon)),
     el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul)),
     ikon("chevron-right", { kelas: "chevron" }),
   );

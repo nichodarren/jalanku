@@ -10,7 +10,7 @@
 // Tujuan lain (Riwayat, Kanal instansi, Laporan Saya untuk staf) dicapai dari Peta atau halaman Akun.
 
 import { api, waktuDataTerakhir } from "/shared/api.js";
-import { el, formatJam, ikon, ikonDuo, keadaanKosong, kosongkan, tutupSemuaLembar, umumkan } from "/shared/ui.js";
+import { el, formatJam, ikon, keadaanKosong, kosongkan, tutupSemuaLembar, umumkan } from "/shared/ui.js";
 
 import * as akun from "/modules/akun/index.js";
 import * as pelaporan from "/modules/pelaporan/index.js";
@@ -154,7 +154,8 @@ function tautanTab(jalur, aktif) {
   return el(
     "a",
     { href: jalur, "data-tab": jalur, "aria-current": jalur === aktif ? "page" : null },
-    jalur === aktif ? ikonDuo(t.ikon) : ikon(t.ikon),
+    // Pil di belakang ikon (aspal + ikon kuning; di mode gelap kuning + ikon aspal) menandai tab aktif.
+    el("span", { class: "pil-tab", "aria-hidden": "true" }, ikon(t.ikon)),
     el("span", {}, label),
   );
 }
@@ -251,7 +252,7 @@ function catatPerjalanan(hash) {
 function halamanKhusus(wadah, { judul, ikonNama, teks, aksi }) {
   wadah.append(
     el("h1", { class: "sr-only" }, judul),
-    keadaanKosong({ ikon: ikonNama, judul, teks, aksi, tingkat: "p" }),
+    keadaanKosong({ ikon: ikonNama, ilustrasi: null, judul, teks, aksi, tingkat: "p" }),
   );
 }
 
@@ -277,7 +278,7 @@ async function tampilkan(arah = "maju") {
       judul: "Halaman tidak ditemukan",
       ikonNama: "map-pin",
       teks: "Tautannya keliru atau halamannya sudah dipindah.",
-      aksi: el("a", { href: RUTE_AWAL, class: "tombol utama" }, "Kembali ke peta"),
+      aksi: el("a", { href: RUTE_AWAL, class: "tombol utama" }, "Kembali ke Beranda"),
     });
   } else if (!bolehLihat(hasil.r)) {
     document.title = `${hasil.r.judul} · JalanKu`;
@@ -287,7 +288,7 @@ async function tampilkan(arah = "maju") {
       teks: sesi.pengguna
         ? "Akun Anda tidak punya akses ke halaman ini."
         : "Peta dan statistik bisa dilihat tanpa akun.",
-      aksi: sesi.pengguna ? el("a", { href: RUTE_AWAL, class: "tombol" }, "Kembali ke peta") : el("a", { href: "#/masuk", class: "tombol utama" }, "Masuk"),
+      aksi: sesi.pengguna ? el("a", { href: RUTE_AWAL, class: "tombol" }, "Kembali ke Beranda") : el("a", { href: "#/masuk", class: "tombol utama" }, "Masuk"),
     });
   } else {
     document.title = `${hasil.r.judul} · JalanKu`;
@@ -297,6 +298,7 @@ async function tampilkan(arah = "maju") {
       wadah.append(
         keadaanKosong({
           ikon: "circle-alert",
+          ilustrasi: null,
           judul: "Halaman gagal dimuat",
           teks: galat?.message || String(galat),
           aksi: el("button", { type: "button", class: "utama", onclick: () => tampilkan() }, ikon("refresh-cw"), "Coba lagi"),

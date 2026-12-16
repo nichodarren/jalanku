@@ -2,7 +2,7 @@
 // Naikkan VERSI setiap kali daftar berkas inti berubah.
 // Strategi: jaringan dulu supaya kode terbaru selalu dipakai saat online; salinan terakhir setiap berkas
 // statis disimpan, jadi tampilan tetap terbuka saat sinyal hilang (data API tidak di-cache).
-const VERSI = "jalanku-v1.1.0";
+const VERSI = "jalanku-v2.0.0";
 const INTI = [
   "/",
   "/index.html",
@@ -23,8 +23,11 @@ const INTI = [
   "/vendor/leaflet/leaflet.css",
   "/vendor/markercluster/leaflet.markercluster.js",
   "/vendor/markercluster/MarkerCluster.css",
+  "/shared/ilustrasi.js",
   "/ikon/ikon.svg",
-  "/ikon/duo.svg",
+  "/ikon/favicon.svg",
+  "/ikon/ilustrasi/beranda-terang.svg",
+  "/ikon/ilustrasi/beranda-gelap.svg",
 ];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSI).then((c) => c.addAll(INTI))));

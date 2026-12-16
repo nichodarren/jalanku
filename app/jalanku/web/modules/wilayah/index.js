@@ -2,7 +2,7 @@
 // Kontrak: GET /api/instansi -> InstansiKeluaran[]; PATCH /api/admin/instansi/{id} {kanal_nama, kanal_url}.
 // Satu form per instansi. Label membungkus input (tanpa id ganda), DOM lewat el() tanpa innerHTML (CSP).
 import { api } from "/shared/api.js";
-import { catatan, el, ikon, ikonDuo, kosongkan, tandaiSibuk } from "/shared/ui.js";
+import { catatan, el, ikon, kosongkan, tandaiSibuk } from "/shared/ui.js";
 
 // Pemeriksaan di browser hanya membantu; server tetap menolak tautan selain http/https (400).
 const POLA_URL = "https?://\\S+";
@@ -27,7 +27,7 @@ function formInstansi(instansi) {
     el(
       "div",
       { class: "baris instansi-kepala" },
-      el("span", { class: "petak-ikon", "data-nada": "netral" }, ikonDuo("building-2")),
+      el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
       el("span", { class: "baris-isi" }, el("h2", { class: "baris-judul" }, instansi.nama_pendek), el("span", { class: "baris-ket" }, instansi.kota ?? "Semua wilayah (Dinas provinsi)")),
     ),
     isian("Nama kanal", { name: "kanal_nama", maxlength: 120, value: instansi.kanal_nama }),

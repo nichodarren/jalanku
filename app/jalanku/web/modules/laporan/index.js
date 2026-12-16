@@ -17,7 +17,7 @@ import {
   formatTanggal,
   formatWaktu,
   getar,
-  ikon, ikonDuo,
+  ikon,
   keadaanKosong,
   kosongkan,
   lencanaSimulasi,
@@ -248,7 +248,7 @@ function bagianLokasi(d, instansi) {
           el(
             "a",
             { class: "baris", href: tujuan, target: "_blank", rel: "noopener noreferrer" },
-            el("span", { class: "petak-ikon" }, ikonDuo("navigation")),
+            el("span", { class: "petak-ikon" }, ikon("navigation")),
             el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Petunjuk arah")),
             ikon("arrow-up-right", { kelas: "chevron" }),
           ),
@@ -259,7 +259,7 @@ function bagianLokasi(d, instansi) {
           el(
             "div",
             { class: "baris" },
-            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikonDuo("building-2")),
+            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
             el(
               "span",
               { class: "baris-isi" },
@@ -275,7 +275,7 @@ function bagianLokasi(d, instansi) {
               el(
                 "a",
                 { class: "baris", href: instansi.kanal_url, target: "_blank", rel: "noopener noreferrer" },
-                el("span", { class: "petak-ikon" }, ikonDuo("landmark")),
+                el("span", { class: "petak-ikon" }, ikon("landmark")),
                 el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, instansi.kanal_nama), el("span", { class: "baris-ket" }, "Kanal resmi instansi")),
                 ikon("arrow-up-right", { kelas: "chevron" }),
               ),

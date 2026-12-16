@@ -5,7 +5,7 @@
 // lewat event "jalanku:kabar-berubah".
 
 import { api } from "/shared/api.js";
-import { catatan, el, formatWaktu, ikon, ikonDuo, keadaanKosong, kosongkan, muatCssModul, tandaiSibuk, tungguDengan, umumkan, waktuRelatif } from "/shared/ui.js";
+import { catatan, el, formatWaktu, ikon, keadaanKosong, kosongkan, muatCssModul, tandaiSibuk, tungguDengan, umumkan, waktuRelatif } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/notifikasi/notifikasi.css";
 
@@ -70,7 +70,7 @@ function sakelar(awal) {
     el(
       "label",
       { class: "baris kabar-sakelar", for: "kabar-aktif" },
-      el("span", { class: "petak-ikon" }, ikonDuo("bell")),
+      el("span", { class: "petak-ikon" }, ikon("bell")),
       el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Kabari saya saat status berubah")),
       kotak,
     ),
