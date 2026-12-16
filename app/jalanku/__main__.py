@@ -89,10 +89,14 @@ def _pulihkan(arsip: str) -> int:
                 return 1
             zip_backup.extractall(sementara)
             snapshot = Path(sementara) / "jalanku.db"
-            with closing(sqlite3.connect(snapshot)) as kon:
-                if kon.execute("PRAGMA integrity_check").fetchone() != ("ok",):
-                    print("Basis data di arsip rusak.", file=sys.stderr)
-                    return 1
+            # SQLite menganggap berkas kosong atau 1 byte sebagai basis data baru yang sah, jadi cek header dulu.
+            utuh = snapshot.read_bytes()[:16] == b"SQLite format 3\0"
+            if utuh:
+                with closing(sqlite3.connect(snapshot)) as kon:
+                    utuh = kon.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            if not utuh:
+                print("Basis data di arsip rusak.", file=sys.stderr)
+                return 1
             cfg.folder_berkas.mkdir(exist_ok=True)
             foto = [n for n in nama if n != "jalanku.db"]
             for n in foto:

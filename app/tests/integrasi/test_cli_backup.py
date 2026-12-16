@@ -87,7 +87,14 @@ def test_pulihkan_tidak_menimpa_data_yang_ada(capsys):
 
 
 @pytest.mark.parametrize(
-    "isi", [{"lain.txt": "x"}, {"jalanku.db": "x", "berkas/../../jahat.jpg": "x"}, {"jalanku.db": "x"}]
+    "isi",
+    [
+        {"lain.txt": "x"},
+        {"jalanku.db": "x", "berkas/../../jahat.jpg": "x"},
+        {"jalanku.db": "x"},
+        {"jalanku.db": ""},
+        {"jalanku.db": "bukan basis data" * 100},
+    ],
 )
 def test_pulihkan_menolak_arsip_asing_atau_rusak(tmp_path, monkeypatch, isi):
     arsip = tmp_path / "asing.zip"
