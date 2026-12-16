@@ -141,7 +141,7 @@
   align-items: flex-start;
   margin-bottom: var(--ruang-4);
   padding: var(--ruang-3) 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--warna-bahaya) 10%, var(--warna-permukaan));
 }
 
@@ -304,4 +304,10 @@
   .detail > .bagian {
     margin-top: var(--ruang-2);
   }
+}
+
+.detail-angka dd {
+  flex: none;
+  font-size: var(--teks-kecil);
+  white-space: nowrap;
 }

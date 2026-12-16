@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17a4cc"/><stop offset="1" stop-color="#0a5d7c"/></linearGradient><linearGradient id="j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#l)"/><path d="M28.2 17h7.6L51 56H13z" fill="url(#j)"/><path d="M32 22v4.5M32 32v6.5M32 44.5v8" stroke="#0a6b8c" stroke-width="2.6" stroke-linecap="round"/><path d="M46 8.5c-4.7 0-8.5 3.6-8.5 8.1 0 5.9 8.5 13 8.5 13s8.5-7.1 8.5-13c0-4.5-3.8-8.1-8.5-8.1z" fill="#ff9f0a" stroke="#fff" stroke-width="1.6"/><circle cx="46" cy="16.6" r="3.1" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="ye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFCB2E"/><stop offset="1" stop-color="#F2A900"/></linearGradient>
+<linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B4856"/><stop offset="1" stop-color="#18212A"/></linearGradient>
+<linearGradient id="re" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A4F"/><stop offset="1" stop-color="#D9201A"/></linearGradient>
+<linearGradient id="we" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EDF1"/></linearGradient>
+<filter id="se" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".28"/></filter>
+<clipPath id="ke"><rect width="512" height="512" rx="116"/></clipPath></defs><g clip-path="url(#ke)"><rect width="512" height="512" fill="url(#ye)"/><path d="M190 96h132l150 416H40z" fill="url(#ce)"/>
+<path d="M256 118v42M256 420v70" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+<g transform="translate(256 356) scale(1.25)"><path d="M-104 4 -78 -34 -40 -30 -14 -48 26 -36 62 -42 104 -6 82 26 44 24 14 44 -30 32 -70 36Z" fill="#8A96A3"/><path d="M-84 6 -64 -20 -34 -18 -10 -34 24 -24 56 -28 84 -2 66 16 38 12 10 30 -26 18 -58 22Z" fill="#0D1318"/></g>
+<g filter="url(#se)"><path d="M256 44c-72 0-128 55-128 124 0 88 128 182 128 182s128-94 128-182c0-69-56-124-128-124z" fill="url(#re)"/>
+<path d="M256 98v76" stroke="#fff" stroke-width="36" stroke-linecap="round"/><circle cx="256" cy="226" r="21" fill="#fff"/></g></g></svg>

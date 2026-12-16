@@ -9,70 +9,124 @@
 
 /* ============================== 1. Token ============================== */
 
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/vendor/jakarta/pjs-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/vendor/jakarta/pjs-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/vendor/jakarta/pjs-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/vendor/jakarta/pjs-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/vendor/jakarta/pjs-800.woff2") format("woff2");
+}
+
 :root {
+  --warna-kepala: #ffc928;
+  --warna-mint: #e1f7ef;
+  --warna-krim: #fff4d1;
+  --warna-hijau: #00a878;
+  --gradasi-merek: linear-gradient(135deg, #ffe07a 0%, #ffc928 48%, #ffae1a 100%);
+  --gradasi-hijau: linear-gradient(135deg, #00b885 0%, #007f5c 100%);
+  --gradasi-biru: linear-gradient(135deg, #3a94ff 0%, #1a56c4 100%);
+  --cahaya-merek: 0 6px 16px rgb(255 174 26 / 0.38);
+
+  /* Isian status persis dari palet produk: penanda peta, keping ikon di lencana, bar statistik.
+     Hanya untuk ikon dan angka besar (>= 3:1); teks kecil memakai --warna-rusak dst. yang lebih tua. */
+  --isi-rusak: #e53945;
+  --isi-kurang-baik: #f59e0b;
+  --isi-dikerjakan: #3182f6;
+  --isi-selesai: #16a36a;
+  --warna-merek: #ffc928;
+  --warna-merek-tekan: #f5b400;
+  --warna-pada-merek: #263238;
+
   color-scheme: light;
 
   /* Permukaan & teks (Apple: systemGroupedBackground, secondarySystemGroupedBackground, label) */
-  --warna-latar: #f2f2f7;
+  --warna-latar: #f8faf9;
   --warna-permukaan: #ffffff;
   --warna-permukaan-tinggi: #ffffff;
-  --warna-isi: rgb(118 118 128 / 0.12);
-  --warna-isi-tekan: rgb(118 118 128 / 0.22);
+  --warna-isi: rgb(38 50 56 / 0.08);
+  --warna-isi-tekan: rgb(38 50 56 / 0.15);
   --warna-segmen-pilih: #ffffff;
-  --warna-teks: #1c1c1e;
-  --warna-teks-redup: #636366;
+  --warna-teks: #263238;
+  --warna-teks-redup: #546670;
   --warna-teks-samar: #8e8e93; /* hanya hiasan & keadaan nonaktif (tidak wajib 4,5:1) */
-  --warna-garis: rgb(60 60 67 / 0.17); /* pemisah tipis, hiasan */
-  --warna-garis-kontrol: #7c7c80; /* batas isian & kotak centang, ≥ 3:1 */
+  --warna-garis: rgb(38 50 56 / 0.12); /* pemisah tipis, hiasan */
+  --warna-garis-kontrol: #6b7280; /* batas isian & kotak centang, ≥ 3:1 */
 
-  /* Aksen merek: teal JalanKu, satu-satunya warna untuk aksi & tautan */
-  --warna-aksen: #0a6b8c;
-  --warna-aksen-tekan: #085a75;
+  /* Hijau tua: tautan, aksi sekunder, pilihan aktif. Aksi utama memakai --warna-merek dengan huruf besar tebal. */
+  --warna-aksen: #00734f;
+  --warna-aksen-tekan: #005c40;
   --warna-pada-aksen: #ffffff;
   --warna-aksen-lembut: color-mix(in srgb, var(--warna-aksen) 12%, var(--warna-permukaan));
-  --warna-fokus: #0a6b8c;
+  --warna-fokus: #00734f;
 
   /* Status: varian "increased contrast" warna sistem Apple. Isian kurang baik terang + teks lebih gelap. */
-  --warna-rusak: #d70015;
-  --warna-kurang-baik: #ff9500;
-  --warna-kurang-baik-teks: #c93400;
-  --warna-dikerjakan: #0040dd;
-  --warna-selesai: #1b7a33;
-  --warna-netral: #636366;
+  --warna-rusak: #c62836;
+  --warna-kurang-baik: #f59e0b;
+  --warna-kurang-baik-teks: #b45309;
+  --warna-dikerjakan: #1b62cf;
+  --warna-selesai: #0f7a4f;
+  --warna-netral: #5f6f78;
   --warna-pada-rusak: #ffffff;
-  --warna-pada-kurang-baik: #1c1c1e;
+  --warna-pada-kurang-baik: #263238;
   --warna-pada-dikerjakan: #ffffff;
   --warna-pada-selesai: #ffffff;
   --warna-pada-netral: #ffffff;
-  --warna-bahaya: #d70015;
-  --warna-bahaya-teks: #b0000f;
+  --warna-bahaya: #c62836;
+  --warna-bahaya-teks: #a81c29;
 
   /* Kaca (Liquid Glass versi web): opasitas dihitung untuk kasus terburuk, konten hitam di bawahnya */
   --kaca-latar: rgb(250 250 252 / 0.8);
   --kaca-latar-padat: #f9f9fb;
   --kaca-teks-redup: #48484a;
-  --kaca-aksen: #085a75;
+  --kaca-aksen: #00513a;
   --kaca-pilih: rgb(255 255 255 / 0.85);
   --kaca-tepi-atas: rgb(255 255 255 / 0.9);
   --kaca-tepi-bawah: rgb(255 255 255 / 0.35);
   --kaca-blur: blur(22px) saturate(1.8);
 
   /* Bayangan berlapis, satu sumber cahaya dari atas */
-  --bayang-1: 0 1px 2px rgb(16 24 40 / 0.05), 0 0 0 0.5px rgb(16 24 40 / 0.06);
-  --bayang-2: 0 2px 8px rgb(16 24 40 / 0.07), 0 1px 2px rgb(16 24 40 / 0.06);
+  --bayang-1: 0 0 0 1px rgb(38 50 56 / 0.05), 0 2px 8px rgb(38 50 56 / 0.06);
+  --bayang-2: 0 0 0 1px rgb(38 50 56 / 0.05), 0 8px 24px rgb(38 50 56 / 0.11);
   --bayang-3: 0 12px 32px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.08);
   --bayang-kaca: 0 8px 28px rgb(16 24 40 / 0.14), 0 1px 3px rgb(16 24 40 / 0.1);
 
   /* Tipografi: font sistem (SF di perangkat Apple, Roboto di Android, Segoe di Windows) */
-  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --teks-judul-besar: clamp(1.75rem, 1.4rem + 1.6vw, 2.125rem); /* 28 → 34 px, Apple Large Title */
+  --teks-judul-besar: 1.5rem; /* 24 → 30 px */
   --teks-judul: 1.375rem; /* 22 px, Title 2 */
   --teks-subjudul: 1.0625rem; /* 17 px, Headline */
   --teks-isi: 1rem; /* 16 px */
-  --teks-kecil: 0.875rem; /* 14 px, Subheadline */
-  --teks-mini: 0.75rem; /* 12 px, Caption */
-  --teks-angka: 2.125rem; /* 34 px, angka statistik */
+  --teks-kecil: 0.9375rem; /* 15 px */
+  --teks-mini: 0.8125rem; /* 13 px, ukuran terkecil */
+  --teks-angka: 1.75rem; /* 30 px, angka statistik */
 
   /* Ruang (dasar 4 px), bentuk, ukuran */
   --ruang-1: 4px;
@@ -84,17 +138,17 @@
   --ruang-8: 32px;
   --ruang-10: 40px;
   --ruang-12: 48px;
-  --radius-kecil: 10px;
-  --radius: 16px;
-  --radius-besar: 22px;
-  --radius-lembar: 28px;
+  --radius-kecil: 8px;
+  --radius: 12px;
+  --radius-besar: 12px;
+  --radius-lembar: 20px;
   --radius-pil: 999px;
-  --sentuh-min: 44px;
+  --sentuh-min: 48px;
   --lebar-baca: 720px;
   --lebar-lebar: 1120px;
   --tinggi-bar-atas: 52px;
-  --tinggi-bar-tab: 64px;
-  --jarak-bar-tab: 10px;
+  --tinggi-bar-tab: 66px;
+  --jarak-bar-tab: 0px;
   --aman-atas: env(safe-area-inset-top, 0px);
   --aman-bawah: env(safe-area-inset-bottom, 0px);
   --ruang-bawah: calc(var(--tinggi-bar-tab) + var(--jarak-bar-tab) + max(var(--aman-bawah), 10px) + var(--ruang-4));
@@ -129,21 +183,24 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --warna-latar: #000000;
-    --warna-permukaan: #1c1c1e;
-    --warna-permukaan-tinggi: #2c2c2e;
+    --warna-latar: #0f1916;
+    --warna-mint: #20392f;
+    --warna-krim: #3a3420;
+    --cahaya-merek: none;
+    --warna-permukaan: #1a2823;
+    --warna-permukaan-tinggi: #22332d;
     --warna-isi: rgb(118 118 128 / 0.24);
     --warna-isi-tekan: rgb(118 118 128 / 0.36);
-    --warna-segmen-pilih: #636366;
+    --warna-segmen-pilih: #0f1916;
     --warna-teks: #f5f5f7;
     --warna-teks-redup: #aeaeb2;
     --warna-teks-samar: #8e8e93;
     --warna-garis: rgb(84 84 88 / 0.6);
     --warna-garis-kontrol: #8e8e93;
-    --warna-aksen: #4fb3d9;
-    --warna-aksen-tekan: #7cc8e6;
-    --warna-pada-aksen: #00141c;
-    --warna-fokus: #7cc8e6;
+    --warna-aksen: #5fe0b4;
+    --warna-aksen-tekan: #8aebca;
+    --warna-pada-aksen: #06231a;
+    --warna-fokus: #8aebca;
     --warna-rusak: #ff6961;
     --warna-kurang-baik: #ffb340;
     --warna-kurang-baik-teks: #ffb340;
@@ -159,11 +216,11 @@
     --kaca-latar: rgb(30 30 32 / 0.8);
     --kaca-latar-padat: #1e1e20;
     --kaca-teks-redup: #d1d1d6;
-    --kaca-aksen: #7cc8e6;
+    --kaca-aksen: #8aebca;
     --kaca-pilih: rgb(255 255 255 / 0.14);
     --kaca-tepi-atas: rgb(255 255 255 / 0.24);
     --kaca-tepi-bawah: rgb(255 255 255 / 0.06);
-    --bayang-1: 0 0 0 0.5px rgb(255 255 255 / 0.06);
+    --bayang-1: 0 0 0 1px rgb(255 255 255 / 0.1);
     --bayang-2: 0 2px 8px rgb(0 0 0 / 0.5);
     --bayang-3: 0 12px 32px rgb(0 0 0 / 0.6);
     --bayang-kaca: 0 8px 28px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(255 255 255 / 0.08);
@@ -620,7 +677,7 @@ main.masuk > * {
   padding: 4px 2px;
   border-radius: var(--radius-pil);
   color: var(--kaca-teks-redup);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.005em;
   line-height: 1.1;
@@ -667,7 +724,7 @@ main.masuk > * {
   border-radius: var(--radius-pil);
   background: var(--warna-rusak);
   color: var(--warna-pada-rusak);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -1102,7 +1159,7 @@ button.chip[aria-pressed="true"]:hover,
   grid-auto-columns: 1fr;
   gap: 2px;
   padding: 3px;
-  border-radius: var(--radius-pil);
+  border-radius: 8px;
   background: var(--warna-isi);
   min-height: 40px;
   border: 0;
@@ -1120,7 +1177,7 @@ button.chip[aria-pressed="true"]:hover,
   gap: 6px;
   margin: 0;
   padding: 0 var(--ruang-3);
-  border-radius: var(--radius-pil);
+  border-radius: 8px;
   background: transparent;
   color: var(--warna-teks);
   font-size: var(--teks-kecil);
@@ -1598,7 +1655,7 @@ button.baris.bahaya:hover {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--warna-garis-kontrol);
   color: var(--warna-teks-redup);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   padding: 2px 8px;
 }
@@ -1616,7 +1673,7 @@ button.baris.bahaya:hover {
   gap: var(--ruang-3);
   align-items: flex-start;
   padding: var(--ruang-3) var(--ruang-4);
-  border-radius: 14px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--nada) 10%, var(--warna-permukaan));
   color: var(--warna-teks);
   font-size: 0.9375rem;
@@ -1722,7 +1779,7 @@ button.baris.bahaya:hover {
 }
 
 .kerangka-blok {
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--warna-isi);
   height: 12px;
 }
@@ -1912,19 +1969,19 @@ dialog.lembar.menutup::backdrop {
   min-height: 240px;
   border-radius: var(--radius);
   overflow: hidden;
-  background: #e9e6df;
+  background: #eceff2;
   isolation: isolate;
 }
 
 .leaflet-container {
   font: inherit;
   font-size: var(--teks-kecil);
-  background: #e9e6df;
+  background: #eceff2;
 }
 
 /* Ubin "muted" (gaya peta redup Apple Maps): jalan OSM yang oranye/kuning diredam supaya gelembung menonjol */
 .leaflet-tile-pane {
-  filter: saturate(0.5) contrast(0.98) brightness(1.03);
+  filter: saturate(0.85) contrast(0.78) brightness(1.12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1983,7 +2040,7 @@ dialog.lembar.menutup::backdrop {
   border-radius: var(--radius-pil);
   background: color-mix(in srgb, var(--warna-permukaan) 85%, transparent);
   color: var(--warna-teks-redup);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
@@ -2039,23 +2096,23 @@ dialog.lembar.menutup::backdrop {
 }
 
 .titik[data-nada="rusak"] {
-  --nada: var(--warna-rusak);
+  --nada: var(--isi-rusak);
   color: var(--warna-pada-rusak);
 }
 
 .titik[data-nada="kurang-baik"] {
-  --nada: var(--warna-kurang-baik);
+  --nada: var(--isi-kurang-baik);
   color: var(--warna-pada-kurang-baik);
   border-color: var(--warna-kurang-baik-teks);
 }
 
 .titik[data-nada="dikerjakan"] {
-  --nada: var(--warna-dikerjakan);
+  --nada: var(--isi-dikerjakan);
   color: var(--warna-pada-dikerjakan);
 }
 
 .titik[data-nada="selesai"] {
-  --nada: var(--warna-selesai);
+  --nada: var(--isi-selesai);
   color: var(--warna-pada-selesai);
 }
 
@@ -2265,5 +2322,569 @@ dialog.lembar.menutup::backdrop {
   .nav-lebar a[aria-current="page"],
   .chip[aria-pressed="true"] {
     outline: 2px solid Highlight;
+  }
+}
+
+/* ============================== 10. Bahasa visual JalanKu ============================== */
+/* Aturan pakai, supaya semua layar terasa satu aplikasi:
+   - kepala bergradasi kuning dengan cakrawala Jakarta; isi halaman berupa lembar bersudut 20 px di atasnya;
+   - kuning (--gradasi-merek, huruf gelap) untuk aksi utama; hijau tua (--warna-aksen) untuk tautan dan pilihan aktif;
+   - gradasi hijau dan biru hanya untuk banner dan kartu sorotan; huruf putih di atasnya >= 19 px tebal;
+   - kedalaman datang dari gradasi, cahaya tombol utama, dan ikon menu berwarna, bukan dari garis;
+   - teks keterangan hanya bila tanpa itu orang salah langkah; jangan mengulang judul;
+   - sudut 8 (kecil), 12 (kartu dan isian), 20 (lembar), kapsul (tombol); jarak kelipatan 4 px;
+   - ikon menu dan tab dua nada dari /ikon/duo.svg, ikon status dari sprite Lucide;
+   - status selalu ikon + teks + warna;
+   - ilustrasi hanya di halaman masuk, panduan, keadaan kosong, dan layar berhasil. */
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
+}
+
+h1 {
+  font-weight: 700;
+}
+
+/* --- Tombol kapsul --- */
+button,
+.tombol,
+.chip {
+  border-radius: 999px;
+}
+
+.tombol-bulat,
+.leaflet-bar,
+.leaflet-touch .leaflet-bar,
+.leaflet-tooltip {
+  border-radius: 12px;
+}
+
+button.utama,
+.tombol.utama {
+  background: var(--warna-merek);
+  color: var(--warna-pada-merek);
+  font-weight: 700;
+}
+
+button.utama:hover,
+.tombol.utama:hover {
+  background: var(--warna-merek-tekan);
+}
+
+button.lembut,
+.tombol.lembut {
+  background: var(--warna-permukaan);
+  color: var(--warna-aksen);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--warna-aksen) 55%, transparent);
+}
+
+button:active,
+.tombol:active {
+  transform: scale(0.98);
+}
+
+/* --- Segmen: kapsul abu, pilihan aktif putih dengan teks biru tebal --- */
+.segmen {
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warna-teks) 7%, var(--warna-permukaan));
+}
+
+.segmen > *,
+.segmen input + *,
+.nav-lebar,
+.nav-lebar a {
+  border-radius: 999px;
+}
+
+.segmen > [aria-pressed="true"],
+.segmen > [aria-current="page"],
+.segmen > label:has(input:checked),
+.nav-lebar a[aria-current="page"] {
+  color: var(--warna-aksen);
+  font-weight: 700;
+}
+
+/* --- Krom melayang: putih padat --- */
+.kaca {
+  background: var(--warna-permukaan);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--warna-garis), 0 4px 16px rgb(38 50 56 / 0.12);
+}
+
+.kaca::after {
+  display: none;
+}
+
+/* --- Bar tab: ikon garis, tab aktif = ikon dua nada + label biru tebal; aksi Lapor terangkat di tengah --- */
+.bar-tab {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--tinggi-bar-tab) + var(--aman-bawah));
+  padding: 0 4px var(--aman-bawah);
+  transform: none;
+  border-radius: 0;
+  box-shadow: 0 -1px 0 var(--warna-garis), 0 -4px 16px rgb(38 50 56 / 0.06);
+}
+
+.bar-tab a {
+  gap: 4px;
+  border-radius: 0;
+  color: var(--warna-teks-redup);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bar-tab a[aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--warna-aksen);
+  font-weight: 700;
+}
+
+.bar-tab .lapor-tengah {
+  justify-content: flex-end;
+  padding-bottom: 11px;
+  color: var(--warna-teks);
+  font-weight: 700;
+}
+
+.lapor-tengah > i {
+  position: absolute;
+  top: -20px;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--warna-permukaan);
+  border-radius: 50%;
+  background: var(--warna-merek);
+  color: var(--warna-pada-merek);
+  box-shadow: 0 4px 10px rgb(38 50 56 / 0.18);
+}
+
+.bar-tab .lapor-tengah .ikon {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.1;
+}
+
+.ikon.duo {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* --- Kepala halaman navy + lembar isi bersudut membulat yang menumpuk --- */
+.kepala-halaman {
+  position: relative;
+  gap: 4px;
+  margin: calc(-1 * (var(--aman-atas) + var(--ruang-5))) calc(-1 * var(--ruang-4)) 0;
+  padding: calc(var(--aman-atas) + var(--ruang-5)) var(--ruang-4) calc(var(--ruang-5) + 20px);
+  background: url("/ikon/ilustrasi/kepala.svg") right bottom 20px / auto 104px no-repeat, var(--gradasi-merek);
+  color: #ffffff;
+}
+
+.kepala-halaman::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 21px;
+  border-radius: 20px 20px 0 0;
+  background: var(--warna-latar);
+}
+
+.kepala-halaman h1 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+.kepala-halaman p {
+  color: #c9d2dc;
+  font-size: var(--teks-kecil);
+  line-height: 1.45;
+}
+
+.kepala-halaman-baris {
+  align-items: center;
+}
+
+.kepala-halaman-baris .baris-aksi {
+  flex-wrap: nowrap;
+}
+
+.kepala-halaman .tombol-bulat {
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Halaman turunan: bar navy dengan tombol kembali dan judul tetap */
+@media (max-width: 899px) {
+  body[data-kembali] .bar-atas::before {
+    opacity: 1;
+    border: 0;
+    background: var(--warna-kepala);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body[data-kembali] .bar-atas .tombol-bulat {
+    background: transparent;
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  body[data-kembali] .bar-atas-judul {
+    color: #ffffff;
+    opacity: 1;
+    transform: none;
+  }
+
+  body[data-kembali] main {
+    padding-top: calc(var(--aman-atas) + var(--tinggi-bar-atas) + var(--ruang-4));
+  }
+
+  .bar-atas.tergulir::before {
+    border: 0;
+    background: var(--warna-kepala);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .bar-atas.tergulir .bar-atas-judul {
+    color: #ffffff;
+  }
+}
+
+body[data-kembali] .kepala-halaman {
+  margin: 0 0 var(--ruang-4);
+  padding: 0;
+  background: none;
+  color: var(--warna-teks);
+}
+
+body[data-kembali] .kepala-halaman::after {
+  display: none;
+}
+
+body[data-kembali] .kepala-halaman p {
+  color: var(--warna-teks-redup);
+}
+
+@media (min-width: 900px) {
+  .kepala-halaman {
+    margin: 0 0 var(--ruang-5);
+    padding: var(--ruang-6);
+    border-radius: 20px;
+  }
+
+  .kepala-halaman::after {
+    display: none;
+  }
+}
+
+/* --- Bagian, kartu, daftar --- */
+.kartu,
+.grup {
+  border-radius: 12px;
+}
+
+.judul-bagian {
+  padding-inline: 0;
+  color: var(--warna-teks);
+  font-size: var(--teks-subjudul);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.bagian {
+  gap: var(--ruang-3);
+  margin-top: var(--ruang-6);
+}
+
+.kartu > h2 {
+  font-weight: 700;
+}
+
+.baris-judul {
+  font-weight: 600;
+}
+
+.baris > .ikon.chevron {
+  color: var(--warna-aksen);
+}
+
+.petak-ikon,
+.petak-ikon[data-nada] {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--warna-aksen) 9%, var(--warna-permukaan));
+  color: var(--warna-aksen);
+}
+
+.petak-ikon[data-nada="rusak"]:has(.ikon:not(.duo)) {
+  background: color-mix(in srgb, var(--warna-rusak) 10%, var(--warna-permukaan));
+  color: var(--warna-rusak);
+}
+
+.petak-ikon .ikon {
+  width: 23px;
+  height: 23px;
+}
+
+/* --- Lencana status: ikon + teks di atas tint senada --- */
+.lencana {
+  padding: 4px 10px 4px 8px;
+  font-size: var(--teks-mini);
+  font-weight: 600;
+}
+
+/* --- Keadaan kosong: ilustrasi + penjelasan + satu aksi --- */
+.kosong {
+  padding-block: var(--ruang-6);
+}
+
+.kosong-ikon {
+  width: min(100%, 260px);
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.kosong-ikon img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kosong-ikon > span {
+  display: none;
+}
+
+.kosong h2,
+.kosong h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.segmen.segmen > *,
+.segmen.segmen input + * {
+  border-radius: 999px;
+}
+
+/* Nonaktif: abu netral, bukan kuning pudar, supaya jelas belum bisa ditekan */
+button.utama:disabled:not([aria-busy="true"]),
+button.utama[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--warna-teks) 10%, var(--warna-permukaan));
+  color: var(--warna-teks-redup);
+  opacity: 1;
+}
+
+.kepala-halaman + .bagian,
+.kepala-halaman + .tumpuk,
+.kepala-halaman + * > .bagian:first-child {
+  margin-top: var(--ruang-1);
+}
+
+p,
+.baris-ket,
+.bantuan {
+  text-wrap: pretty;
+}
+
+@media (max-width: 899px) {
+  /* Aksi Lapor sudah selalu ada di tengah bar tab */
+  .kepala-halaman .hanya-lebar {
+    display: none;
+  }
+}
+
+/* Target sentuh minimal 44 px, termasuk varian kecil */
+button.kecil,
+.tombol.kecil,
+.chip,
+.segmen.segmen > * {
+  min-height: 44px;
+}
+
+.lembar-kepala .tombol-bulat {
+  border-radius: 50%;
+}
+
+.kartu > .baris {
+  padding-inline: 0;
+}
+
+.grup-chip .chip.chip {
+  min-height: 44px;
+}
+
+/* --- Kuning: kepala, tombol utama, dan pilihan --- */
+.kepala-halaman,
+.alur-kepala,
+.kepala-halaman h1,
+.alur-kemajuan-teks.alur-kemajuan-teks {
+  color: var(--warna-pada-merek);
+}
+
+.kepala-halaman {
+  padding-bottom: calc(var(--ruang-6) + 24px);
+}
+
+.kepala-halaman h1 {
+  font-size: 1.625rem;
+}
+
+.alur-kemajuan-teks.alur-kemajuan-teks,
+body[data-kembali] .bar-atas-judul,
+.bar-atas.tergulir .bar-atas-judul {
+  color: var(--warna-pada-merek);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.alur-kepala,
+body[data-kembali] .bar-atas::before,
+.bar-atas.tergulir::before {
+  background: var(--gradasi-merek);
+}
+
+.alur-kepala .tombol-bulat,
+body[data-kembali] .bar-atas .tombol-bulat {
+  color: var(--warna-pada-merek);
+}
+
+.kepala-halaman .tombol-bulat {
+  background: rgb(255 255 255 / 0.7);
+  color: var(--warna-pada-merek);
+}
+
+.kepala-halaman :focus-visible,
+body[data-kembali] .bar-atas .tombol-bulat:focus-visible,
+.alur-kepala :focus-visible {
+  outline-color: var(--warna-pada-merek);
+}
+
+button.utama,
+.tombol.utama {
+  background: var(--gradasi-merek);
+  color: var(--warna-pada-merek);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  box-shadow: var(--cahaya-merek), inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+button.utama:hover,
+.tombol.utama:hover {
+  background: var(--gradasi-merek);
+  filter: brightness(0.97);
+}
+
+button.utama.kecil,
+.tombol.utama.kecil {
+  font-size: var(--teks-kecil);
+}
+
+button.utama:disabled:not([aria-busy="true"]),
+button.utama[aria-disabled="true"] {
+  box-shadow: none;
+}
+
+button.bahaya.utama {
+  background: var(--warna-bahaya);
+  color: var(--warna-pada-rusak);
+  box-shadow: none;
+}
+
+.lapor-tengah > i {
+  background: var(--gradasi-merek);
+  color: var(--warna-pada-merek);
+  box-shadow: var(--cahaya-merek);
+}
+
+.segmen,
+.nav-lebar {
+  background: var(--warna-krim);
+}
+
+.petak-ikon,
+.petak-ikon[data-nada] {
+  background: linear-gradient(145deg, var(--warna-krim), color-mix(in srgb, var(--warna-krim) 55%, var(--warna-mint)));
+  color: var(--warna-hijau);
+}
+
+/* --- Lencana: keping bulat berwarna palet + ikon, label tetap teks gelap --- */
+.lencana:is([data-nada="rusak"], [data-nada="kurang-baik"], [data-nada="dikerjakan"], [data-nada="selesai"]) {
+  padding: 3px 10px 3px 4px;
+  background: color-mix(in srgb, var(--isi) 14%, var(--warna-permukaan));
+}
+
+.lencana:is([data-nada="rusak"], [data-nada="kurang-baik"], [data-nada="dikerjakan"], [data-nada="selesai"]) .ikon {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--isi);
+  color: #ffffff;
+  stroke-width: 3;
+}
+
+.lencana[data-nada="rusak"] {
+  --isi: var(--isi-rusak);
+}
+
+.lencana[data-nada="kurang-baik"] {
+  --isi: var(--isi-kurang-baik);
+}
+
+.lencana[data-nada="dikerjakan"] {
+  --isi: var(--isi-dikerjakan);
+}
+
+.lencana[data-nada="selesai"] {
+  --isi: var(--isi-selesai);
+}
+
+.lencana.lencana[data-nada="kurang-baik"] .ikon {
+  color: #263238;
+}
+
+@media (max-width: 899px) {
+  /* Halaman turunan: judul sudah tertulis di bar atas, h1 tetap ada untuk pembaca layar */
+  body[data-kembali] .kepala-halaman {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.kaki {
+  text-wrap: balance;
+}
+
+/* Halaman beranda: kepala tinggi dengan isi yang menumpuk di atasnya */
+@media (min-width: 900px) {
+  .kepala-halaman {
+    padding-block: var(--ruang-6);
+    background-position: right 24px bottom 0, 0 0;
+    background-size: auto 100%, auto;
+  }
+}
+
+@media (min-width: 900px) {
+  body[data-kembali] .kepala-halaman {
+    margin-bottom: var(--ruang-5);
+    padding: var(--ruang-6);
+    background: url("/ikon/ilustrasi/kepala.svg") right 24px bottom 0 / auto 100% no-repeat, var(--gradasi-merek);
   }
 }

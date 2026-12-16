@@ -15,6 +15,7 @@ import {
   el,
   formatTanggal,
   ikon,
+  ikonDuo,
   keadaanKosong,
   kosongkan,
   lencanaSimulasi,
@@ -34,6 +35,7 @@ import {
   markerLaporan,
   tandaiTerpilih,
 } from "./bubble.js";
+import { halamanBeranda } from "./beranda.js";
 
 // Lima kota administrasi daratan, sama dengan wilayah.KOTA di backend.
 const KOTA = ["Jakarta Pusat", "Jakarta Utara", "Jakarta Barat", "Jakarta Selatan", "Jakarta Timur"];
@@ -104,7 +106,7 @@ function halamanPeta(mode) {
     const lencanaFilter = el("span", { class: "lencana-angka", "aria-hidden": "true", hidden: true });
     const tombolFilter = el(
       "button",
-      { type: "button", class: "tombol-bulat kaca", "aria-label": "Filter laporan", "aria-haspopup": "dialog", onclick: bukaFilter },
+      { type: "button", class: "tombol-bulat", "aria-label": "Filter laporan", "aria-haspopup": "dialog", onclick: bukaFilter },
       ikon("sliders-horizontal"),
       lencanaFilter,
     );
@@ -120,10 +122,11 @@ function halamanPeta(mode) {
         kanvas,
         el(
           "div",
-          { class: "peta-atas" },
+          { class: "peta-atas kaca" },
+          el("span", { class: "peta-merek", "aria-hidden": "true" }, el("img", { src: "/ikon/ikon.svg", alt: "", width: "46", height: "46" })),
           el(
             "nav",
-            { class: "kapsul kaca", "aria-label": "Jenis peta" },
+            { class: "kapsul", "aria-label": "Jenis peta" },
             el(
               "div",
               { class: "segmen" },
@@ -204,23 +207,23 @@ function halamanPeta(mode) {
     }
 
     function legenda(h) {
-      const item = (contoh, teks) => el("li", {}, contoh, teks);
+      const item = (contoh, jumlah, teks, nada) =>
+        el("li", { "data-nada": nada }, contoh, el("strong", {}, angka(jumlah)), " ", el("span", {}, teks));
       const isi = aktif
         ? [
-            item(gelembungMini({ tingkat: "rusak" }), `${angka(h.rusak)} rusak`),
-            item(gelembungMini({ tingkat: "kurang_baik" }), `${angka(h.kurang)} kurang baik`),
-            h.sedang ? item(gelembungMini({ status: "sedang_dikerjakan" }, { netral: true }), `${angka(h.sedang)} sedang dikerjakan`) : null,
+            item(gelembungMini({ tingkat: "rusak" }), h.rusak, "rusak", "rusak"),
+            item(gelembungMini({ tingkat: "kurang_baik" }), h.kurang, "kurang baik", "kurang-baik"),
           ]
-        : [item(gelembungMini({ status: "selesai" }), "Selesai diperbaiki, dengan foto perbaikan")];
+        : [item(gelembungMini({ status: "selesai" }), h.total, "selesai", "selesai")];
       return el("ul", { class: "legenda-peta", "aria-label": "Keterangan warna peta" }, isi);
     }
 
     function catatanSimulasi() {
-      return el("p", { class: "catatan-simulasi" }, ikon("info", { kelas: "kecil" }), "Sebagian titik adalah data SIMULASI, bukan laporan warga nyata.");
+      return el("p", { class: "catatan-simulasi" }, ikon("info", { kelas: "kecil" }), "Sebagian data SIMULASI");
     }
 
     function tombolLapor(kelas = "") {
-      return el("a", { href: "#/lapor", class: `tombol utama ${kelas}`.trim() }, ikon("camera"), "Laporkan jalan rusak");
+      return el("a", { href: "#/lapor", class: `tombol utama besar ${kelas}`.trim() }, ikon("camera"), "Laporkan jalan rusak");
     }
 
     function judulRingkas(h) {
@@ -235,10 +238,10 @@ function halamanPeta(mode) {
         el(
           "div",
           { class: "panel-kepala" },
-          el("div", { class: "panel-judul" }, judulPanel(judulRingkas(h))),
+          el("div", { class: "panel-judul" }, judulPanel(judulRingkas(h)), aktif && h.sedang ? el("p", { class: "redup" }, `${angka(h.sedang)} sedang dikerjakan`) : null),
           galatMuat || !data.length
             ? null
-            : el("button", { type: "button", class: "lembut kecil", "aria-expanded": "false", onclick: () => ganti("daftar") }, ikon("list"), "Daftar"),
+            : el("button", { type: "button", class: "polos kecil", "aria-expanded": "false", onclick: () => ganti("daftar") }, "Lihat daftar", ikon("chevron-right")),
         ),
       );
       if (galatMuat) {
@@ -250,8 +253,36 @@ function halamanPeta(mode) {
       }
       if (data.length) panel.append(legenda(h));
       else panel.append(el("p", { class: "redup" }, filterAktif() ? "Tidak ada laporan untuk filter ini." : aktif ? "Belum ada laporan aktif di peta." : "Belum ada jalan yang selesai diperbaiki."));
+      if (data.length) panel.append(kartuGeser());
+      else panel.append(tombolLapor("penuh"));
       if (h.simulasi) panel.append(catatanSimulasi());
-      panel.append(tombolLapor("penuh"));
+    }
+
+    function urutParah() {
+      return [...data].sort((a, b) => URUT_PARAH[kelasWarna(a)] - URUT_PARAH[kelasWarna(b)] || b.jumlah_dukungan - a.jumlah_dukungan);
+    }
+
+    /** Beberapa laporan terparah sebagai kartu geser; daftar lengkapnya ada di "Lihat daftar". */
+    function kartuGeser() {
+      const kartu = (lap) =>
+        el(
+          "li",
+          {},
+          el(
+            "a",
+            { class: "kartu-geser", href: `#/laporan/${encodeURIComponent(lap.nomor)}` },
+            el("span", { class: "kartu-geser-atas" }, lap.status === "selesai" ? lencanaStatus(lap.status) : lencanaTingkat(lap.tingkat)),
+            el("strong", {}, lap.kecamatan || lap.nomor),
+            el("span", { class: "redup" }, lap.kota || ""),
+            el("span", { class: "kartu-geser-kaki nomor" }, lap.nomor, ikon("chevron-right")),
+          ),
+        );
+      return el(
+        "ul",
+        { class: "deret-geser", "aria-label": aktif ? "Laporan terparah" : "Perbaikan terbaru" },
+        urutParah().slice(0, 6).map(kartu),
+        el("li", {}, el("a", { class: "kartu-geser kartu-statistik", href: "#/statistik" }, ikonDuo("chart-column"), el("strong", {}, "Lihat statistik"))),
+      );
     }
 
     function gambarDaftar() {
@@ -272,9 +303,7 @@ function halamanPeta(mode) {
       }
       if (data.length) panel.append(legenda(h));
       if (h.simulasi) panel.append(catatanSimulasi());
-      const urut = [...data]
-        .sort((a, b) => URUT_PARAH[kelasWarna(a)] - URUT_PARAH[kelasWarna(b)] || b.jumlah_dukungan - a.jumlah_dukungan)
-        .slice(0, MAKS_DAFTAR);
+      const urut = urutParah().slice(0, MAKS_DAFTAR);
       panel.append(
         urut.length
           ? el(
@@ -307,7 +336,6 @@ function halamanPeta(mode) {
               tingkat: "h3",
             }),
       );
-      panel.append(tombolLapor("penuh"));
     }
 
     async function gambarPratinjau() {
@@ -428,7 +456,6 @@ function halamanPeta(mode) {
         isi: [
           grupChip("Wilayah", KOTA.map((k) => [k, k]), filter.kota, ubah),
           grupChip("Tingkat kerusakan", Object.entries(LABEL_TINGKAT), filter.tingkat, ubah),
-          el("p", { class: "redup" }, "Hanya laporan yang sudah terverifikasi (oleh AI atau Admin) yang tampil di peta."),
         ],
         aksi: [tombolTampil, tombolAtur],
         saatTutup: () => {
@@ -519,6 +546,7 @@ function halamanPeta(mode) {
 }
 
 export const rute = [
+  { jalur: "#/beranda", judul: "Beranda", menu: true, peran: null, tampil: halamanBeranda },
   { jalur: "#/peta", judul: "Peta", menu: true, peran: null, tampil: halamanPeta("aktif") },
   { jalur: "#/riwayat", judul: "Riwayat perbaikan", menu: false, peran: null, tampil: halamanPeta("riwayat") },
 ];

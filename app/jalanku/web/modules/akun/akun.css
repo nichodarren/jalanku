@@ -52,7 +52,7 @@
 .akun-logo {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--bayang-2);
   margin-bottom: var(--ruang-2);
 }
@@ -90,7 +90,7 @@
   place-items: center;
   margin-bottom: var(--ruang-2);
   border-radius: 50%;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--warna-aksen) 70%, var(--warna-permukaan)), var(--warna-aksen));
+  background: var(--warna-aksen);
   color: var(--warna-pada-aksen);
   font-size: 2rem;
   font-weight: 600;
@@ -142,4 +142,107 @@
   gap: var(--ruang-3);
   text-align: center;
   margin-top: var(--ruang-8);
+}
+
+/* Halaman masuk = perkenalan: ilustrasi penuh di antara kepala dan formulir */
+.akun-kepala {
+  justify-items: start;
+  text-align: left;
+}
+
+.akun-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.akun-gambar {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Profil: avatar di kiri, nama dan email di kanan */
+.akun-profil {
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
+  column-gap: var(--ruang-4);
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.akun-profil > * {
+  grid-column: 2;
+}
+
+.akun-profil h1 {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.akun-profil .akun-avatar {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  background: #ffffff;
+  color: #263238;
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.akun-profil .lencana {
+  margin-top: 4px;
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+
+.akun-profil .lencana .ikon {
+  color: inherit;
+}
+
+.akun-kepala {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ruang-3);
+}
+
+.akun-kepala .akun-logo {
+  margin: 0;
+}
+
+.akun-kepala p {
+  grid-column: 1 / -1;
+}
+
+.akun-gambar {
+  width: min(100%, 220px);
+  margin-top: calc(-1 * var(--ruang-2));
+}
+
+.akun-profil {
+  align-items: center;
+}
+
+.akun-profil .akun-avatar {
+  grid-row: 1 / span 2;
+  color: var(--warna-aksen);
+}
+
+.akun-profil .lencana {
+  background: #ffffff;
+  color: #263238;
+}
+
+.akun-profil .lencana .ikon {
+  color: #00734f;
+}
+
+.akun-kepala .akun-logo {
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 10px rgb(38 50 56 / 0.14);
 }

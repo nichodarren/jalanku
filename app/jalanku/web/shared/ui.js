@@ -46,6 +46,19 @@ export function ikon(nama, { kelas = "", label = null } = {}) {
   return svg;
 }
 
+const DUO = new Set([
+  "house",
+  "map", "clipboard-list", "chart-column", "bell", "user-round", "circle-user-round", "inbox", "hard-hat", "camera", "shield-check",
+  "info", "building-2", "map-pin", "landmark", "navigation", "sparkles", "file-text", "images", "list",
+]);
+
+/** Ikon dua nada untuk menu, tab aktif, dan ringkasan; nama yang belum punya versi dua nada memakai ikon garis. */
+export function ikonDuo(nama) {
+  const svg = ikon(nama, { kelas: DUO.has(nama) ? "duo" : "" });
+  if (DUO.has(nama)) svg.querySelector("use").setAttribute("href", `/ikon/duo.svg#${nama}`);
+  return svg;
+}
+
 // --- Status & tingkat: warna + ikon + label, sama di semua halaman ------------------------------------
 
 export function lencanaStatus(status) {
@@ -79,7 +92,7 @@ export function keadaanKosong({ ikon: namaIkon = "inbox", judul, teks = null, ak
   return el(
     "div",
     { class: "kosong" },
-    el("div", { class: "kosong-ikon" }, ikon(namaIkon)),
+    el("div", { class: "kosong-ikon" }, el("img", { src: "/ikon/ilustrasi/kosong.svg", alt: "", width: "260", height: "133" }), el("span", {}, ikon(namaIkon))),
     el(tingkat, {}, judul),
     teks ? el("p", {}, teks) : null,
     aksi,

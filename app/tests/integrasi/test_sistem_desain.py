@@ -154,6 +154,23 @@ def test_kaca_terbaca_pada_kasus_terburuk(tema, terburuk):
         )
 
 
+@pytest.mark.parametrize(
+    ("isian", "depan"),
+    [
+        ("--warna-merek", "--warna-pada-merek"),
+        ("--warna-hijau", "--warna-permukaan"),
+        ("--isi-rusak", "--warna-permukaan"),
+        ("--isi-kurang-baik", "--warna-teks"),
+        ("--isi-dikerjakan", "--warna-permukaan"),
+        ("--isi-selesai", "--warna-permukaan"),
+    ],
+)
+def test_isian_cerah_hanya_untuk_teks_besar_dan_ikon(isian, depan):
+    """Warna palet produk yang cerah: minimal 3:1 (WCAG 1.4.3 teks besar >= 18,66 px tebal, 1.4.11 ikon)."""
+    t = TEMA["terang"]
+    assert _kontras(t[isian], t[depan]) >= 3
+
+
 # --- Struktur CSS ---------------------------------------------------------------------------------------
 
 

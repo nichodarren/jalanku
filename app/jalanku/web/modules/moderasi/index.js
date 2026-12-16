@@ -17,7 +17,7 @@ import {
   catatan,
   el,
   formatWaktu,
-  ikon,
+  ikon, ikonDuo,
   keadaanKosong,
   kosongkan,
   muatCssModul,
@@ -280,12 +280,12 @@ function bukaKoreksi() {
   });
 }
 
-function barisAlat(namaIkon, judul, ket, onclick) {
+function barisAlat(namaIkon, judul, onclick) {
   return el(
     "button",
     { type: "button", class: "baris", onclick },
-    el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon(namaIkon)),
-    el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul), el("span", { class: "baris-ket" }, ket)),
+    el("span", { class: "petak-ikon", "data-nada": "netral" }, ikonDuo(namaIkon)),
+    el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul)),
     ikon("chevron-right", { kelas: "chevron" }),
   );
 }
@@ -394,9 +394,9 @@ function kartuAntrean(item, { muatUlang, fokusAntrean }) {
       el("span", {}, ikon("map-pin", { kelas: "kecil" }), `Kec. ${item.kecamatan || "-"}, ${item.kota || "-"}`),
       el("span", {}, ikon("clock", { kelas: "kecil" }), `Masuk ${formatWaktu(item.dibuat_pada)}`),
     ),
-    item.banding ? catatan("peringatan", el("p", {}, "Pelapor meminta peninjauan: menurutnya penolakan otomatis AI keliru.")) : null,
+    item.banding ? catatan("peringatan", el("p", {}, "Pelapor tidak setuju dengan penolakan AI.")) : null,
     foto.length ? el("div", { class: "galeri-mod" }, foto) : el("p", { class: "redup" }, "Tanpa foto bukti."),
-    el("div", { class: "keterangan-mod" }, el("h3", {}, "Keterangan pelapor"), el("p", {}, item.keterangan || "Tidak ada keterangan.")),
+    item.keterangan ? el("div", { class: "keterangan-mod" }, el("h3", {}, "Keterangan pelapor"), el("p", {}, item.keterangan)) : null,
     item.duplikat.length
       ? catatan(
           "info",
@@ -436,11 +436,6 @@ async function halamanAdmin(wadah) {
       "header",
       { class: "kepala-halaman" },
       el("h1", {}, "Antrean"),
-      el(
-        "p",
-        {},
-        "Laporan yang diragukan atau tidak dikenali AI. Permintaan peninjauan dari pelapor tampil paling atas. Targetnya diperiksa dalam 24 jam.",
-      ),
     ),
     info,
     daftar,
@@ -451,8 +446,8 @@ async function halamanAdmin(wadah) {
       el(
         "ul",
         { class: "grup" },
-        el("li", {}, barisAlat("send", "Ambil paket penerusan", "Untuk laporan yang sudah terverifikasi", bukaAmbilPaket)),
-        el("li", {}, barisAlat("pencil", "Koreksi tingkat kerusakan", "Bila Admin keliru memilih tingkat", bukaKoreksi)),
+        el("li", {}, barisAlat("send", "Ambil paket penerusan", bukaAmbilPaket)),
+        el("li", {}, barisAlat("pencil", "Koreksi tingkat kerusakan", bukaKoreksi)),
       ),
     ),
   );
@@ -480,7 +475,7 @@ async function halamanAdmin(wadah) {
     kosongkan(daftar);
     const banding = antrean.filter((i) => i.banding).length;
     info.textContent = antrean.length
-      ? `${angka(antrean.length)} laporan menunggu verifikasi${banding ? `, ${angka(banding)} di antaranya banding` : ""}.`
+      ? `${angka(antrean.length)} menunggu verifikasi${banding ? `, ${angka(banding)} banding` : ""}`
       : "";
     if (antrean.length) {
       for (const item of antrean) daftar.append(kartuAntrean(item, { muatUlang: muat, fokusAntrean }));
@@ -489,7 +484,7 @@ async function halamanAdmin(wadah) {
         keadaanKosong({
           ikon: "circle-check",
           judul: "Antrean kosong",
-          teks: "Tidak ada laporan yang menunggu verifikasi. Laporan yang diyakini AI sudah diproses otomatis.",
+          teks: "Semua laporan sudah diperiksa.",
         }),
       );
     }

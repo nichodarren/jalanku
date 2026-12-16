@@ -198,3 +198,71 @@
     transition: none;
   }
 }
+
+/* --- Petak filter ringkas: empat sebaris --- */
+.petak-status {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: var(--ruang-4);
+}
+
+.petak-tombol {
+  grid-template-columns: 1fr;
+  grid-template-areas: "ikon" "jumlah" "nama";
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 112px;
+  padding: 10px 2px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.petak-jumlah {
+  justify-self: center;
+  font-size: 1.375rem;
+}
+
+.petak-nama {
+  color: var(--warna-teks);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.petak-ikon-bulat {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nada) 12%, var(--warna-permukaan));
+  color: var(--nada);
+}
+
+/* Terpilih: garis biru 2 px + nama tebal */
+.petak-tombol[aria-pressed="true"] .petak-nama {
+  font-weight: 700;
+}
+
+.peta-petugas {
+  height: 220px;
+}
+
+@media (min-width: 900px) {
+  .petak-status {
+    gap: var(--ruang-3);
+  }
+
+  .peta-petugas {
+    height: calc(100dvh - var(--tinggi-bar-atas) - var(--ruang-8));
+  }
+}
+
+.petak-tombol {
+  border-radius: 12px;
+}
+
+.petak-tombol[aria-pressed="true"] .petak-nama {
+  color: var(--warna-aksen);
+}
+
+.kartu-petugas h2 a,
+.kartu-mod h2 a {
+  text-decoration: none;
+}

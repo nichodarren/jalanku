@@ -17,7 +17,7 @@ import {
   formatTanggal,
   formatWaktu,
   getar,
-  ikon,
+  ikon, ikonDuo,
   keadaanKosong,
   kosongkan,
   lencanaSimulasi,
@@ -60,16 +60,13 @@ function catatanStatus(d, instansi) {
   const terakhir = d.timeline.at(-1);
   switch (d.status) {
     case "menunggu_verifikasi":
-      return catatan("netral", el("p", {}, "Menunggu pemeriksaan Admin JalanKu sebelum diteruskan ke instansi."));
+      return catatan("netral", el("p", {}, "Menunggu pemeriksaan Admin."));
     case "belum_dikerjakan":
-      return catatan("info", el("p", {}, `Sudah diteruskan ke ${sudin}. Menunggu mulai dikerjakan.`));
+      return catatan("info", el("p", {}, `Sudah diteruskan ke ${sudin}.`));
     case "sedang_dikerjakan":
       return catatan("info", el("p", {}, `${sudin} sedang memperbaiki jalan ini.`));
     case "selesai":
-      return catatan(
-        "sukses",
-        el("p", {}, `Selesai diperbaiki${d.selesai_pada ? ` pada ${formatTanggal(d.selesai_pada, { panjang: true })}` : ""}. Bandingkan foto sebelum dan sesudahnya.`),
-      );
+      return null; // judul, lencana, dan riwayat sudah menyatakannya
     case "ditolak":
       return catatan(
         "peringatan",
@@ -79,7 +76,7 @@ function catatanStatus(d, instansi) {
     case "digabung":
       return catatan(
         "netral",
-        el("p", {}, "Laporan ini digabung ke laporan lain yang menunjuk kerusakan yang sama."),
+        el("p", {}, "Digabung ke laporan lain untuk kerusakan yang sama."),
         terakhir?.catatan ? el("p", {}, teksBertaut(terakhir.catatan)) : null,
       );
     default:
@@ -151,7 +148,7 @@ function bagianDukung(d, sesi, teksJumlah, milikSaya) {
   const ket = el(
     "p",
     { class: "bantuan", id: "ket-dukung" },
-    "Dukungan berarti Anda juga mengalami kerusakan ini. Jumlah dukungan ikut menentukan urutan prioritas petugas.",
+    "Makin banyak dukungan, makin tinggi prioritasnya.",
   );
   if (!pengguna) {
     return el("div", { class: "detail-dukung" }, el("a", { href: "#/masuk", class: "tombol lembut penuh" }, ikon("hand-heart"), "Masuk untuk mendukung"), ket);
@@ -209,7 +206,6 @@ function kepala(d, instansi, sesi, milikSaya) {
       d.simulasi ? lencanaSimulasi() : null,
     ),
     el("p", { class: "detail-lokasi" }, ikon("map-pin", { kelas: "kecil" }), teksLokasi(d) || "Lokasi tidak diketahui"),
-    d.simulasi ? el("p", { class: "redup" }, "SIMULASI: data contoh untuk pengembangan, bukan laporan warga nyata.") : null,
     catatanStatus(d, instansi),
     el(
       "dl",
@@ -250,20 +246,10 @@ function bagianLokasi(d, instansi) {
           "li",
           {},
           el(
-            "div",
-            { class: "baris" },
-            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("map-pin")),
-            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, teksLokasi(d) || "Lokasi"), el("span", { class: "baris-ket angka" }, `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}`)),
-          ),
-        ),
-        el(
-          "li",
-          {},
-          el(
             "a",
             { class: "baris", href: tujuan, target: "_blank", rel: "noopener noreferrer" },
-            el("span", { class: "petak-ikon" }, ikon("navigation")),
-            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Petunjuk arah"), el("span", { class: "baris-ket" }, "Buka di Google Maps")),
+            el("span", { class: "petak-ikon" }, ikonDuo("navigation")),
+            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Petunjuk arah")),
             ikon("arrow-up-right", { kelas: "chevron" }),
           ),
         ),
@@ -273,7 +259,7 @@ function bagianLokasi(d, instansi) {
           el(
             "div",
             { class: "baris" },
-            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
+            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikonDuo("building-2")),
             el(
               "span",
               { class: "baris-isi" },
@@ -289,7 +275,7 @@ function bagianLokasi(d, instansi) {
               el(
                 "a",
                 { class: "baris", href: instansi.kanal_url, target: "_blank", rel: "noopener noreferrer" },
-                el("span", { class: "petak-ikon" }, ikon("landmark")),
+                el("span", { class: "petak-ikon" }, ikonDuo("landmark")),
                 el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, instansi.kanal_nama), el("span", { class: "baris-ket" }, "Kanal resmi instansi")),
                 ikon("arrow-up-right", { kelas: "chevron" }),
               ),
@@ -319,7 +305,6 @@ async function isiLencanaJejak(wadah, nomor) {
             "div",
             {},
             el("p", { class: "tebal" }, "Riwayat terverifikasi"),
-            el("p", { class: "redup" }, "Setiap perubahan status tercatat berurutan, dan perubahan diam-diam bisa terdeteksi."),
           ),
         )
       : el(
