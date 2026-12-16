@@ -470,11 +470,6 @@ body[data-tata="peta"] main {
   overflow: hidden;
 }
 
-body[data-tata="peta"] .kaki,
-body[data-tata="alur"] .kaki {
-  display: none;
-}
-
 /* Halaman baru masuk dengan halus; tidak dianimasikan bila pengguna meminta gerak dikurangi */
 main.masuk > * {
   animation: masuk-halaman 260ms var(--kurva-standar) both;
@@ -738,20 +733,6 @@ body[data-tata="alur"] .bar-tab {
 
 body[data-tata="alur"] main {
   padding-bottom: calc(var(--ruang-8) + var(--aman-bawah));
-}
-
-.kaki {
-  max-width: calc(var(--lebar-baca) + 2 * var(--ruang-4));
-  width: 100%;
-  margin: calc(-1 * var(--ruang-bawah) + var(--ruang-6)) auto 0;
-  padding: 0 var(--ruang-4) var(--ruang-bawah);
-  font-size: var(--teks-mini);
-  color: var(--warna-teks-redup);
-  text-align: center;
-}
-
-body[data-tata="lebar"] .kaki {
-  max-width: calc(var(--lebar-lebar) + 2 * var(--ruang-4));
 }
 
 /* --- Pengumuman (HUD gelap ala iOS). Teksnya juga masuk live region permanen untuk pembaca layar --- */
@@ -2033,24 +2014,27 @@ dialog.lembar.menutup::backdrop {
   background: transparent;
 }
 
-.leaflet-control-attribution,
-.leaflet-container .leaflet-control-attribution {
+.sumber-peta {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--warna-permukaan) 88%, transparent);
+  color: var(--warna-teks-redup);
+}
+
+.sumber-peta .ikon {
+  width: 18px;
+  height: 18px;
+}
+
+.leaflet-bottom.leaflet-right .sumber-peta {
   margin: 0 var(--ruang-2) var(--ruang-2) 0;
-  padding: 2px 8px;
-  border-radius: var(--radius-pil);
-  background: color-mix(in srgb, var(--warna-permukaan) 85%, transparent);
-  color: var(--warna-teks-redup);
-  font-size: 0.75rem;
-  line-height: 1.6;
-}
-
-.leaflet-control-attribution a {
-  color: var(--warna-teks-redup);
-  text-decoration: underline;
-}
-
-.leaflet-control-attribution .leaflet-attribution-flag {
-  display: none !important;
 }
 
 .leaflet-tooltip {
@@ -2210,11 +2194,6 @@ dialog.lembar.menutup::backdrop {
 
   body[data-tata="alur"] main {
     padding-bottom: var(--ruang-12);
-  }
-
-  .kaki {
-    margin-top: 0;
-    padding-bottom: var(--ruang-8);
   }
 
   .pengumuman,
@@ -2866,10 +2845,6 @@ button.bahaya.utama {
     overflow: hidden;
     clip-path: inset(50%);
   }
-}
-
-.kaki {
-  text-wrap: balance;
 }
 
 /* Halaman beranda: kepala tinggi dengan isi yang menumpuk di atasnya */

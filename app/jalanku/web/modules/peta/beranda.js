@@ -112,7 +112,6 @@ export async function halamanBeranda(wadah, _param, sesi) {
         el("ul", { class: "deret-geser" }, urut.slice(0, JUMLAH_KARTU).map(kartuLaporan)),
       );
     }
-    if ([...aktif, ...selesai].some((l) => l.simulasi)) wadah.append(el("p", { class: "catatan-simulasi" }, ikon("info", { kelas: "kecil" }), "Sebagian data SIMULASI"));
   } catch (galat) {
     ringkasan.after(catatan("galat", el("p", {}, galat.message)));
   }

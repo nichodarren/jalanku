@@ -1,6 +1,6 @@
 // Frontend modul akun. Pemilik: M2. Kontrak: /api/akun/* (app/kontrak/openapi.json, /api/docs)
 // Desain ulang 15 Des 2026 mengikuti halaman Pengaturan iOS: belum masuk = segmen Masuk | Daftar;
-// sudah masuk = kartu profil + daftar berkelompok (Laporan Saya, Kabar, alat Admin, Tentang, Keluar, Hapus akun).
+// sudah masuk = kartu profil + daftar berkelompok (Laporan Saya, alat Admin, Tentang, Keluar, Hapus akun).
 // Isian memakai autocomplete dan boleh ditempel (WCAG 3.3.8); kata sandi bisa ditampilkan.
 import { api } from "/shared/api.js";
 import { bukaLembar, catatan, el, ikon, ikonDuo, konfirmasi, kosongkan, muatCssModul, tandaiSibuk, umumkan } from "/shared/ui.js";
@@ -224,7 +224,6 @@ async function bukaTentang() {
     isi: [
       el("div", { class: "akun-tentang" }, el("img", { src: "/ikon/ikon.svg", alt: "", width: "64", height: "64" }), el("p", { class: "tebal" }, "JalanKu"), el("p", { class: "redup" }, "Jepret lubangnya, kawal perbaikannya.")),
       el("p", {}, "Laporkan jalan rusak di Jakarta cukup dengan foto. AI membantu memeriksa foto, laporan diteruskan ke Sudin Bina Marga kota terkait, dan statusnya bisa dipantau sampai diperbaiki."),
-      catatan("peringatan", el("p", {}, "Proyek akademik COMP6100001 Software Engineering, bukan kanal resmi pemerintah. Data pada versi ini sebagian berupa SIMULASI.")),
       el(
         "ul",
         { class: "grup" },
