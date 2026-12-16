@@ -46,6 +46,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Reporters can appeal an AI rejection once per report with `POST /api/laporan/{nomor}/banding`; the report returns to awaiting verification at the top of the Admin queue, and other users get 404 so the rejection does not leak (US-13, #65).
 - `POST /api/statistik/kejadian` records anonymous `buka_status` events (no user id, at most 30 per minute per IP), and `GET /api/statistik` gains an optional `metrik_a3` field with the share of reports opened by their reporter and the average support per report (US-24, FR-STAT-02, #96).
 - Browser system tests in `app/tests/sistem/` (`pytest -m sistem`, not part of CI): axe-core WCAG 2.2 AA on 16 core pages per role in light and dark at 390 and 1280 px, reflow at 320 px, and the main flows with the real CSP (keyboard map, sheets, reporting, out-of-area US-08, supporting from detail, Admin queue, offline). axe-core 4.14.1 is vendored under MPL-2.0.
+- Admin AI performance page `#/admin/ai`: share of reports decided by AI, Admin–AI agreement, appeals granted and level corrections from `GET /api/admin/ai/metrik`, plus a labelled-photo zip without reporter identity from `GET /api/admin/ai/ekspor`; sample data is excluded (US-22, #92).
 
 ### Changed
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
