@@ -116,7 +116,8 @@ export function pelacakStatus(status) {
       return el(
         "li",
         {
-          "data-keadaan": ditolak && i === kini ? "ditolak" : lewat ? "lewat" : null,
+          // Setelah ditolak, tahap berikutnya tidak akan terjadi: ditandai berhenti (pudar), bukan menunggu.
+          "data-keadaan": ditolak && i === kini ? "ditolak" : ditolak && i > kini ? "berhenti" : lewat ? "lewat" : null,
           "aria-current": i === kini ? "step" : null,
         },
         el("i", { "aria-hidden": "true" }, ditolak && i === kini ? ikon("x") : lewat ? ikon("check") : null),

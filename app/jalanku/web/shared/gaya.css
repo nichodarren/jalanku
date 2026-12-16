@@ -2810,10 +2810,25 @@ svg.ilus {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--warna-merek) 30%, transparent), inset 0 0 0 2px var(--warna-aspal);
 }
 
+/* Tahap terakhir tercapai (Selesai): centang hijau, satu-satunya tempat pelacak memakai warna status */
+.pelacak > li[data-keadaan="lewat"][aria-current="step"] > i {
+  background: var(--isi-selesai);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--isi-selesai) 22%, transparent);
+  color: #ffffff;
+}
+
 .pelacak > li[data-keadaan="ditolak"] > i {
   background: var(--isi-netral);
   box-shadow: none;
   color: #ffffff;
+}
+
+.pelacak > li[data-keadaan="berhenti"] {
+  opacity: 0.45;
+}
+
+.pelacak > li[data-keadaan="berhenti"] > i {
+  box-shadow: inset 0 0 0 2px var(--warna-isi-tekan);
 }
 
 /* --- Deret geser horizontal (Beranda, panel peta) --- */
@@ -2836,6 +2851,12 @@ svg.ilus {
 
 .deret-geser::-webkit-scrollbar {
   display: none;
+}
+
+/* Tombol di dalam catatan selebar isinya, bukan selebar catatan */
+.catatan-isi > .tombol,
+.catatan-isi > button {
+  justify-self: start;
 }
 
 /* --- Catatan proyek (disclaimer) ringkas di kaki halaman --- */
