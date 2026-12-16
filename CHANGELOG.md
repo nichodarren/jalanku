@@ -48,6 +48,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Browser system tests in `app/tests/sistem/` (`pytest -m sistem`, not part of CI): axe-core WCAG 2.2 AA on 16 core pages per role in light and dark at 390 and 1280 px, reflow at 320 px, and the main flows with the real CSP (keyboard map, sheets, reporting, out-of-area US-08, supporting from detail, Admin queue, offline). axe-core 4.14.1 is vendored under MPL-2.0.
 
 ### Changed
+- New visual design: yellow brand palette, a home page `#/beranda` (status counts, shortcuts, most severe reports), completion rings per Sudin on the statistics page, locally hosted Plus Jakarta Sans, and shorter interface copy. Home is now the first tab; My reports moved to the home and account pages. The privacy page now names every place where photos are public.
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
 - Redesigned the whole interface after Apple's Human Interface Guidelines and rechecked it against WCAG 2.2 AA (axe-core `wcag22aa`: 0 violations on every core page, light and dark, 390 and 1280 px):
