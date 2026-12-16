@@ -1,12 +1,22 @@
 /* Gaya modul peta (US-15, US-16). Pemilik: M6.
    Warna memakai token di shared/gaya.css. Tanpa atribut style= di JS (CSP style-src 'self'):
    warna lewat kelas, skala bubble lewat variabel --skala-bubble yang diatur dengan CSSOM.
-   Tata letak (pola Apple Maps): peta selebar layar, krom kaca melayang di atasnya, panel non-modal di bawah
-   (layar sempit) atau di kiri (layar lebar). */
+   Tata letak (pola Apple Maps, bahasa visual Aspal & Marka): peta selebar layar; krom kaca melayang (jenis peta,
+   filter, kontrol); satu panel kaca melayang di atas bar tab (layar sempit) atau di kiri (layar lebar) yang
+   berganti isi: ringkasan + legenda -> pratinjau laporan yang diketuk -> daftar (padanan aksesibel peta). */
 
 .layar-peta {
+  /* Puncak krom (di bawah poni) dan jarak panel dari bawah layar (di atas bar tab melayang) */
+  --atas-krom: calc(var(--aman-atas) + var(--ruang-3));
+  --tinggi-krom: 48px;
+  --bawah-panel: calc(max(var(--aman-bawah), var(--jarak-bar-tab)) + var(--tinggi-bar-tab) + var(--ruang-2));
   position: absolute;
   inset: 0;
+}
+
+/* Tombol Lapor terangkat ±25 px di atas bar tab (tamu & warga): panel menjaga jarak supaya tidak tertutup */
+body:has(.bar-tab .lapor-tengah) .layar-peta {
+  --bawah-panel: calc(max(var(--aman-bawah), var(--jarak-bar-tab)) + var(--tinggi-bar-tab) + 34px);
 }
 
 .peta-kanvas {
@@ -19,16 +29,139 @@
   --skala-bubble: 1;
 }
 
-/* --- Krom atas: segmen Aktif | Selesai + tombol filter --- */
-/* Petunjuk keyboard: hanya muncul saat peta atau penandanya difokus lewat keyboard. */
+/* --- Krom atas: segmen Aktif | Selesai (kapsul kaca) + tombol filter --- */
+.peta-atas {
+  position: absolute;
+  z-index: 1000;
+  top: var(--atas-krom);
+  left: var(--ruang-3);
+  right: var(--ruang-3);
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-2);
+  pointer-events: none;
+}
+
+.peta-atas > * {
+  pointer-events: auto;
+}
+
+.jenis-peta {
+  position: relative;
+  flex: 0 1 264px;
+  min-width: 0;
+  margin-right: auto;
+  padding: 4px;
+  border-radius: var(--radius-pil);
+}
+
+.jenis-peta .segmen {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.jenis-peta .segmen > a {
+  min-height: 40px;
+  color: var(--kaca-teks-redup);
+  font-weight: 700;
+}
+
+.jenis-peta .segmen > a:hover {
+  background: var(--warna-isi);
+}
+
+/* Pilihan aktif = pil aspal berhuruf kuning, bahasa yang sama dengan tab aktif di bar tab */
+.jenis-peta .segmen > a[aria-current="page"] {
+  background: var(--kaca-pilih);
+  color: var(--kaca-pada-pilih);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.peta-atas .tombol-bulat {
+  width: var(--tinggi-krom);
+  height: var(--tinggi-krom);
+}
+
+.peta-atas .lencana-angka {
+  top: -3px;
+  left: auto;
+  right: -3px;
+}
+
+/* --- Kontrol kanan: lokasi saya, perbesar, perkecil (satu kapsul tegak) --- */
+.peta-kontrol {
+  position: absolute;
+  z-index: 1000;
+  top: calc(var(--atas-krom) + var(--tinggi-krom) + var(--ruang-3));
+  right: var(--ruang-3);
+  display: grid;
+  width: var(--tinggi-krom);
+  border-radius: var(--radius-pil);
+}
+
+.peta-kontrol .tombol-bulat {
+  width: 100%;
+  height: 46px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.peta-kontrol .tombol-bulat:first-child {
+  border-radius: 24px 24px 0 0;
+}
+
+.peta-kontrol .tombol-bulat:last-child {
+  border-radius: 0 0 24px 24px;
+}
+
+/* Pemisah menjorok seperti daftar iOS */
+.peta-kontrol .tombol-bulat + .tombol-bulat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: var(--warna-garis);
+}
+
+.peta-kontrol .tombol-bulat:disabled {
+  color: var(--warna-teks-samar);
+  opacity: 1;
+}
+
+.peta-kontrol .tombol-bulat[aria-busy="true"] .ikon {
+  animation: kedip 1s ease-in-out infinite;
+}
+
+/* Tombol (i): keterangan warna peta, catatan data, dan sumber peta */
+.layar-peta > .sumber-peta {
+  position: absolute;
+  z-index: 1000;
+  top: calc(var(--atas-krom) + var(--tinggi-krom) + var(--ruang-3));
+  left: var(--ruang-3);
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  color: var(--kaca-teks-redup);
+}
+
+.layar-peta > .sumber-peta .ikon {
+  width: 20px;
+  height: 20px;
+}
+
+/* --- Petunjuk keyboard: hanya muncul saat peta atau penandanya difokus lewat keyboard --- */
 .petunjuk-keyboard {
   display: none;
   position: absolute;
   z-index: 1000;
-  top: calc(var(--aman-atas) + var(--ruang-3) + 56px);
+  top: calc(var(--atas-krom) + var(--tinggi-krom) + var(--ruang-3));
   left: 50%;
   width: max-content;
-  max-width: calc(100% - 2 * var(--ruang-4));
+  max-width: calc(100% - 2 * var(--ruang-4) - 2 * var(--tinggi-krom));
   margin: 0;
   padding: var(--ruang-2) var(--ruang-3);
   border-radius: var(--radius-kecil);
@@ -44,91 +177,14 @@
   display: block;
 }
 
-.peta-atas {
-  position: absolute;
-  z-index: 1000;
-  top: calc(var(--aman-atas) + var(--ruang-3));
-  left: var(--ruang-3);
-  right: var(--ruang-3);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ruang-2);
-  pointer-events: none;
-}
-
-.peta-atas > * {
-  pointer-events: auto;
-}
-
-.kapsul {
-  position: relative;
-  border-radius: 12px;
-  padding: 3px;
-}
-
-.kapsul .segmen {
-  min-width: 196px;
-  padding: 0;
-  background: transparent;
-}
-
-.peta-atas .tombol-bulat {
-  width: 46px;
-  height: 46px;
-}
-
-.peta-atas .lencana-angka {
-  top: -3px;
-  left: auto;
-  right: -3px;
-}
-
-/* --- Kontrol kanan: lokasi saya, perbesar, perkecil --- */
-.peta-kontrol {
-  position: absolute;
-  z-index: 1000;
-  top: calc(var(--aman-atas) + 72px);
-  right: var(--ruang-3);
-  display: grid;
-  border-radius: 12px;
-}
-
-.peta-kontrol .tombol-bulat {
-  width: 46px;
-  height: 46px;
-  border-radius: 0;
-}
-
-.peta-kontrol .tombol-bulat:first-child {
-  border-radius: 12px 12px 0 0;
-}
-
-.peta-kontrol .tombol-bulat:last-child {
-  border-radius: 0 0 12px 12px;
-}
-
-.peta-kontrol .tombol-bulat + .tombol-bulat {
-  border-top: 0.5px solid var(--warna-garis);
-}
-
-.peta-kontrol .tombol-bulat:disabled {
-  color: var(--warna-teks-samar);
-  opacity: 1;
-}
-
-.peta-kontrol .tombol-bulat[aria-busy="true"] .ikon {
-  animation: kedip 1s ease-in-out infinite;
-}
-
-/* --- Panel non-modal --- */
+/* --- Panel kaca melayang (non-modal) --- */
 .panel-peta {
   position: absolute;
   z-index: 1000;
   left: var(--ruang-2);
   right: var(--ruang-2);
-  bottom: calc(var(--tinggi-bar-tab) + max(var(--aman-bawah), var(--jarak-bar-tab)) + var(--ruang-2));
-  max-height: calc(100dvh - var(--aman-atas) - var(--tinggi-bar-tab) - 96px);
+  bottom: var(--bawah-panel);
+  max-height: calc(100dvh - var(--bawah-panel) - var(--atas-krom) - var(--tinggi-krom) - var(--ruang-3));
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -139,21 +195,28 @@
   animation: panel-naik var(--gerak-masuk) var(--kurva-masuk);
 }
 
+/* Panel memuat teks: bahan kaca yang lebih padat (pola material "regular" Apple) supaya tetap terbaca */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .panel-peta.kaca {
+    background: color-mix(in srgb, var(--kaca-latar-padat) 92%, transparent);
+  }
+}
+
 .panel-peta > * {
   flex: none;
 }
 
-/* Mode daftar: kepala, legenda, dan tombol Lapor tetap terlihat; hanya daftarnya yang digulir */
+/* Mode daftar (layar sempit): panel memanjang ke atas; hanya daftarnya yang digulir */
+.panel-peta[data-tampilan="daftar"] {
+  top: calc(var(--atas-krom) + var(--tinggi-krom) + var(--ruang-3));
+  max-height: none;
+}
+
 .panel-peta .daftar-peta {
   flex: 1 1 auto;
   min-height: 120px;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-.panel-peta[data-tampilan="daftar"] {
-  top: calc(var(--aman-atas) + 70px);
-  max-height: none;
 }
 
 @keyframes panel-naik {
@@ -165,9 +228,10 @@
 
 .panel-kepala {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ruang-3);
+  min-height: var(--sentuh-min);
 }
 
 .panel-judul {
@@ -176,18 +240,51 @@
   min-width: 0;
 }
 
+.panel-judul-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--ruang-2);
+}
+
 .panel-judul h2 {
-  font-size: var(--teks-judul);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.panel-judul h2:focus {
+  outline: none;
+}
+
+.panel-judul p {
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-mini);
+}
+
+.panel-kepala .ganti-tampilan {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: var(--teks-kecil);
+}
+
+.panel-kepala .ganti-tampilan .ikon {
+  width: 18px;
+  height: 18px;
 }
 
 .panel-peta .tutup {
   flex: none;
+  align-self: flex-start;
   width: 32px;
   height: 32px;
   background: var(--warna-isi);
   color: var(--warna-teks-redup);
 }
 
+/* Target sentuh 44 px untuk tombol tutup yang tampil 32 px */
 .panel-peta .tutup::after {
   content: "";
   position: absolute;
@@ -200,35 +297,60 @@
   stroke-width: 2.6;
 }
 
+/* --- Legenda ringkas: keping berisi gelembung contoh + jumlah --- */
 .legenda-peta {
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ruang-2) var(--ruang-4);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .legenda-peta li {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--ruang-2);
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius-pil);
+  background: var(--warna-isi);
+  color: var(--warna-teks);
+  font-size: var(--teks-mini);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.pratinjau {
-  display: flex;
+/* Cincin putus-putus "dikerjakan" digambar di luar gelembung: beri ruang supaya tidak menempel tepi keping */
+.legenda-peta .gelembung-mini.sedang {
+  margin: 0 3px 0 2px;
+}
+
+.legenda-peta strong {
+  font-size: var(--teks-kecil);
+  font-weight: 800;
+}
+
+/* Keterangan lengkap di lembar (i): satu baris per bentuk penanda */
+.keterangan-peta .baris {
+  min-height: 52px;
   gap: var(--ruang-3);
-  align-items: flex-start;
+}
+
+/* --- Pratinjau laporan yang diketuk --- */
+.pratinjau {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--ruang-3);
+  align-items: start;
 }
 
 .pratinjau-foto {
-  flex: none;
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--warna-isi);
   color: var(--warna-teks-samar);
 }
@@ -241,6 +363,7 @@
 
 .pratinjau-isi {
   display: grid;
+  align-content: start;
   gap: var(--ruang-2);
   min-width: 0;
 }
@@ -249,11 +372,26 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-mini);
 }
 
+.pratinjau-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.pratinjau-meta .ikon {
+  width: 15px;
+  height: 15px;
+}
+
+/* --- Daftar --- */
 .daftar-peta .baris {
-  min-height: 64px;
+  min-height: 60px;
 }
 
 /* --- Gelembung laporan: lingkaran + ekor, ujung ekor = titik laporan (iconAnchor 20,46) --- */
@@ -387,6 +525,13 @@
   outline-offset: 2px;
 }
 
+/* Contoh penanda SIMULASI di keterangan: tepi putus-putus (di peta tepinya putih putus-putus) */
+.gelembung-mini.simulasi {
+  box-shadow: none;
+  outline: 2px dashed var(--warna-teks-redup);
+  outline-offset: 1px;
+}
+
 /* --- Klaster: cakram netral berangka + cincin keparahan terparah (bukan warna menurut jumlah) --- */
 .bubble-cluster {
   --cincin: var(--warna-selesai);
@@ -397,7 +542,7 @@
   border-radius: 50%;
   background: var(--warna-permukaan-tinggi);
   color: var(--warna-teks);
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   border: 3.5px solid var(--cincin);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.28);
@@ -458,29 +603,59 @@
   stroke-width: 1;
 }
 
+/* --- Layar sempit, mode daftar: kontrol peta tertutup panel, jadi disembunyikan juga dari keyboard
+   (WCAG 2.4.11 fokus tidak boleh tersembunyi di balik konten) --- */
+@media (max-width: 899px) {
+  .layar-peta:has(.panel-peta[data-tampilan="daftar"]) :is(.peta-kontrol, .sumber-peta, .petunjuk-keyboard) {
+    visibility: hidden;
+  }
+}
+
 /* --- Layar lebar: panel di kiri seperti bilah samping Apple Maps di Mac --- */
 @media (min-width: 900px) {
+  .layar-peta {
+    --atas-krom: var(--ruang-4);
+  }
+
   .peta-atas {
-    top: var(--ruang-4);
     left: calc(var(--ruang-4) + 380px + var(--ruang-4));
-    right: var(--ruang-4);
+    right: auto;
+    width: 340px;
   }
 
   .peta-kontrol {
-    top: 80px;
+    top: var(--ruang-4);
     right: var(--ruang-4);
+  }
+
+  .layar-peta > .sumber-peta {
+    top: auto;
+    right: var(--ruang-4);
+    bottom: var(--ruang-4);
+    left: auto;
+  }
+
+  .petunjuk-keyboard {
+    left: calc(50% + 206px);
+    max-width: calc(100% - 380px - 4 * var(--ruang-4) - 2 * var(--tinggi-krom));
   }
 
   .panel-peta,
   .panel-peta[data-tampilan="daftar"] {
     top: var(--ruang-4);
+    right: auto;
     bottom: var(--ruang-4);
     left: var(--ruang-4);
-    right: auto;
     width: 380px;
     max-height: none;
+    border-radius: var(--radius-besar);
   }
+}
 
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .panel-peta.kaca {
+    background: var(--kaca-latar-padat);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -491,232 +666,12 @@
   }
 }
 
-/* --- Beranda: satu kartu kontrol melayang di atas, lembar ber-handle di bawah --- */
-.peta-atas {
-  padding: 6px;
-  border-radius: 12px;
-}
-
-.peta-merek {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-.peta-merek img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.peta-atas > nav {
-  flex: 1;
-  padding: 0;
-}
-
-.kapsul .segmen {
-  min-width: 0;
-  padding: 4px;
-  background: color-mix(in srgb, var(--warna-teks) 7%, var(--warna-permukaan));
-}
-
-.kapsul .segmen > a {
-  min-height: 44px;
-}
-
-.peta-atas .tombol-bulat {
-  width: 48px;
-  height: 48px;
-  background: transparent;
-}
-
-.peta-kontrol {
-  top: calc(var(--aman-atas) + 84px);
-  border-radius: 12px;
-}
-
-.peta-kontrol .tombol-bulat {
-  width: 48px;
-  height: 48px;
-}
-
-.panel-peta {
-  left: 0;
-  right: 0;
-  bottom: calc(var(--tinggi-bar-tab) + var(--aman-bawah));
-  gap: var(--ruang-3);
-  padding: 22px var(--ruang-4) var(--ruang-3);
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 24px rgb(38 50 56 / 0.12);
-}
-
-.panel-peta::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 36px;
-  height: 4px;
-  margin-left: -18px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--warna-teks) 18%, transparent);
-}
-
-.panel-peta[data-tampilan="daftar"] {
-  top: calc(var(--aman-atas) + 84px);
-}
-
-.panel-kepala {
-  align-items: center;
-}
-
-.panel-kepala .polos {
-  flex: none;
-  gap: 2px;
-  margin-right: -8px;
-  padding-inline: 8px;
-}
-
-.panel-judul h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.panel-judul p {
-  font-size: var(--teks-mini);
-}
-
-.legenda-peta {
-  gap: var(--ruang-2);
-}
-
-.legenda-peta li {
-  gap: 6px;
-  padding: 6px 12px 6px 6px;
-  border-radius: 999px;
-  background: var(--warna-latar);
-  font-size: var(--teks-mini);
-}
-
-.legenda-peta strong {
-  font-size: var(--teks-kecil);
-  font-weight: 700;
-}
-
-.kartu-geser {
-  width: 152px;
-  height: 100%;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: var(--ruang-3);
-  border-radius: 12px;
-  background: var(--warna-permukaan);
-  color: var(--warna-teks);
-  box-shadow: var(--bayang-2);
-  text-decoration: none;
-}
-
-.kartu-geser-atas {
-  margin-bottom: 6px;
-}
-
-.kartu-geser strong {
-  overflow: hidden;
-  font-size: var(--teks-kecil);
-  font-weight: 700;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-}
-
-.kartu-geser .redup {
-  font-size: var(--teks-mini);
-}
-
-.kartu-geser-kaki {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 6px;
-  color: var(--warna-aksen);
-  font-size: var(--teks-mini);
-  font-weight: 600;
-}
-
-.kartu-geser-kaki .ikon {
-  width: 16px;
-  height: 16px;
-}
-
-.kartu-statistik > .ikon {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 6px;
-  color: var(--warna-aksen);
-}
-
-@media (min-width: 900px) {
-  .peta-merek {
-    display: none;
+@media (forced-colors: active) {
+  .jenis-peta .segmen > a[aria-current="page"] {
+    outline: 2px solid CanvasText;
   }
 
-  .peta-atas {
-    right: auto;
-    width: 340px;
-  }
-
-  .peta-kontrol {
-    top: var(--ruang-4);
-  }
-
-  .panel-peta,
-  .panel-peta[data-tampilan="daftar"] {
-    top: var(--ruang-4);
-    right: auto;
-    bottom: var(--ruang-4);
-    left: var(--ruang-4);
-    padding-top: var(--ruang-4);
-    border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--warna-garis), 0 4px 16px rgb(38 50 56 / 0.12);
-  }
-
-  .panel-peta::before {
-    display: none;
-  }
-}
-
-.kartu-geser {
-  align-content: space-between;
-}
-
-.kartu-statistik {
-  align-content: start;
-}
-
-.peta-atas .segmen > a {
-  min-height: 44px;
-}
-
-.legenda-peta li {
-  background: var(--warna-isi);
-}
-
-
-/* Tombol info sumber peta: kiri atas di HP (bawahnya tertutup panel), kanan bawah di layar lebar */
-.layar-peta > .sumber-peta {
-  position: absolute;
-  z-index: 1000;
-  top: calc(var(--aman-atas) + 84px);
-  left: var(--ruang-3);
-}
-
-@media (min-width: 900px) {
-  .layar-peta > .sumber-peta {
-    top: auto;
-    right: var(--ruang-4);
-    bottom: var(--ruang-4);
-    left: auto;
+  .legenda-peta li {
+    border: 1px solid CanvasText;
   }
 }

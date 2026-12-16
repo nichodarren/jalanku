@@ -20,34 +20,34 @@ export function kurangiGerak() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Tombol info kecil yang membuka sumber data peta. */
-export function tombolSumberPeta() {
-  const baris = (judul, href, teks) =>
+/**
+ * Tombol info kecil yang membuka sumber data peta.
+ * @param {{judul?: string, isiAwal?: () => Node[], kelas?: string}} opsi
+ *   isiAwal: isi tambahan di atas daftar sumber (mis. keterangan penanda peta utama), dibuat saat lembar dibuka.
+ */
+export function tombolSumberPeta({ judul = "Sumber peta", isiAwal = null, kelas = "" } = {}) {
+  const baris = (nama, href, teks) =>
     el(
       "li",
       {},
-      el("div", { class: "baris" }, el("span", { class: "baris-isi" }, judul), el("a", { href, target: "_blank", rel: "noopener noreferrer" }, teks)),
+      el("div", { class: "baris" }, el("span", { class: "baris-isi" }, nama), el("a", { href, target: "_blank", rel: "noopener noreferrer" }, teks)),
+    );
+  const sumber = () =>
+    el(
+      "ul",
+      { class: "grup", "aria-label": "Sumber peta" },
+      baris("Peta", "https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
+      baris("Batas wilayah", "https://gadm.org/license.html", "© GADM"),
+      baris("Pustaka", "https://leafletjs.com", "Leaflet"),
     );
   return el(
     "button",
     {
       type: "button",
-      class: "sumber-peta",
-      "aria-label": "Sumber peta",
+      class: `sumber-peta ${kelas}`.trim(),
+      "aria-label": judul,
       "aria-haspopup": "dialog",
-      onclick: () =>
-        bukaLembar({
-          judul: "Sumber peta",
-          isi: [
-            el(
-              "ul",
-              { class: "grup" },
-              baris("Peta", "https://www.openstreetmap.org/copyright", "© OpenStreetMap"),
-              baris("Batas wilayah", "https://gadm.org/license.html", "© GADM"),
-              baris("Pustaka", "https://leafletjs.com", "Leaflet"),
-            ),
-          ],
-        }),
+      onclick: () => bukaLembar({ judul, isi: [...(isiAwal ? isiAwal() : []), sumber()] }),
     },
     ikon("info"),
   );

@@ -5,6 +5,8 @@
 // Desain ulang 15 Des 2026 mengikuti pola Apple Maps: peta selebar layar, segmen Aktif | Selesai, tombol kaca,
 // dan satu panel non-modal yang berganti isi: ringkasan + legenda → pratinjau laporan yang diketuk → daftar
 // (padanan aksesibel peta, dengan filter yang sama). Filter dibuka di lembar.
+// Desain v2 "Aspal & Marka" (17 Des 2026): panel kaca melayang di atas bar tab, legenda memuat "dikerjakan",
+// keterangan penanda + catatan data + sumber peta di balik satu tombol (i), tanpa deret kartu (sudah di Beranda).
 
 import { api } from "/shared/api.js";
 import { LABEL_TINGKAT } from "/shared/konstanta.js";
@@ -13,7 +15,6 @@ import {
   angka,
   bukaLembar,
   el,
-  formatTanggal,
   ikon,
   keadaanKosong,
   kosongkan,
@@ -21,8 +22,8 @@ import {
   lencanaStatus,
   lencanaTingkat,
   muatCssModul,
-  teksLokasi,
   umumkan,
+  waktuRelatif,
 } from "/shared/ui.js";
 import {
   aturSkalaBubble,
@@ -30,7 +31,6 @@ import {
   buatCluster,
   gelembungMini,
   kelasWarna,
-  labelLaporan,
   markerLaporan,
   tandaiTerpilih,
 } from "./bubble.js";
@@ -41,6 +41,12 @@ const KOTA = ["Jakarta Pusat", "Jakarta Utara", "Jakarta Barat", "Jakarta Selata
 const CSS_MODUL = "/modules/peta/peta.css";
 const MAKS_DAFTAR = 200;
 const URUT_PARAH = { rusak: 0, "kurang-baik": 1, selesai: 2 };
+
+/** Keterangan satu baris di daftar: tingkat (+ "dikerjakan") lalu kota. "Belum dikerjakan" tersirat. */
+function ketBaris(lap) {
+  const keadaan = lap.status === "selesai" ? [] : [LABEL_TINGKAT[lap.tingkat], lap.status === "sedang_dikerjakan" ? "dikerjakan" : null];
+  return [...keadaan, lap.kota].filter(Boolean).join(" · ");
+}
 
 function grupChip(judul, opsi, terpilih, berubah) {
   return el(
@@ -105,7 +111,7 @@ function halamanPeta(mode) {
     const lencanaFilter = el("span", { class: "lencana-angka", "aria-hidden": "true", hidden: true });
     const tombolFilter = el(
       "button",
-      { type: "button", class: "tombol-bulat", "aria-label": "Filter laporan", "aria-haspopup": "dialog", onclick: bukaFilter },
+      { type: "button", class: "tombol-bulat kaca", "aria-label": "Filter laporan", "aria-haspopup": "dialog", onclick: bukaFilter },
       ikon("sliders-horizontal"),
       lencanaFilter,
     );
@@ -121,11 +127,10 @@ function halamanPeta(mode) {
         kanvas,
         el(
           "div",
-          { class: "peta-atas kaca" },
-          el("span", { class: "peta-merek", "aria-hidden": "true" }, el("img", { src: "/ikon/ikon.svg", alt: "", width: "46", height: "46" })),
+          { class: "peta-atas" },
           el(
             "nav",
-            { class: "kapsul", "aria-label": "Jenis peta" },
+            { class: "jenis-peta kaca", "aria-label": "Jenis peta" },
             el(
               "div",
               { class: "segmen" },
@@ -136,7 +141,7 @@ function halamanPeta(mode) {
           tombolFilter,
         ),
         el("div", { class: "peta-kontrol kaca", role: "group", "aria-label": "Kontrol peta" }, tombolLokasi, tombolBesar, tombolKecil),
-        tombolSumberPeta(),
+        tombolSumberPeta({ judul: "Tentang peta", isiAwal: keteranganPeta, kelas: "kaca" }),
         // Leaflet bisa dipakai dengan keyboard tetapi tidak memberi tahu tombolnya; petunjuk ini muncul
         // hanya saat peta/penanda difokus lewat keyboard (CSS :has + :focus-visible), dan dibacakan
         // pembaca layar lewat aria-describedby pada wadah peta.
@@ -193,6 +198,44 @@ function halamanPeta(mode) {
       return el("h2", { id: "panel-judul", tabindex: "-1" }, teks);
     }
 
+    function adaSimulasi() {
+      return data.some((l) => l.simulasi);
+    }
+
+    /** Kepala panel: judul (fokus program) + lencana SIMULASI bila ada data contoh + aksi di kanan. */
+    function kepalaPanel(judul, { sub = null, kanan = null, simulasi = adaSimulasi() } = {}) {
+      return el(
+        "div",
+        { class: "panel-kepala" },
+        el(
+          "div",
+          { class: "panel-judul" },
+          el("div", { class: "panel-judul-baris" }, judulPanel(judul), simulasi ? lencanaSimulasi() : null),
+          sub ? el("p", {}, sub) : null,
+        ),
+        kanan,
+      );
+    }
+
+    /** Isi lembar (i): arti tiap bentuk penanda + catatan data; sumber peta ditambahkan peta-dasar.js. */
+    function keteranganPeta() {
+      const baris = (contoh, teks) => el("li", {}, el("div", { class: "baris" }, contoh, el("span", { class: "baris-isi" }, teks)));
+      const contohSimulasi = gelembungMini({ tingkat: "rusak" });
+      contohSimulasi.classList.add("simulasi");
+      return [
+        el(
+          "ul",
+          { class: "grup keterangan-peta", "aria-label": "Keterangan penanda" },
+          baris(gelembungMini({ tingkat: "rusak" }), "Rusak"),
+          baris(gelembungMini({ tingkat: "kurang_baik" }), "Kurang baik"),
+          baris(gelembungMini({ status: "sedang_dikerjakan" }, { netral: true }), "Sedang dikerjakan"),
+          baris(gelembungMini({ status: "selesai" }), "Sudah diperbaiki"),
+          adaSimulasi() ? baris(contohSimulasi, "Data SIMULASI, bukan laporan warga") : null,
+        ),
+        el("p", { class: "redup" }, "Hanya laporan yang sudah diperiksa AI atau Admin yang tampil di peta."),
+      ];
+    }
+
     function hitung() {
       const n = (f) => data.filter(f).length;
       return {
@@ -210,13 +253,10 @@ function halamanPeta(mode) {
         ? [
             item(gelembungMini({ tingkat: "rusak" }), h.rusak, "rusak", "rusak"),
             item(gelembungMini({ tingkat: "kurang_baik" }), h.kurang, "kurang baik", "kurang-baik"),
+            h.sedang ? item(gelembungMini({ status: "sedang_dikerjakan" }, { netral: true }), h.sedang, "dikerjakan", "dikerjakan") : null,
           ]
         : [item(gelembungMini({ status: "selesai" }), h.total, "selesai", "selesai")];
       return el("ul", { class: "legenda-peta", "aria-label": "Keterangan warna peta" }, isi);
-    }
-
-    function tombolLapor(kelas = "") {
-      return el("a", { href: "#/lapor", class: `tombol utama besar ${kelas}`.trim() }, ikon("camera"), "Laporkan jalan rusak");
     }
 
     function judulRingkas(h) {
@@ -228,14 +268,17 @@ function halamanPeta(mode) {
     function gambarRingkas() {
       const h = hitung();
       panel.append(
-        el(
-          "div",
-          { class: "panel-kepala" },
-          el("div", { class: "panel-judul" }, judulPanel(judulRingkas(h)), aktif && h.sedang ? el("p", { class: "redup" }, `${angka(h.sedang)} sedang dikerjakan`) : null),
-          galatMuat || !data.length
-            ? null
-            : el("button", { type: "button", class: "polos kecil", "aria-expanded": "false", onclick: () => ganti("daftar") }, "Lihat daftar", ikon("chevron-right")),
-        ),
+        kepalaPanel(judulRingkas(h), {
+          kanan:
+            galatMuat || !data.length
+              ? null
+              : el(
+                  "button",
+                  { type: "button", class: "lembut kecil ganti-tampilan", "aria-expanded": "false", onclick: () => ganti("daftar") },
+                  ikon("list"),
+                  "Daftar",
+                ),
+        }),
       );
       if (galatMuat) {
         panel.append(
@@ -246,48 +289,20 @@ function halamanPeta(mode) {
       }
       if (data.length) panel.append(legenda(h));
       else panel.append(el("p", { class: "redup" }, filterAktif() ? "Tidak ada laporan untuk filter ini." : aktif ? "Belum ada laporan aktif di peta." : "Belum ada jalan yang selesai diperbaiki."));
-      if (data.length) panel.append(kartuGeser());
-      else panel.append(tombolLapor("penuh"));
     }
 
     function urutParah() {
       return [...data].sort((a, b) => URUT_PARAH[kelasWarna(a)] - URUT_PARAH[kelasWarna(b)] || b.jumlah_dukungan - a.jumlah_dukungan);
     }
 
-    /** Beberapa laporan terparah sebagai kartu geser; daftar lengkapnya ada di "Lihat daftar". */
-    function kartuGeser() {
-      const kartu = (lap) =>
-        el(
-          "li",
-          {},
-          el(
-            "a",
-            { class: "kartu-geser", href: `#/laporan/${encodeURIComponent(lap.nomor)}` },
-            el("span", { class: "kartu-geser-atas" }, lap.status === "selesai" ? lencanaStatus(lap.status) : lencanaTingkat(lap.tingkat)),
-            el("strong", {}, lap.kecamatan || lap.nomor),
-            el("span", { class: "redup" }, lap.kota || ""),
-            el("span", { class: "kartu-geser-kaki nomor" }, lap.nomor, ikon("chevron-right")),
-          ),
-        );
-      return el(
-        "ul",
-        { class: "deret-geser", "aria-label": aktif ? "Laporan terparah" : "Perbaikan terbaru" },
-        urutParah().slice(0, 6).map(kartu),
-        el("li", {}, el("a", { class: "kartu-geser kartu-statistik", href: "#/statistik" }, ikon("chart-column"), el("strong", {}, "Lihat statistik"))),
-      );
-    }
-
     function gambarDaftar() {
       const h = hitung();
       panel.append(
-        el(
-          "div",
-          { class: "panel-kepala" },
-          el("div", { class: "panel-judul" }, judulPanel(judulRingkas(h))),
-          lebar.matches
+        kepalaPanel(judulRingkas(h), {
+          kanan: lebar.matches
             ? null
-            : el("button", { type: "button", class: "lembut kecil", "aria-expanded": "true", onclick: () => ganti("ringkas") }, ikon("map"), "Peta"),
-        ),
+            : el("button", { type: "button", class: "lembut kecil ganti-tampilan", "aria-expanded": "true", onclick: () => ganti("ringkas") }, ikon("map"), "Peta"),
+        }),
       );
       if (galatMuat) {
         panel.append(el("p", { class: "redup", role: "alert" }, galatMuat), el("button", { type: "button", class: "lembut", onclick: muat }, ikon("refresh-cw"), "Coba lagi"));
@@ -311,9 +326,8 @@ function halamanPeta(mode) {
                     el(
                       "span",
                       { class: "baris-isi" },
-                      el("span", { class: "baris-judul nomor" }, lap.nomor, lap.simulasi ? el("span", { class: "sr-only" }, " (SIMULASI)") : null),
-                      el("span", { class: "baris-ket" }, labelLaporan(lap)),
-                      el("span", { class: "baris-ket" }, teksLokasi(lap)),
+                      el("span", { class: "baris-judul" }, lap.kecamatan || lap.nomor, lap.simulasi ? el("span", { class: "sr-only" }, " (SIMULASI)") : null),
+                      el("span", { class: "baris-ket" }, ketBaris(lap)),
                     ),
                     ikon("chevron-right", { kelas: "chevron" }),
                   ),
@@ -332,14 +346,17 @@ function halamanPeta(mode) {
     async function gambarPratinjau() {
       const { lap } = terpilih;
       const gambar = el("div", { class: "pratinjau-foto", "aria-hidden": "true" }, ikon("images"));
-      const tanggal = el("span", {});
+      const tanggal = el("span", { hidden: true }, ikon("clock"), el("span", {}));
       panel.append(
-        el(
-          "div",
-          { class: "panel-kepala" },
-          el("div", { class: "panel-judul" }, judulPanel(lap.nomor), el("p", { class: "redup" }, teksLokasi(lap))),
-          el("button", { type: "button", class: "tombol-bulat tutup", "aria-label": "Tutup pratinjau", onclick: () => lepasPilihan({ fokusKePenanda: true }) }, ikon("x")),
-        ),
+        kepalaPanel(lap.kecamatan || lap.nomor, {
+          sub: [lap.kota, lap.nomor].filter(Boolean).join(" · "),
+          simulasi: false,
+          kanan: el(
+            "button",
+            { type: "button", class: "tombol-bulat tutup", "aria-label": "Tutup pratinjau", onclick: () => lepasPilihan({ fokusKePenanda: true }) },
+            ikon("x"),
+          ),
+        }),
         el(
           "div",
           { class: "pratinjau" },
@@ -350,14 +367,13 @@ function halamanPeta(mode) {
             el("div", { class: "deret-lencana" }, lap.status !== "selesai" ? lencanaTingkat(lap.tingkat) : null, lencanaStatus(lap.status), lap.simulasi ? lencanaSimulasi() : null),
             el(
               "p",
-              { class: "redup pratinjau-meta" },
-              ikon("users", { kelas: "kecil" }),
-              lap.jumlah_dukungan ? `${angka(lap.jumlah_dukungan)} warga mendukung` : "Belum ada dukungan",
+              { class: "pratinjau-meta" },
+              el("span", {}, ikon("users"), lap.jumlah_dukungan ? `${angka(lap.jumlah_dukungan)} mendukung` : "Belum ada dukungan"),
               tanggal,
             ),
           ),
         ),
-        el("a", { href: `#/laporan/${encodeURIComponent(lap.nomor)}`, class: "tombol utama penuh" }, "Lihat detail laporan", ikon("chevron-right")),
+        el("a", { href: `#/laporan/${encodeURIComponent(lap.nomor)}`, class: "tombol utama penuh" }, "Lihat detail", ikon("chevron-right")),
       );
       try {
         const d = await api.get(`/api/laporan/${encodeURIComponent(lap.nomor)}`);
@@ -367,7 +383,8 @@ function halamanPeta(mode) {
           kosongkan(gambar);
           gambar.append(el("img", { src: foto.url, alt: "", loading: "lazy", decoding: "async" }));
         }
-        tanggal.textContent = ` · Dilaporkan ${formatTanggal(d.dibuat_pada)}`;
+        tanggal.lastChild.textContent = waktuRelatif(d.dibuat_pada);
+        tanggal.hidden = false;
       } catch {
         // pratinjau tetap berguna tanpa foto
       }
@@ -520,7 +537,7 @@ function halamanPeta(mode) {
       if (tampilan !== "pratinjau") gambarPanel();
     }
 
-    panel.append(el("div", { class: "panel-kepala" }, el("div", { class: "panel-judul" }, judulPanel("Memuat laporan…"))));
+    panel.append(kepalaPanel("Memuat laporan…", { simulasi: false }));
     await muat();
   };
 }
