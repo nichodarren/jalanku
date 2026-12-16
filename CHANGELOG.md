@@ -50,6 +50,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Admin AI performance page `#/admin/ai`: share of reports decided by AI, Admin–AI agreement, appeals granted and level corrections from `GET /api/admin/ai/metrik`, plus a labelled-photo zip without reporter identity from `GET /api/admin/ai/ekspor`; sample data is excluded (US-22, #92).
 
 ### Changed
+- New visual design: yellow brand palette, a home page `#/beranda` (status counts, shortcuts, most severe reports), completion rings per Sudin on the statistics page, locally hosted Plus Jakarta Sans, and shorter interface copy. Home is now the first tab; My reports moved to the home and account pages. The privacy page now names every place where photos are public.
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
 - Redesigned the whole interface after Apple's Human Interface Guidelines and rechecked it against WCAG 2.2 AA (axe-core `wcag22aa`: 0 violations on every core page, light and dark, 390 and 1280 px):

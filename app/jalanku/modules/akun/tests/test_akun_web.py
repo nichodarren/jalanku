@@ -95,4 +95,4 @@ def test_kebijakan_tidak_menyebut_foto_tampil_di_peta():
     """Peta hanya memuat titik tanpa foto (lihat test_peta_web: tanpa foto_id); foto publik hanya di detail."""
     kode = _baca("privasi.js")
     assert "di peta" not in kode
-    assert "di halaman detail laporan" in kode
+    assert "di beranda, pratinjau peta, dan halaman detail laporan" in kode
