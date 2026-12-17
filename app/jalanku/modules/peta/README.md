@@ -19,6 +19,10 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 `GET /api/peta` sudah bekerja (mode aktif & riwayat, filter kota/tingkat multi-nilai dipisah koma, tanpa identitas pelapor). Frontend `#/peta` dan `#/riwayat` menampilkan bubble berkelompok (Leaflet.markercluster), filter, legenda, dan penanda SIMULASI.
 
+## Umpan "Laporan warga" (CR #120 R8, Des 2026)
+
+`GET /api/laporan-warga?urut=terbaru|sekitar&lat=&lon=&mulai=` (layanan `umpan`): kartu laporan **Publik** berstatus belum/sedang dikerjakan, tindak lanjut, atau selesai (tanpa menunggu, ditolak, digabung, Privat). `terbaru` = terbaru dulu; `sekitar` = dalam `RADIUS_SEKITAR_M` (5 km) dari titik pengguna, terdekat dulu, dengan `jarak_m` (tanpa koordinat → 400). 20 kartu per halaman, `berikutnya` = nilai `mulai` berikutnya. Kartu: nomor, status, tingkat, potongan deskripsi (≤ 160), foto bukti pertama, waktu, kecamatan/kota/alamat, jumlah dukungan, `ditandai` (pengguna masuk). Tanpa identitas pelapor. Dihitung di memori dari ≤ 1000 laporan publik terbaru (cukup untuk volume MVP; pindahkan ke SQL bila data besar). Frontend `#/umpan` (`umpan.js`): segmen "Di sekitar Anda | Terbaru", aksi Dukung · Simpan, "Muat lebih banyak". Test: `tests/test_laporan_warga.py`, `tests/test_umpan_web.py`.
+
 ## Pekerjaan
 
 - [x] US-15: endpoint data bubble `GET /api/peta` (tanpa pelapor_id); test di `tests/test_peta_api.py`

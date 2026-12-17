@@ -45,6 +45,10 @@ Replikasi alur JakLapor (JAKI). Status baru `tindak_lanjut` (aktif dan publik). 
 
 `LaporanBaru` menerima `alamat`, `detail_alamat` (≤ `MAKS_DETAIL_ALAMAT` = 100), `visibilitas` (`VISIBILITAS_PUBLIK` bawaan / `VISIBILITAS_PRIVAT`), dan `setuju_pernyataan` (disimpan sebagai `pernyataan_pada`). `MAKS_KETERANGAN` = 2000 (dulu 280); minimal 20 karakter diatur alur warga di `pelaporan`. `terbuka_untuk_umum(laporan)` = status publik **dan** jenis Publik: dipakai peta dan header cache foto. `boleh_dilihat` untuk laporan Privat: hanya pelapor, Admin, dan petugas instansi tujuannya. `cari_laporan(visibilitas=...)` untuk daftar publik. INSERT di `buat_laporan` kini mengikuti `_KOLOM` (satu sumber daftar kolom). Detail `GET /api/laporan/{nomor}` memuat `alamat`, `detail_alamat`, `visibilitas`. Test: `tests/test_isian_replikasi.py`.
 
+## Simpan / Ditandai (CR #120 R9, Des 2026)
+
+Tabel `laporan_tanda` (migrasi `003_tanda.sql`): `tandai`, `hapus_tanda`, `ditandai_oleh`, `tanda_massal`. Endpoint `PUT`/`DELETE /api/laporan/{nomor}/tanda` (wajib masuk; hanya laporan yang boleh dilihat, selain itu 404) dan `GET /api/saya/ditandai` (tanda terbaru dulu, disaring ulang dengan `boleh_dilihat`). Tanda ikut terhapus bersama laporan (CASCADE) dan bersama akun (`AkunDihapus`). Frontend: tombol Simpan di umpan, segmen "Ditandai" di halaman Aktivitas (`#/saya`). Test: `tests/test_tanda.py`.
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.
