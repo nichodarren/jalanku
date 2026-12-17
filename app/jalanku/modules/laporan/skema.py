@@ -57,3 +57,24 @@ class DetailLaporanKeluaran(BaseModel):
     visibilitas: str = "publik"  # CR #120 R5: publik | privat
     foto: list[FotoKeluaran]
     timeline: list[EntriTimelineKeluaran]
+
+
+class TandaKeluaran(BaseModel):
+    nomor: str
+    ditandai: bool
+
+
+class LaporanRingkasKeluaran(BaseModel):
+    """Baris daftar Ditandai (CR #120 R9)."""
+
+    nomor: str
+    status: str
+    tingkat: str | None
+    kota: str | None
+    kecamatan: str | None
+    alamat: str | None
+    dibuat_pada: str
+    foto_url: str | None
+    jumlah_dukungan: int
+    visibilitas: str
+    simulasi: bool
