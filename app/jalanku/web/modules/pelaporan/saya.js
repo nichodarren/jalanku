@@ -1,5 +1,6 @@
-// Halaman #/saya: laporan milik pengguna beserta status terkini (US-11). Pemilik: M3.
-// Kontrak: GET /api/saya/laporan.
+// Halaman #/saya "Aktivitas": laporan milik pengguna beserta status terkini (US-11) dan laporan yang disimpan
+// (CR #120 R9, replikasi JakLapor Aktivitas: Laporan Saya | Ditandai). Pemilik: M3.
+// Kontrak: GET /api/saya/laporan, GET /api/saya/ditandai.
 // Daftar berkelompok ala iOS. Desain v2: tiap baris = foto, kecamatan, satu lencana status, lalu nomor + tanggal
 // (tiga baris, bukan lima); aksi "Lapor" ada di bar tab, bar atas layar lebar, dan keadaan kosong.
 
@@ -40,11 +41,36 @@ function barisLaporan(lap) {
 
 export async function halamanSaya(wadah) {
   await muatCss();
+  let tab = "saya";
   const isi = el("div", { "aria-live": "polite" });
   const perbarui = el(
     "button",
     { type: "button", class: "tombol-bulat lembut", "aria-label": "Perbarui daftar", title: "Perbarui daftar", onclick: () => muat() },
     ikon("refresh-cw"),
+  );
+  const segmen = el(
+    "div",
+    { class: "segmen aktivitas-segmen", role: "group", "aria-label": "Pilih daftar" },
+    [
+      ["saya", "Laporan Saya"],
+      ["ditandai", "Ditandai"],
+    ].map(([nilai, label]) =>
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(nilai === tab),
+          "data-tab": nilai,
+          onclick: () => {
+            if (tab === nilai) return;
+            tab = nilai;
+            for (const b of segmen.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+            muat();
+          },
+        },
+        label,
+      ),
+    ),
   );
   wadah.append(
     el(
@@ -53,37 +79,59 @@ export async function halamanSaya(wadah) {
       el(
         "header",
         { class: "kepala-halaman" },
-        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Laporan Saya"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil hanya-lebar" }, ikon("camera"), "Lapor"))),
+        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Aktivitas"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil hanya-lebar" }, ikon("camera"), "Lapor"))),
       ),
+      segmen,
       isi,
     ),
   );
 
+  function tampilkanSaya(daftar) {
+    if (!daftar.length) {
+      isi.append(
+        keadaanKosong({
+          ikon: "camera",
+          judul: "Belum ada laporan",
+          ilustrasi: "menu-laporan",
+          teks: "Laporan yang Anda kirim tampil di sini.",
+          aksi: el("a", { href: "#/lapor", class: "tombol utama" }, ikon("camera"), "Lapor"),
+        }),
+      );
+      return;
+    }
+    const aktif = daftar.filter((l) => !["selesai", "ditolak", "digabung"].includes(l.status));
+    const lain = daftar.filter((l) => !aktif.includes(l));
+    const kelompok = (judul, item) =>
+      item.length
+        ? el("section", { class: "bagian" }, el("h2", { class: "judul-bagian" }, `${judul} · ${item.length}`), el("ul", { class: "grup" }, item.map(barisLaporan)))
+        : null;
+    isi.append(...[kelompok("Sedang berjalan", aktif), kelompok("Selesai & lainnya", lain)].filter(Boolean));
+  }
+
+  function tampilkanDitandai(daftar) {
+    if (!daftar.length) {
+      isi.append(
+        keadaanKosong({
+          ikon: "bookmark",
+          judul: "Belum ada yang disimpan",
+          teks: "Ketuk Simpan pada laporan warga untuk memantaunya di sini.",
+          aksi: el("a", { href: "#/umpan", class: "tombol utama" }, ikon("users"), "Lihat laporan warga"),
+        }),
+      );
+      return;
+    }
+    isi.append(el("section", { class: "bagian" }, el("h2", { class: "judul-bagian" }, `Disimpan · ${daftar.length}`), el("ul", { class: "grup" }, daftar.map(barisLaporan))));
+  }
+
   async function muat() {
     perbarui.disabled = true;
+    const ini = tab;
     kosongkan(isi);
     try {
-      const daftar = await tungguDengan(isi, api.get("/api/saya/laporan"));
+      const daftar = await tungguDengan(isi, api.get(ini === "saya" ? "/api/saya/laporan" : "/api/saya/ditandai"));
+      if (ini !== tab) return;
       kosongkan(isi);
-      if (!daftar.length) {
-        isi.append(
-          keadaanKosong({
-            ikon: "camera",
-            judul: "Belum ada laporan",
-            ilustrasi: "menu-laporan",
-            teks: "Laporan yang Anda kirim tampil di sini.",
-            aksi: el("a", { href: "#/lapor", class: "tombol utama" }, ikon("camera"), "Lapor"),
-          }),
-        );
-      } else {
-        const aktif = daftar.filter((l) => !["selesai", "ditolak", "digabung"].includes(l.status));
-        const lain = daftar.filter((l) => !aktif.includes(l));
-        const kelompok = (judul, item) =>
-          item.length
-            ? el("section", { class: "bagian" }, el("h2", { class: "judul-bagian" }, `${judul} · ${item.length}`), el("ul", { class: "grup" }, item.map(barisLaporan)))
-            : null;
-        isi.append(...[kelompok("Sedang berjalan", aktif), kelompok("Selesai & lainnya", lain)].filter(Boolean));
-      }
+      (ini === "saya" ? tampilkanSaya : tampilkanDitandai)(daftar);
     } catch (galat) {
       kosongkan(isi);
       isi.append(

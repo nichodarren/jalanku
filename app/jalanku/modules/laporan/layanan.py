@@ -650,10 +650,64 @@ def pendukung(laporan_id: int) -> list[int]:
 # --- Pelanggan kejadian ------------------------------------------------------------------------
 
 
+# --- Simpan / Ditandai (CR #120 R9) ------------------------------------------------------------
+
+
+def tandai(laporan_id: int, pengguna_id: int) -> bool:
+    """Simpan laporan untuk pengguna ini. True bila tanda baru; False bila sudah ditandai."""
+    with transaksi() as kon:
+        cur = kon.execute(
+            "INSERT OR IGNORE INTO laporan_tanda (laporan_id, pengguna_id, waktu) VALUES (?, ?, ?)",
+            (laporan_id, pengguna_id, sekarang()),
+        )
+        return cur.rowcount == 1
+
+
+def hapus_tanda(laporan_id: int, pengguna_id: int) -> bool:
+    with transaksi() as kon:
+        cur = kon.execute(
+            "DELETE FROM laporan_tanda WHERE laporan_id = ? AND pengguna_id = ?", (laporan_id, pengguna_id)
+        )
+        return cur.rowcount == 1
+
+
+def ditandai_oleh(pengguna_id: int, batas: int = 200) -> list[Laporan]:
+    """Laporan yang ditandai pengguna ini, tanda terbaru dulu. Visibilitas dicek pemanggil (rute)."""
+    kon = koneksi()
+    try:
+        rows = kon.execute(
+            """SELECT l.* FROM laporan_tanda t JOIN laporan l ON l.id = t.laporan_id
+               WHERE t.pengguna_id = ? ORDER BY t.waktu DESC, t.rowid DESC LIMIT ?""",
+            (pengguna_id, batas),
+        ).fetchall()
+    finally:
+        kon.close()
+    return [_ke_laporan(b) for b in rows]
+
+
+def tanda_massal(pengguna_id: int, laporan_ids: list[int]) -> set[int]:
+    """Bagian dari ``laporan_ids`` yang ditandai pengguna ini (untuk kartu umpan)."""
+    hasil: set[int] = set()
+    kon = koneksi()
+    try:
+        for i in range(0, len(laporan_ids), 500):
+            potong = laporan_ids[i : i + 500]
+            rows = kon.execute(
+                f"""SELECT laporan_id FROM laporan_tanda
+                    WHERE pengguna_id = ? AND laporan_id IN ({",".join("?" * len(potong))})""",  # noqa: S608
+                (pengguna_id, *potong),
+            ).fetchall()
+            hasil |= {b[0] for b in rows}
+    finally:
+        kon.close()
+    return hasil
+
+
 def _putus_tautan_pelapor(kejadian: AkunDihapus) -> None:
     with transaksi() as kon:
         kon.execute("UPDATE laporan SET pelapor_id = NULL WHERE pelapor_id = ?", (kejadian.pengguna_id,))
         kon.execute("DELETE FROM laporan_dukungan WHERE pengguna_id = ?", (kejadian.pengguna_id,))
+        kon.execute("DELETE FROM laporan_tanda WHERE pengguna_id = ?", (kejadian.pengguna_id,))
 
 
 def pasang() -> None:

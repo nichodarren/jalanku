@@ -6,10 +6,18 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
 
 from jalanku.core import TidakDitemukan, jalur_berkas
-from jalanku.modules.akun import Pengguna, pengguna_opsional
+from jalanku.modules.akun import Pengguna, pengguna_opsional, wajib_masuk
 
 from . import layanan
-from .skema import DetailLaporanKeluaran, EntriJejakKeluaran, EntriTimelineKeluaran, FotoKeluaran, JejakKeluaran
+from .skema import (
+    DetailLaporanKeluaran,
+    EntriJejakKeluaran,
+    EntriTimelineKeluaran,
+    FotoKeluaran,
+    JejakKeluaran,
+    LaporanRingkasKeluaran,
+    TandaKeluaran,
+)
 
 router = APIRouter(tags=["laporan"])
 
@@ -74,3 +82,47 @@ def foto(foto_id: int, penonton: Pengguna | None = Depends(pengguna_opsional)):
     # di cache browser/proxy mana pun.
     cache = "public, max-age=86400" if layanan.terbuka_untuk_umum(lap) else "private, no-store"
     return FileResponse(jalur_berkas(f.berkas), media_type="image/jpeg", headers={"Cache-Control": cache})
+
+
+# --- Simpan / Ditandai (CR #120 R9) ------------------------------------------------------------
+
+
+@router.put("/api/laporan/{nomor}/tanda", response_model=TandaKeluaran, summary="CR #120 R9 simpan (tandai) laporan")
+def tandai(nomor: str, pengguna: Pengguna = Depends(wajib_masuk)):
+    lap = layanan.ambil_untuk_penonton(nomor, pengguna)  # 404 bila tidak boleh dilihat
+    layanan.tandai(lap.id, pengguna.id)
+    return TandaKeluaran(nomor=lap.nomor, ditandai=True)
+
+
+@router.delete("/api/laporan/{nomor}/tanda", response_model=TandaKeluaran, summary="CR #120 R9 hapus tanda")
+def hapus_tanda(nomor: str, pengguna: Pengguna = Depends(wajib_masuk)):
+    lap = layanan.ambil_laporan(nomor)  # 404 bila tidak ada; tanda milik sendiri selalu boleh dihapus
+    layanan.hapus_tanda(lap.id, pengguna.id)
+    return TandaKeluaran(nomor=lap.nomor, ditandai=False)
+
+
+@router.get(
+    "/api/saya/ditandai", response_model=list[LaporanRingkasKeluaran], summary="CR #120 R9 laporan yang ditandai"
+)
+def ditandai(pengguna: Pengguna = Depends(wajib_masuk)):
+    daftar = [lap for lap in layanan.ditandai_oleh(pengguna.id) if layanan.boleh_dilihat(lap, pengguna)]
+    dukungan = layanan.jumlah_dukungan_massal([lap.id for lap in daftar])
+    hasil = []
+    for lap in daftar:
+        foto = next((f for f in layanan.daftar_foto(lap.id) if f.jenis == "bukti"), None)
+        hasil.append(
+            LaporanRingkasKeluaran(
+                nomor=lap.nomor,
+                status=lap.status,
+                tingkat=lap.tingkat,
+                kota=lap.kota,
+                kecamatan=lap.kecamatan,
+                alamat=lap.alamat,
+                dibuat_pada=lap.dibuat_pada,
+                foto_url=f"/api/foto/{foto.id}" if foto else None,
+                jumlah_dukungan=dukungan.get(lap.id, 0),
+                visibilitas=lap.visibilitas,
+                simulasi=lap.simulasi,
+            )
+        )
+    return hasil

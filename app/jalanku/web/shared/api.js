@@ -52,4 +52,5 @@ export const api = {
   put: (jalur, isi) => kirim("PUT", jalur, isi),
   patch: (jalur, isi) => kirim("PATCH", jalur, isi),
   hapus: (jalur) => kirim("DELETE", jalur),
+  hapus: (jalur) => kirim("DELETE", jalur),
 };

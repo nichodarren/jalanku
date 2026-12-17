@@ -1,0 +1,124 @@
+/* Umpan "Laporan warga" #/umpan (CR #120 R8, replikasi JakLapor). Token dari /shared/gaya.css. */
+.umpan {
+  display: grid;
+  gap: var(--ruang-4);
+}
+
+.umpan-segmen {
+  width: 100%;
+}
+
+.umpan-daftar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--ruang-4);
+}
+
+.umpan-kartu {
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+}
+
+.umpan-tautan {
+  display: grid;
+  gap: var(--ruang-2);
+  padding: var(--ruang-4) var(--ruang-4) var(--ruang-3);
+  color: var(--warna-teks);
+  text-decoration: none;
+}
+
+.umpan-kepala {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ruang-2);
+  font-size: var(--teks-kecil);
+}
+
+.umpan-kategori {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.umpan-foto {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-kecil);
+  overflow: hidden;
+  background: linear-gradient(170deg, #50535b 0%, #2a2c31 60%, #1c1d21 100%);
+}
+
+.umpan-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Kanan atas: kiri atas foto contoh sudah berisi tanda air SIMULASI */
+.umpan-foto .lencana[data-nada="simulasi"] {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgb(0 0 0 / 0.62);
+  color: #ffffff;
+}
+
+.umpan-lokasi {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-kecil);
+}
+
+.umpan-lokasi .ikon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.umpan-teks {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.umpan-aksi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--warna-garis);
+}
+
+.umpan-aksi-tombol {
+  min-height: var(--sentuh-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruang-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--warna-teks);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.umpan-aksi-tombol + .umpan-aksi-tombol {
+  border-left: 1px solid var(--warna-garis);
+}
+
+.umpan-aksi-tombol[aria-pressed="true"] .ikon {
+  fill: currentColor;
+}
+
+.umpan-aksi-tombol:disabled {
+  color: var(--warna-teks-redup);
+}
+
+.umpan-bawah:empty {
+  display: none;
+}

@@ -477,6 +477,14 @@
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_id: 'int') -> 'list[Foto]'"
     },
+    "ditandai_oleh": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(pengguna_id: 'int', batas: 'int' = 200) -> 'list[Laporan]'"
+    },
+    "hapus_tanda": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(laporan_id: 'int', pengguna_id: 'int') -> 'bool'"
+    },
     "jumlah_dukungan": {
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_id: 'int') -> 'int'"
@@ -497,6 +505,14 @@
       "jenis": "router"
     },
     "tambah_dukungan": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(laporan_id: 'int', pengguna_id: 'int') -> 'bool'"
+    },
+    "tanda_massal": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(pengguna_id: 'int', laporan_ids: 'list[int]') -> 'set[int]'"
+    },
+    "tandai": {
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_id: 'int', pengguna_id: 'int') -> 'bool'"
     },

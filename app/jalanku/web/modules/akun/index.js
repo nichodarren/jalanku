@@ -299,7 +299,7 @@ function halamanProfil(wadah, pengguna) {
     pengguna.peran === "petugas" ? kelompok("Petugas", barisTautan("#/petugas", "hard-hat", "Tugas wilayah saya", { nada: "dikerjakan" })) : null,
     kelompok(
       "Lainnya",
-      barisTautan("#/saya", "clipboard-list", "Laporan Saya"),
+      barisTautan("#/saya", "clipboard-list", "Aktivitas"),
       barisTautan("#/statistik", "chart-column", "Statistik"),
       barisTautan("#/privasi", "shield-check", "Kebijakan privasi"),
       barisTombol("info", "Tentang JalanKu", bukaTentang),

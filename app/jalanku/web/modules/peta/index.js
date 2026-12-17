@@ -35,6 +35,7 @@ import {
   tandaiTerpilih,
 } from "./bubble.js";
 import { halamanBeranda } from "./beranda.js";
+import { halamanUmpan } from "./umpan.js";
 
 // Lima kota administrasi daratan, sama dengan wilayah.KOTA di backend.
 const KOTA = ["Jakarta Pusat", "Jakarta Utara", "Jakarta Barat", "Jakarta Selatan", "Jakarta Timur"];
@@ -546,4 +547,5 @@ export const rute = [
   { jalur: "#/beranda", judul: "Beranda", menu: true, peran: null, tampil: halamanBeranda },
   { jalur: "#/peta", judul: "Peta", menu: true, peran: null, tampil: halamanPeta("aktif") },
   { jalur: "#/riwayat", judul: "Riwayat perbaikan", menu: false, peran: null, tampil: halamanPeta("riwayat") },
+  { jalur: "#/umpan", judul: "Laporan warga", menu: false, peran: null, tampil: halamanUmpan },
 ];

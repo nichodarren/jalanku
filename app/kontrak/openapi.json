@@ -1239,6 +1239,122 @@
         "title": "KanalLuar",
         "type": "object"
       },
+      "KartuUmpanKeluaran": {
+        "description": "Kartu umpan \"Laporan Warga\" (CR #120 R8). Tanpa identitas pelapor (NFR-PRI-01).",
+        "properties": {
+          "alamat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alamat"
+          },
+          "dibuat_pada": {
+            "title": "Dibuat Pada",
+            "type": "string"
+          },
+          "ditandai": {
+            "title": "Ditandai",
+            "type": "boolean"
+          },
+          "foto_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Url"
+          },
+          "jarak_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jarak M"
+          },
+          "jumlah_dukungan": {
+            "title": "Jumlah Dukungan",
+            "type": "integer"
+          },
+          "kecamatan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kecamatan"
+          },
+          "keterangan": {
+            "title": "Keterangan",
+            "type": "string"
+          },
+          "kota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kota"
+          },
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          },
+          "simulasi": {
+            "title": "Simulasi",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tingkat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tingkat"
+          }
+        },
+        "required": [
+          "nomor",
+          "status",
+          "tingkat",
+          "keterangan",
+          "foto_url",
+          "dibuat_pada",
+          "kota",
+          "kecamatan",
+          "alamat",
+          "jumlah_dukungan",
+          "jarak_m",
+          "simulasi",
+          "ditandai"
+        ],
+        "title": "KartuUmpanKeluaran",
+        "type": "object"
+      },
       "KejadianMasukan": {
         "properties": {
           "jenis": {
@@ -1277,6 +1393,105 @@
           "alasan"
         ],
         "title": "KoreksiMasukan",
+        "type": "object"
+      },
+      "LaporanRingkasKeluaran": {
+        "description": "Baris daftar Ditandai (CR #120 R9).",
+        "properties": {
+          "alamat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alamat"
+          },
+          "dibuat_pada": {
+            "title": "Dibuat Pada",
+            "type": "string"
+          },
+          "foto_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Url"
+          },
+          "jumlah_dukungan": {
+            "title": "Jumlah Dukungan",
+            "type": "integer"
+          },
+          "kecamatan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kecamatan"
+          },
+          "kota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kota"
+          },
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          },
+          "simulasi": {
+            "title": "Simulasi",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tingkat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tingkat"
+          },
+          "visibilitas": {
+            "title": "Visibilitas",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nomor",
+          "status",
+          "tingkat",
+          "kota",
+          "kecamatan",
+          "alamat",
+          "dibuat_pada",
+          "foto_url",
+          "jumlah_dukungan",
+          "visibilitas",
+          "simulasi"
+        ],
+        "title": "LaporanRingkasKeluaran",
         "type": "object"
       },
       "LaporanSayaKeluaran": {
@@ -1863,6 +2078,24 @@
         "title": "StatusPetugasKeluaran",
         "type": "object"
       },
+      "TandaKeluaran": {
+        "properties": {
+          "ditandai": {
+            "title": "Ditandai",
+            "type": "boolean"
+          },
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nomor",
+          "ditandai"
+        ],
+        "title": "TandaKeluaran",
+        "type": "object"
+      },
       "TitikPetaKeluaran": {
         "properties": {
           "jumlah_dukungan": {
@@ -2007,6 +2240,34 @@
           }
         },
         "title": "UbahInstansiMasukan",
+        "type": "object"
+      },
+      "UmpanKeluaran": {
+        "properties": {
+          "berikutnya": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berikutnya"
+          },
+          "item": {
+            "items": {
+              "$ref": "#/components/schemas/KartuUmpanKeluaran"
+            },
+            "title": "Item",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "berikutnya"
+        ],
+        "title": "UmpanKeluaran",
         "type": "object"
       },
       "ValidasiMasukan": {
@@ -2977,6 +3238,101 @@
         ]
       }
     },
+    "/api/laporan-warga": {
+      "get": {
+        "operationId": "laporan_warga_api_laporan_warga_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "urut",
+            "required": false,
+            "schema": {
+              "default": "terbaru",
+              "enum": [
+                "terbaru",
+                "sekitar"
+              ],
+              "title": "Urut",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 90,
+                  "minimum": -90,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lat"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lon"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mulai",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Mulai",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UmpanKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 R8 umpan Laporan Warga (Di Sekitarmu / Terbaru)",
+        "tags": [
+          "peta"
+        ]
+      }
+    },
     "/api/laporan/{nomor}": {
       "get": {
         "operationId": "detail_api_laporan__nomor__get",
@@ -3140,6 +3496,88 @@
           }
         },
         "summary": "US-32 jejak audit anti-ubah (rantai hash timeline)",
+        "tags": [
+          "laporan"
+        ]
+      }
+    },
+    "/api/laporan/{nomor}/tanda": {
+      "delete": {
+        "operationId": "hapus_tanda_api_laporan__nomor__tanda_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TandaKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 R9 hapus tanda",
+        "tags": [
+          "laporan"
+        ]
+      },
+      "put": {
+        "operationId": "tandai_api_laporan__nomor__tanda_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TandaKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 R9 simpan (tandai) laporan",
         "tags": [
           "laporan"
         ]
@@ -3560,6 +3998,31 @@
         "summary": "FR-TGN-02 ubah status",
         "tags": [
           "penanganan"
+        ]
+      }
+    },
+    "/api/saya/ditandai": {
+      "get": {
+        "operationId": "ditandai_api_saya_ditandai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LaporanRingkasKeluaran"
+                  },
+                  "title": "Response Ditandai Api Saya Ditandai Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "CR #120 R9 laporan yang ditandai",
+        "tags": [
+          "laporan"
         ]
       }
     },
