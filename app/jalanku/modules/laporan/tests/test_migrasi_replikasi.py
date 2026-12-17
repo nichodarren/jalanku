@@ -13,6 +13,7 @@ from conftest import TITIK, foto_bytes
 from jalanku.core import db
 from jalanku.core.config import muat_ulang_pengaturan
 from jalanku.modules import laporan as L
+from jalanku.modules.laporan import layanan
 from jalanku.modules.laporan.layanan import periksa_jejak
 
 MIGRASI = "laporan/002_replikasi_jaki.sql"
@@ -28,8 +29,12 @@ def db_lama(tmp_path, monkeypatch):
     monkeypatch.setenv("JALANKU_DATA", str(tmp_path / "var_lama"))
     muat_ulang_pengaturan()
     asli = db.daftar_migrasi
+    kolom_penuh = list(layanan._KOLOM)
     monkeypatch.setattr(db, "daftar_migrasi", lambda: [m for m in asli() if m[0] != MIGRASI])
     db.jalankan_migrasi()
+    # Kode sekarang membaca kolom baru; data "versi lama" dibuat dengan daftar kolom lama.
+    kolom_baru = {"tindak_lanjut_pada", "estimasi_selesai", "alamat", "detail_alamat", "visibilitas", "pernyataan_pada"}
+    monkeypatch.setattr(layanan, "_KOLOM", [k for k in layanan._KOLOM if k not in kolom_baru])
     lat, lon = TITIK["monas"]
     lap = L.buat_laporan(
         L.LaporanBaru(
@@ -50,6 +55,7 @@ def db_lama(tmp_path, monkeypatch):
     L.tambah_dukungan(lap.id, 2)
     L.tambah_dukungan(lap.id, 3)
     monkeypatch.setattr(db, "daftar_migrasi", asli)
+    monkeypatch.setattr(layanan, "_KOLOM", kolom_penuh)
     return lap
 
 

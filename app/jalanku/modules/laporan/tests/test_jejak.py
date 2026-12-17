@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.core import koneksi
 from jalanku.modules import laporan as L
 from jalanku.modules.laporan.layanan import _hash_entri
@@ -38,7 +38,7 @@ def _buat(keputusan: str = "terverifikasi", pelapor_id: int | None = 1) -> L.Lap
 def _selesai() -> L.Laporan:
     lap = _buat()
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50, catatan="Mulai | tambal")
-    return L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    return selesaikan(lap.nomor, petugas_id=50)
 
 
 def _baris(laporan_id: int) -> list[dict]:

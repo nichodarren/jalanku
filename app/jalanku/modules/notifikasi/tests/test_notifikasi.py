@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.core import koneksi, terbitkan
 from jalanku.modules import laporan as L
 from jalanku.modules import notifikasi
@@ -118,7 +118,7 @@ def test_tidak_ada_kabar_bila_dimatikan_dan_kembali_saat_dinyalakan():
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
     assert _pesan(1) == []
     N.atur_aktif(1, True)
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor, petugas_id=50)
     assert len(_pesan(1)) == 1
 
 
@@ -141,7 +141,7 @@ def test_laporan_tanpa_pelapor_dan_pendukung_tidak_membuat_kabar():
 def test_daftar_terbaru_dulu_dan_tandai_dibaca_hanya_milik_sendiri():
     lap = _buat()
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor, petugas_id=50)
     kabar = N.daftar_kabar(1)
     assert ["sudah diperbaiki" in kabar[0].pesan, "sedang dikerjakan" in kabar[1].pesan] == [True, True]
     assert N.tandai_dibaca(2, kabar[0].id) is None  # bukan milik pengguna 2

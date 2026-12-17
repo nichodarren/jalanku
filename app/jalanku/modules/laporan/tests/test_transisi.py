@@ -54,8 +54,12 @@ def _dalam_status(status: str) -> L.Laporan:
         return _buat("terverifikasi")
     if status == L.STATUS_SEDANG:
         return L.ubah_status(_buat("terverifikasi").nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS)
+    if status == L.STATUS_TINDAK_LANJUT:
+        nomor = _buat("terverifikasi").nomor
+        return L.ubah_status(nomor, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS, foto_sesudah=_foto())
     if status == L.STATUS_SELESAI:
-        return L.ubah_status(_buat("terverifikasi").nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, foto_sesudah=_foto())
+        nomor = _dalam_status(L.STATUS_TINDAK_LANJUT).nomor
+        return L.ubah_status(nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN)
     if status == L.STATUS_DIGABUNG:
         induk = _buat("terverifikasi")
         return L.ubah_status(_buat().nomor, L.STATUS_DIGABUNG, L.PELAKU_ADMIN, induk_nomor=induk.nomor)
@@ -67,7 +71,7 @@ def _argumen_sah(ke: str) -> dict:
     arg: dict = {"catatan": "Bukan jalan, foto halaman rumah"}
     if ke == L.STATUS_BELUM:
         arg["tingkat"] = L.TINGKAT_KURANG_BAIK
-    if ke == L.STATUS_SELESAI:
+    if ke == L.STATUS_TINDAK_LANJUT:
         arg["foto_sesudah"] = _foto((200, 200, 200))
     if ke == L.STATUS_DIGABUNG:
         arg["induk_nomor"] = _buat("terverifikasi").nomor
@@ -82,13 +86,18 @@ SAH = {
     (L.STATUS_MENUNGGU, L.STATUS_DIGABUNG, L.PELAKU_ADMIN),
     (L.STATUS_BELUM, L.STATUS_DIGABUNG, L.PELAKU_ADMIN),
     (L.STATUS_BELUM, L.STATUS_SEDANG, L.PELAKU_PETUGAS),
-    (L.STATUS_BELUM, L.STATUS_SELESAI, L.PELAKU_PETUGAS),
-    (L.STATUS_SEDANG, L.STATUS_SELESAI, L.PELAKU_PETUGAS),
+    # CR #120 (replikasi JakLapor): tindak lanjut petugas → validasi Admin; pelapor bisa membuka ulang
+    (L.STATUS_BELUM, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS),
+    (L.STATUS_SEDANG, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS),
+    (L.STATUS_TINDAK_LANJUT, L.STATUS_SELESAI, L.PELAKU_ADMIN),
+    (L.STATUS_TINDAK_LANJUT, L.STATUS_SEDANG, L.PELAKU_ADMIN),
+    (L.STATUS_SELESAI, L.STATUS_SEDANG, L.PELAKU_PELAPOR),
 }
 SEMUA_STATUS = [
     L.STATUS_MENUNGGU,
     L.STATUS_BELUM,
     L.STATUS_SEDANG,
+    L.STATUS_TINDAK_LANJUT,
     L.STATUS_SELESAI,
     L.STATUS_DITOLAK,
     L.STATUS_DIGABUNG,
@@ -224,22 +233,22 @@ def test_gabung_ke_induk_aktif_diterima(status_induk):
     assert hasil.status == L.STATUS_DIGABUNG
 
 
-# --- Selesai: foto sesudah wajib bila konfigurasi aktif -----------------------------------------
+# --- Tindak lanjut: foto sesudah wajib bila konfigurasi aktif (BR-08, CR #120) ------------------
 
 
 @pytest.mark.parametrize("dari", [L.STATUS_BELUM, L.STATUS_SEDANG])
-def test_selesai_tanpa_foto_sesudah_ditolak(dari):
+def test_tindak_lanjut_tanpa_foto_sesudah_ditolak(dari):
     lap = _dalam_status(dari)
     with pytest.raises(TidakValid, match="foto setelah perbaikan"):
-        L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS)
+        L.ubah_status(lap.nomor, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS)
     assert L.ambil_laporan(lap.nomor).status == dari
 
 
-def test_selesai_tanpa_foto_boleh_bila_konfigurasi_mematikan(monkeypatch):
+def test_tindak_lanjut_tanpa_foto_boleh_bila_konfigurasi_mematikan(monkeypatch):
     monkeypatch.setenv("JALANKU_WAJIB_FOTO_SELESAI", "0")
     muat_ulang_pengaturan()
-    hasil = L.ubah_status(_dalam_status(L.STATUS_SEDANG).nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS)
-    assert hasil.status == L.STATUS_SELESAI and hasil.selesai_pada is not None
+    hasil = L.ubah_status(_dalam_status(L.STATUS_SEDANG).nomor, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS)
+    assert hasil.status == L.STATUS_TINDAK_LANJUT and hasil.tindak_lanjut_pada is not None
 
 
 # --- Boundary saat membuat laporan --------------------------------------------------------------

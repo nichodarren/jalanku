@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from conftest import foto_bytes
+from conftest import foto_bytes, selesaikan
 from jalanku.core import ke_datetime
 from jalanku.core.waktu import atur_waktu
 from jalanku.modules import laporan as L
@@ -47,7 +47,7 @@ def _dikerjakan(lap: L.Laporan, jam_setelah_verifikasi: float) -> None:
 
 def _selesai(lap: L.Laporan, jam_setelah_verifikasi: float) -> None:
     atur_waktu(_jam(lap.diverifikasi_pada, jam_setelah_verifikasi))
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=900, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor, petugas_id=900)
 
 
 def _per_instansi(data: dict) -> dict[str, dict]:
