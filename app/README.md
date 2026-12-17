@@ -69,7 +69,7 @@ app/
 
 Lihat [`.env.example`](.env.example). Di produksi wajib: `JALANKU_MODE=prod`, `JALANKU_DATA` di disk persisten, `JALANKU_URL_DASAR` HTTPS, dan SMTP.
 
-Deploy, backup harian, dan pemulihan: [`../docs/operasional.md`](../docs/operasional.md).
+Deploy, backup harian, dan pemulihan: [`OPERASIONAL.md`](OPERASIONAL.md).
 
 ## Masalah umum
 

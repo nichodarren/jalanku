@@ -1,4 +1,4 @@
-# Menjalankan JalanKu di satu server: aplikasi + backup harian. Panduan: docs/operasional.md
+# Menjalankan JalanKu di satu server: aplikasi + backup harian. Panduan: OPERASIONAL.md
 services:
   app:
     build: .
