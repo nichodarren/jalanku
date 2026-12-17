@@ -83,7 +83,8 @@ def test_dukung_dari_detail_hanya_untuk_warga_dan_laporan_aktif():
     kode = _baca("index.js")
     assert "/dukung`" in kode
     status = re.search(r"const BISA_DIDUKUNG = new Set\(\[(.*?)\]\)", kode).group(1)
-    assert re.findall(r'"(\w+)"', status) == ["belum_dikerjakan", "sedang_dikerjakan"]
+    # CR #120: tindak lanjut masih aktif (STATUS_AKTIF), jadi tetap bisa didukung seperti di server.
+    assert re.findall(r'"(\w+)"', status) == ["belum_dikerjakan", "sedang_dikerjakan", "tindak_lanjut"]
     assert 'pengguna.peran !== "pelapor"' in kode
     assert "pengguna.terverifikasi" in kode
     assert "Masuk untuk mendukung" in kode
@@ -124,3 +125,28 @@ def test_entri_estimasi_ditampilkan_sebagai_estimasi_dan_awalan_sama_dengan_back
     assert "status-estimasi" in kode
     konstanta = (FOLDER.parents[1] / "shared" / "konstanta.js").read_text(encoding="utf-8")
     assert f'export const AWALAN_ESTIMASI = "{AWALAN_ESTIMASI}";' in konstanta
+
+
+def test_detail_setara_jaklapor_riwayat_terbaru_di_atas_dan_ringkas():
+    """CR #120 R10: riwayat terbaru di atas, 3 entri dulu, nama instansi, komentar petugas, foto tindak lanjut."""
+    kode = _baca("index.js")
+    assert "const urut = [...d.timeline].reverse();" in kode
+    assert "const RIWAYAT_RINGKAS = 3;" in kode and '"aria-expanded": "false"' in kode
+    assert '"Riwayat status, terbaru di atas"' in kode
+    assert '"Komentar petugas"' in kode and "instansi.nama_pendek" in kode
+    assert 't.ke_status === "tindak_lanjut"' in kode and 'f.jenis === "sesudah"' in kode
+
+
+def test_detail_salin_nomor_dan_simpan():
+    kode = _baca("index.js")
+    assert "navigator.clipboard.writeText(nomor)" in kode
+    assert "api.put(url) : api.hapus(url)" in kode and '"/api/saya/ditandai"' in kode
+
+
+def test_penilaian_dan_belum_beres_hanya_untuk_pemilik_laporan_selesai():
+    """CR #120 R11: form bintang 1-5 + komentar ≤ 500; Belum beres membuka ulang dengan alasan ≥ 5."""
+    kode = _baca("index.js")
+    assert 'if (!milikSaya || d.status !== "selesai") return null;' in kode
+    assert "[1, 2, 3, 4, 5]" in kode and 'type: "radio", name: "nilai-bintang"' in kode
+    assert "const MAKS_KOMENTAR = 500;" in kode and "const MIN_ALASAN = 5;" in kode
+    assert "/penilaian`" in kode and "/buka-ulang`" in kode

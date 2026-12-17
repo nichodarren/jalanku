@@ -6,7 +6,8 @@
 //
 // Navigasi mengikuti Apple HIG (Tab bars): bar tab berisi paling banyak 5 tujuan per peran (TAB_PERAN), tanpa
 // menu "Lainnya"; "Lapor" adalah aksi (tombol terangkat di tengah bar tab dan di bar atas layar lebar), bukan tab.
-// Laporan Saya dan Statistik untuk pelapor dicapai dari menu Beranda dan halaman Akun.
+// Bar tab pelapor mengikuti JakLapor (CR #120 R13): Beranda · Aktivitas · Lapor · Kabar · Akun; Peta dan Statistik
+// dicapai dari menu Beranda.
 // Tujuan lain (Riwayat, Kanal instansi, Laporan Saya untuk staf) dicapai dari Peta atau halaman Akun.
 
 import { api, waktuDataTerakhir } from "/shared/api.js";
@@ -35,7 +36,7 @@ export const sesi = { pengguna: null };
 const MAKS_TAB = 5;
 const TAB_PERAN = {
   tamu: ["#/beranda", "#/peta", "#/statistik", "#/masuk"],
-  pelapor: ["#/beranda", "#/peta", "#/kabar", "#/masuk"],
+  pelapor: ["#/beranda", "#/saya", "#/kabar", "#/masuk"], // JakLapor: Beranda · Aktivitas · Lapor · Notifikasi · Profil
   admin: ["#/admin", "#/peta", "#/statistik", "#/kabar", "#/masuk"],
   petugas: ["#/petugas", "#/peta", "#/kabar", "#/masuk"],
 };
@@ -44,7 +45,7 @@ const TAB_PERAN = {
 const TAB = {
   "#/beranda": { label: "Beranda", ikon: "house" },
   "#/peta": { label: "Peta", ikon: "map" },
-  "#/saya": { label: "Laporan", ikon: "clipboard-list" },
+  "#/saya": { label: "Aktivitas", ikon: "clipboard-list" },
   "#/statistik": { label: "Statistik", ikon: "chart-column" },
   "#/kabar": { label: "Kabar", ikon: "bell" },
   "#/masuk": { label: "Akun", ikon: "circle-user-round" },

@@ -1,6 +1,7 @@
 // Kebijakan privasi (NFR-PRI-03). Pemilik: M2. Isi mengikuti perilaku kode saat ini; perbarui bila berubah:
 // akun_pengguna (modules/akun), bersihkan_foto (modules/laporan/_foto.py), hapus_akun + pelanggan AkunDihapus,
-// alamat Nominatim (modules/wilayah/_alamat.py) dan jenis laporan Publik/Privat (CR #120 R3, R5, R6).
+// alamat Nominatim (modules/wilayah/_alamat.py), jenis laporan Publik/Privat (CR #120 R3, R5, R6), Simpan (R9),
+// dan penilaian pelapor (R11).
 import { el } from "/shared/ui.js";
 
 function bagian(judul, ...isi) {
@@ -24,7 +25,8 @@ export function halamanPrivasi() {
         "Akun: nama tampilan, email, peran, waktu daftar, dan waktu Anda menyetujui kebijakan ini. Kata sandi hanya disimpan sebagai hash (argon2id), sehingga tidak bisa dibaca siapa pun.",
         "Sesi masuk: cookie yang berlaku 30 hari. Server hanya menyimpan hash dari token sesi.",
         "Laporan: foto, deskripsi, lokasi (koordinat, sumber lokasi, akurasi GPS, alamat jalan, dan detail alamat yang Anda tulis), kecamatan dan kota, jenis laporan (Publik atau Privat), waktu Anda menyetujui pernyataan laporan, status, serta riwayat penanganannya.",
-        "Dukungan yang Anda berikan pada laporan lain dan pengaturan kabar Anda.",
+        "Dukungan yang Anda berikan pada laporan lain, laporan yang Anda simpan (hanya terlihat oleh Anda), dan pengaturan kabar Anda.",
+        "Penilaian Anda setelah laporan selesai (bintang dan komentar). Penilaian tampil di halaman detail laporan tanpa nama atau email.",
         "Percobaan masuk yang gagal dicatat per alamat IP dalam bentuk hash selama 15 menit untuk mencegah tebak kata sandi.",
       ),
       el("p", {}, "Email dipakai untuk mengirim tautan verifikasi akun."),
@@ -52,7 +54,8 @@ export function halamanPrivasi() {
       el("p", {}, "Buka halaman ", el("a", { href: "#/masuk" }, "Akun"), ', pilih "Hapus akun", lalu konfirmasi.'),
       daftar(
         "Nama, email, dan kata sandi Anda dihapus, dan semua sesi masuk diakhiri.",
-        "Dukungan dan kabar milik akun Anda ikut dihapus.",
+        "Dukungan, laporan yang Anda simpan, dan kabar milik akun Anda ikut dihapus.",
+        "Penilaian yang sudah Anda berikan tetap tampil tanpa identitas.",
         "Laporan yang sudah Anda buat tetap ada (laporan Privat tetap hanya terlihat oleh Admin dan petugas), tetapi tidak lagi terhubung ke identitas apa pun.",
         "Akun petugas dan Admin tidak bisa dihapus sendiri. Hubungi Admin.",
       ),

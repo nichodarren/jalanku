@@ -171,7 +171,7 @@ export async function halamanBeranda(wadah, _param, sesi) {
         el(
           "ul",
           { class: "menu-cepat" },
-          warga ? itemMenu("#/saya", "laporan", "Laporan Saya") : itemMenu("#/lapor", "lapor", "Lapor"),
+          warga ? itemMenu("#/umpan", "laporan", "Laporan warga") : itemMenu("#/lapor", "lapor", "Lapor"),
           itemMenu("#/peta", "peta", "Peta"),
           itemMenu("#/riwayat", "perbaikan", "Perbaikan"),
           itemMenu("#/statistik", "statistik", "Statistik"),

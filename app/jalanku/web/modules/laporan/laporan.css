@@ -389,3 +389,96 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* --- Replikasi JakLapor (CR #120 R10–R11) --- */
+.detail-nomor-baris {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-2);
+  flex-wrap: wrap;
+}
+
+.detail-nomor-baris .detail-nomor {
+  margin: 0;
+}
+
+.detail-nomor-baris [aria-pressed] {
+  margin-left: auto;
+}
+
+.detail-nomor-baris [aria-pressed="true"] .ikon,
+.bintang-statis .isi .ikon,
+.bintang-pilih.isi .ikon {
+  fill: currentColor;
+}
+
+.lini-label {
+  display: block;
+  margin-top: var(--ruang-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--warna-teks-redup);
+}
+
+.lini-foto-deret {
+  display: flex;
+  gap: var(--ruang-2);
+  margin-top: var(--ruang-2);
+}
+
+.lini-foto {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-kecil);
+  object-fit: cover;
+  background: var(--warna-isi);
+}
+
+.bintang-statis {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--warna-teks);
+}
+
+.penilaian-hasil,
+.penilaian-form {
+  display: grid;
+  gap: var(--ruang-3);
+}
+
+.bintang-grup {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-1);
+}
+
+.bintang-grup legend {
+  padding: 0;
+  margin-bottom: var(--ruang-2);
+  font-weight: 600;
+  width: 100%;
+}
+
+.bintang-pilih {
+  display: grid;
+  place-items: center;
+  width: var(--sentuh-min);
+  height: var(--sentuh-min);
+  border-radius: var(--radius-pil);
+  cursor: pointer;
+  color: var(--warna-teks);
+}
+
+.bintang-pilih .ikon {
+  width: 30px;
+  height: 30px;
+}
+
+.bintang-pilih:has(input:focus-visible) {
+  outline: 3px solid var(--warna-fokus);
+  outline-offset: 2px;
+}
