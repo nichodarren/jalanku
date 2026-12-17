@@ -2,7 +2,7 @@
 
 Otorisasi wilayah (NFR-SEC-01) dicek di server dengan ``wilayah.boleh_menangani`` sebelum
 ``laporan.ubah_status(..., pelaku=PELAKU_PETUGAS)``.
-Saat Selesai, foto sesudah diperiksa ``ai.periksa_foto`` dan hasilnya (dengan ``perlu_ditinjau``) dikirim
+Saat Tindak Lanjut (CR #120), foto sesudah diperiksa ``ai.periksa_foto`` dan hasilnya (dengan ``perlu_ditinjau``) dikirim
 lewat ``hasil_ai_sesudah`` serta dikembalikan sebagai ``verifikasi_foto`` (US-31).
 ``urut=prioritas`` mengurutkan dengan skor BR-05 (US-20).
 """
@@ -15,7 +15,7 @@ from jalanku.core import TidakValid
 from jalanku.modules.akun import PERAN_PETUGAS, Pengguna, wajib_peran
 
 from . import layanan
-from .skema import ItemPetugasKeluaran, StatusPetugasKeluaran
+from .skema import EstimasiKeluaran, ItemPetugasKeluaran, StatusPetugasKeluaran
 
 router = APIRouter(tags=["penanganan"])
 petugas = wajib_peran(PERAN_PETUGAS)
@@ -32,9 +32,9 @@ def daftar(status: str | None = None, urut: str = "waktu", pengguna: Pengguna = 
 )
 async def ubah_status(
     nomor: str,
-    ke: str = Form(..., description="sedang_dikerjakan | selesai"),
+    ke: str = Form(..., description="sedang_dikerjakan | tindak_lanjut"),
     catatan: str = Form("", max_length=200),
-    foto: UploadFile | None = File(None, description="wajib bila ke=selesai (BR-08)"),
+    foto: UploadFile | None = File(None, description="wajib bila ke=tindak_lanjut (BR-08)"),
     pengguna: Pengguna = Depends(petugas),
 ):
     data = None
@@ -43,3 +43,15 @@ async def ubah_status(
         if len(data) > UKURAN_FOTO_MAKS:
             raise TidakValid("Ukuran foto maksimal 10 MB.")
     return layanan.ubah_status_petugas(pengguna, nomor, ke, catatan, data)
+
+
+@router.post(
+    "/api/petugas/laporan/{nomor}/estimasi", response_model=EstimasiKeluaran, summary="CR #120 estimasi penyelesaian"
+)
+def estimasi(
+    nomor: str,
+    tanggal: str = Form(..., description="YYYY-MM-DD, hari ini sampai satu tahun ke depan"),
+    catatan: str = Form("", max_length=200),
+    pengguna: Pengguna = Depends(petugas),
+):
+    return layanan.atur_estimasi_petugas(pengguna, nomor, tanggal, catatan)

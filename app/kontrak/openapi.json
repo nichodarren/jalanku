@@ -31,6 +31,26 @@
         "title": "AksiKeluaran",
         "type": "object"
       },
+      "Body_estimasi_api_petugas_laporan__nomor__estimasi_post": {
+        "properties": {
+          "catatan": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Catatan",
+            "type": "string"
+          },
+          "tanggal": {
+            "description": "YYYY-MM-DD, hari ini sampai satu tahun ke depan",
+            "title": "Tanggal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tanggal"
+        ],
+        "title": "Body_estimasi_api_petugas_laporan__nomor__estimasi_post",
+        "type": "object"
+      },
       "Body_kirim_laporan_api_laporan_post": {
         "properties": {
           "abaikan_duplikat": {
@@ -119,11 +139,11 @@
                 "type": "null"
               }
             ],
-            "description": "wajib bila ke=selesai (BR-08)",
+            "description": "wajib bila ke=tindak_lanjut (BR-08)",
             "title": "Foto"
           },
           "ke": {
-            "description": "sedang_dikerjakan | selesai",
+            "description": "sedang_dikerjakan | tindak_lanjut",
             "title": "Ke",
             "type": "string"
           }
@@ -481,6 +501,29 @@
           "waktu"
         ],
         "title": "EntriTimelineKeluaran",
+        "type": "object"
+      },
+      "EstimasiKeluaran": {
+        "properties": {
+          "estimasi_selesai": {
+            "title": "Estimasi Selesai",
+            "type": "string"
+          },
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nomor",
+          "status",
+          "estimasi_selesai"
+        ],
+        "title": "EstimasiKeluaran",
         "type": "object"
       },
       "FotoAntrean": {
@@ -872,6 +915,18 @@
             ],
             "title": "Diverifikasi Pada"
           },
+          "estimasi_selesai": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CR #120: tanggal target dari petugas (YYYY-MM-DD)",
+            "title": "Estimasi Selesai"
+          },
           "jumlah_dukungan": {
             "title": "Jumlah Dukungan",
             "type": "integer"
@@ -951,6 +1006,99 @@
           "skor_prioritas"
         ],
         "title": "ItemPetugasKeluaran",
+        "type": "object"
+      },
+      "ItemTindakLanjutKeluaran": {
+        "properties": {
+          "catatan_petugas": {
+            "title": "Catatan Petugas",
+            "type": "string"
+          },
+          "foto_sebelum": {
+            "items": {
+              "$ref": "#/components/schemas/FotoAntrean"
+            },
+            "title": "Foto Sebelum",
+            "type": "array"
+          },
+          "foto_sesudah": {
+            "items": {
+              "$ref": "#/components/schemas/FotoAntrean"
+            },
+            "title": "Foto Sesudah",
+            "type": "array"
+          },
+          "instansi_nama": {
+            "title": "Instansi Nama",
+            "type": "string"
+          },
+          "kecamatan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kecamatan"
+          },
+          "kota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kota"
+          },
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          },
+          "perlu_ditinjau": {
+            "description": "US-31: AI ragu atas foto sesudah; periksa lebih teliti",
+            "title": "Perlu Ditinjau",
+            "type": "boolean"
+          },
+          "tindak_lanjut_pada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tindak Lanjut Pada"
+          },
+          "tingkat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tingkat"
+          }
+        },
+        "required": [
+          "nomor",
+          "kota",
+          "kecamatan",
+          "tingkat",
+          "instansi_nama",
+          "tindak_lanjut_pada",
+          "catatan_petugas",
+          "foto_sebelum",
+          "foto_sesudah",
+          "perlu_ditinjau"
+        ],
+        "title": "ItemTindakLanjutKeluaran",
         "type": "object"
       },
       "JejakKeluaran": {
@@ -1767,6 +1915,27 @@
         "title": "UbahInstansiMasukan",
         "type": "object"
       },
+      "ValidasiMasukan": {
+        "properties": {
+          "alasan": {
+            "default": "",
+            "description": "wajib (min. 5) bila kembalikan",
+            "maxLength": 200,
+            "title": "Alasan",
+            "type": "string"
+          },
+          "keputusan": {
+            "description": "terima | kembalikan",
+            "title": "Keputusan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keputusan"
+        ],
+        "title": "ValidasiMasukan",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2166,6 +2335,58 @@
         ]
       }
     },
+    "/api/admin/laporan/{nomor}/validasi": {
+      "post": {
+        "operationId": "validasi_api_admin_laporan__nomor__validasi_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidasiMasukan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AksiKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 validasi tindak lanjut",
+        "tags": [
+          "moderasi"
+        ]
+      }
+    },
     "/api/admin/laporan/{nomor}/verifikasi": {
       "post": {
         "operationId": "verifikasi_api_admin_laporan__nomor__verifikasi_post",
@@ -2213,6 +2434,31 @@
           }
         },
         "summary": "FR-MOD-01 verifikasi",
+        "tags": [
+          "moderasi"
+        ]
+      }
+    },
+    "/api/admin/tindak-lanjut": {
+      "get": {
+        "operationId": "antrean_tindak_lanjut_api_admin_tindak_lanjut_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemTindakLanjutKeluaran"
+                  },
+                  "title": "Response Antrean Tindak Lanjut Api Admin Tindak Lanjut Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "CR #120 antrean validasi tindak lanjut",
         "tags": [
           "moderasi"
         ]
@@ -3114,6 +3360,58 @@
           }
         },
         "summary": "FR-TGN-01/03 laporan wilayahku",
+        "tags": [
+          "penanganan"
+        ]
+      }
+    },
+    "/api/petugas/laporan/{nomor}/estimasi": {
+      "post": {
+        "operationId": "estimasi_api_petugas_laporan__nomor__estimasi_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_estimasi_api_petugas_laporan__nomor__estimasi_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimasiKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 estimasi penyelesaian",
         "tags": [
           "penanganan"
         ]

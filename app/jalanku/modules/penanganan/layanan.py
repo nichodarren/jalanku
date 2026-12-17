@@ -20,17 +20,20 @@ from jalanku.modules.laporan import (
     STATUS_BELUM,
     STATUS_SEDANG,
     STATUS_SELESAI,
+    STATUS_TINDAK_LANJUT,
     URUTAN_TINGKAT,
     Laporan,
     ambil_laporan,
+    atur_estimasi,
     cari_laporan,
     jumlah_dukungan_massal,
     ubah_status,
 )
 from jalanku.modules.wilayah import ID_DINAS, ambil_instansi, boleh_menangani
 
-STATUS_DASHBOARD = (STATUS_BELUM, STATUS_SEDANG, STATUS_SELESAI)
-STATUS_TUJUAN = (STATUS_SEDANG, STATUS_SELESAI)
+STATUS_DASHBOARD = (STATUS_BELUM, STATUS_SEDANG, STATUS_TINDAK_LANJUT, STATUS_SELESAI)
+# CR #120 (replikasi JakLapor): petugas mengirim Tindak Lanjut; Selesai ditetapkan Admin setelah validasi.
+STATUS_TUJUAN = (STATUS_SEDANG, STATUS_TINDAK_LANJUT)
 URUTAN = ("waktu", "prioritas")
 BATAS_DAFTAR = 2000  # dipotong SETELAH filter wilayah dan urut waktu verifikasi
 BATAS_AMBIL = 100_000  # pengaman query; satu kota jauh di bawah angka ini
@@ -84,6 +87,7 @@ def _ke_item(lap: Laporan, dukungan: int, kini: str) -> dict:
         "kecamatan": lap.kecamatan,
         "jumlah_dukungan": dukungan,
         "diverifikasi_pada": lap.diverifikasi_pada,
+        "estimasi_selesai": lap.estimasi_selesai,
         "skor_prioritas": skor_prioritas(lap.tingkat, dukungan, umur_hari(lap.diverifikasi_pada, kini)),
     }
 
@@ -139,22 +143,22 @@ def _verifikasi_foto_sesudah(foto: bytes) -> dict:
 
 
 def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = "", foto: bytes | None = None) -> dict:
-    """US-19: petugas menandai Sedang Dikerjakan / Selesai. US-31: foto Selesai diperiksa AI.
+    """US-19: petugas menandai Sedang Dikerjakan / mengirim Tindak Lanjut (CR #120). US-31: foto tindak lanjut diperiksa AI.
 
-    Urutan cek: tujuan sah, laporan ada (404), wilayah (403), foto wajib saat Selesai (400), baru AI.
+    Urutan cek: tujuan sah, laporan ada (404), wilayah (403), foto wajib saat Tindak Lanjut (400), baru AI.
     Wilayah dicek sebelum foto supaya petugas wilayah lain tidak mendapat petunjuk apa pun, dan
     sebelum AI supaya permintaan yang ditolak tidak memakai model.
-    Syarat transisi (mis. Belum langsung ke Selesai) ditegakkan ``laporan.ubah_status`` (409).
+    Syarat transisi ditegakkan ``laporan.ubah_status`` (409). Selesai hanya lewat validasi Admin (modul moderasi).
     """
     instansi_id = _instansi(pengguna)
     if ke not in STATUS_TUJUAN:
-        raise TidakValid("Status tujuan hanya boleh Sedang dikerjakan atau Selesai.")
+        raise TidakValid("Status tujuan hanya boleh Sedang dikerjakan atau Tindak lanjut.")
     lap = ambil_laporan(nomor)
     if not boleh_menangani(instansi_id, lap.kota):
         raise TidakBerhak("Laporan ini bukan wilayah instansi Anda.")
-    if ke == STATUS_SELESAI and not foto and pengaturan().wajib_foto_selesai:
+    if ke == STATUS_TINDAK_LANJUT and not foto and pengaturan().wajib_foto_selesai:
         raise TidakValid(PESAN_FOTO_WAJIB)
-    verifikasi = _verifikasi_foto_sesudah(foto) if ke == STATUS_SELESAI and foto else None
+    verifikasi = _verifikasi_foto_sesudah(foto) if ke == STATUS_TINDAK_LANJUT and foto else None
     baru = ubah_status(
         nomor,
         ke,
@@ -165,3 +169,13 @@ def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = 
         hasil_ai_sesudah=verifikasi,  # disimpan bersama foto sesudah, tampil publik di detail laporan
     )
     return {"nomor": baru.nomor, "status": baru.status, "verifikasi_foto": verifikasi}
+
+
+def atur_estimasi_petugas(pengguna: Pengguna, nomor: str, tanggal: str, catatan: str = "") -> dict:
+    """CR #120 (JakLapor: Estimasi): petugas wilayahnya menetapkan tanggal target penyelesaian."""
+    instansi_id = _instansi(pengguna)
+    lap = ambil_laporan(nomor)
+    if not boleh_menangani(instansi_id, lap.kota):
+        raise TidakBerhak("Laporan ini bukan wilayah instansi Anda.")
+    baru = atur_estimasi(nomor, tanggal, pengguna.id, catatan)
+    return {"nomor": baru.nomor, "status": baru.status, "estimasi_selesai": baru.estimasi_selesai}
