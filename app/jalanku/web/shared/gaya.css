@@ -378,6 +378,7 @@ a {
 /* Tautan di dalam kalimat wajib bergaris bawah: aksen vs teks hanya 2,8:1 (WCAG 1.4.1) */
 p a,
 dd a,
+.lini-catatan a,
 .tautan {
   text-decoration: underline;
   text-decoration-thickness: 1px;

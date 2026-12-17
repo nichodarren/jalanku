@@ -74,7 +74,7 @@ export function buatCluster() {
   return window.L.markerClusterGroup({
     showCoverageOnHover: false,
     spiderfyOnMaxZoom: true,
-    maxClusterRadius: 56,
+    maxClusterRadius: 64, // > lebar gelembung + jarak, supaya penanda tidak bertumpuk (WCAG 2.5.8)
     chunkedLoading: true,
     animate: !matchMedia("(prefers-reduced-motion: reduce)").matches,
     iconCreateFunction(cluster) {
