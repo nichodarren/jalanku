@@ -37,6 +37,10 @@ Setelah detail berhasil dimuat, halaman mengirim `POST /api/statistik/kejadian` 
 
 Laporan aktif yang publik (Belum dikerjakan, Sedang dikerjakan) menampilkan tombol "Dukung laporan ini" untuk warga yang sudah masuk dan terverifikasi. Tombol memanggil `POST /api/laporan/{nomor}/dukung` milik modul `pelaporan`, lalu jumlah dukungan diperbarui dari respons server. Tamu diajak masuk, akun yang belum terverifikasi diberi tahu dulu, Admin dan petugas tidak melihat tombolnya, dan pemilik laporan tidak ditawari mendukung laporannya sendiri (dicek lewat `GET /api/saya/laporan`; server tetap menolak dukungan untuk laporan sendiri).
 
+## Tindak lanjut, validasi, estimasi, buka ulang (CR #120, Des 2026)
+
+Replikasi alur JakLapor (JAKI). Status baru `tindak_lanjut` (aktif dan publik). Transisi: petugas `belum_dikerjakan`/`sedang_dikerjakan` → `tindak_lanjut` (syarat foto BR-08 pindah ke sini); Admin `tindak_lanjut` → `selesai` (validasi) atau → `sedang_dikerjakan` (dikembalikan, alasan ≥ 5); pelapor `selesai` → `sedang_dikerjakan` (buka ulang, alasan ≥ 5; UI menyusul bersama penilaian warga). `atur_estimasi(nomor, tanggal, pengguna_id, catatan)` menyimpan `estimasi_selesai` dan menambah entri riwayat dengan `dari_status = ke_status` dan catatan berawalan `AWALAN_ESTIMASI`; detail laporan menampilkannya sebagai "Estimasi selesai …". Migrasi `002_replikasi_jaki.sql` membangun ulang tabel `laporan` dengan penanda `-- fk: off` (lihat `core/db.py`) supaya foto, riwayat, dan dukungan tidak ikut terhapus; kolom untuk PR replikasi berikutnya (alamat, detail alamat, visibilitas, pernyataan) sudah ikut dibuat.
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.
