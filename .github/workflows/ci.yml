@@ -50,6 +50,15 @@ jobs:
       - name: Semua test + coverage (minimal 80%)
         run: python -m pytest -q --cov=jalanku --cov-report=term-missing --cov-report=xml --cov-fail-under=80
 
+      - name: Coverage per modul inti (minimal 70%, TS-03)
+        run: |
+          gagal=0
+          for modul in ai wilayah laporan pelaporan; do
+            echo "== $modul"
+            python -m coverage report --include="jalanku/modules/$modul/*" --omit="*/tests/*" --fail-under=70 || gagal=1
+          done
+          exit $gagal
+
       - name: Audit keamanan dependency
         run: |
           pip install pip-audit

@@ -5,7 +5,8 @@ migrasi        terapkan migrasi basis data
 kontrak        cek kontrak cocok dengan snapshot (--tulis memperbarui, --tabel cetak daftar endpoint)
 contoh-data    isi DB lokal dengan laporan BERLABEL SIMULASI
 peran          ubah peran akun yang sudah terdaftar: peran EMAIL petugas --instansi SUDIN_JP | admin | pelapor
-backup         (M4, TS-03) backup DB + foto
+backup         (M4, TS-03) backup DB + foto (--simpan N: hanya simpan N arsip terbaru)
+pulihkan       (M4, TS-03) pulihkan arsip backup ke JALANKU_DATA yang belum berisi basis data
 uji-ai         (M4, US-05/SPIKE-02) evaluasi model pada folder foto berlabel
 """
 
@@ -15,7 +16,7 @@ import argparse
 import sys
 
 
-def _backup() -> int:
+def _backup(simpan: int | None = None) -> int:
     import sqlite3
     from contextlib import closing
     from datetime import UTC, datetime
@@ -49,12 +50,70 @@ def _backup() -> int:
                     if foto.is_file() and not foto.is_symlink():
                         zip_backup.write(foto, f"berkas/{foto.name}")
             arsip.replace(tujuan)
+        if simpan is not None:
+            # Nama arsip diawali waktu UTC, jadi urutan nama = urutan waktu.
+            for lama in sorted(folder.glob("jalanku-*.zip"), reverse=True)[simpan:]:
+                lama.unlink()
     except (OSError, sqlite3.Error) as galat:
         print(f"Backup gagal: {galat}", file=sys.stderr)
         return 1
 
     print(f"Backup tersimpan: {tujuan}")
     return 0
+
+
+def _pulihkan(arsip: str) -> int:
+    """Pulihkan arsip dari perintah ``backup``. Data yang sudah ada tidak pernah ditimpa."""
+    import re
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from zipfile import BadZipFile, ZipFile
+
+    from jalanku.core import pengaturan
+
+    cfg = pengaturan()
+    if cfg.jalur_db.exists() or (cfg.folder_berkas.is_dir() and any(cfg.folder_berkas.iterdir())):
+        print(f"{cfg.folder_data} sudah berisi data. Pulihkan ke folder data yang kosong.", file=sys.stderr)
+        return 1
+    try:
+        cfg.folder_data.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=cfg.folder_data) as sementara, ZipFile(arsip) as zip_backup:
+            nama = zip_backup.namelist()
+            asing = [
+                n for n in nama if n != "jalanku.db" and not re.fullmatch(r"berkas/[0-9a-f]{32}\.(jpg|png|webp)", n)
+            ]
+            if "jalanku.db" not in nama or asing:
+                print("Arsip ini bukan backup JalanKu.", file=sys.stderr)
+                return 1
+            zip_backup.extractall(sementara)
+            snapshot = Path(sementara) / "jalanku.db"
+            # SQLite menganggap berkas kosong atau 1 byte sebagai basis data baru yang sah, jadi cek header dulu.
+            utuh = snapshot.read_bytes()[:16] == b"SQLite format 3\0"
+            if utuh:
+                with closing(sqlite3.connect(snapshot)) as kon:
+                    utuh = kon.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            if not utuh:
+                print("Basis data di arsip rusak.", file=sys.stderr)
+                return 1
+            cfg.folder_berkas.mkdir(exist_ok=True)
+            foto = [n for n in nama if n != "jalanku.db"]
+            for n in foto:
+                (Path(sementara) / n).replace(cfg.folder_data / n)
+            snapshot.replace(cfg.jalur_db)  # terakhir: basis data ada = pemulihan lengkap
+    except (OSError, BadZipFile, sqlite3.Error) as galat:
+        print(f"Pemulihan gagal: {galat}", file=sys.stderr)
+        return 1
+    print(f"Dipulihkan ke {cfg.folder_data}: basis data dan {len(foto)} foto.")
+    return 0
+
+
+def _bilangan_positif(nilai: str) -> int:
+    n = int(nilai)
+    if n < 1:
+        raise argparse.ArgumentTypeError("harus 1 atau lebih")
+    return n
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -76,7 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("email")
     r.add_argument("peran", choices=["pelapor", "petugas", "admin"])
     r.add_argument("--instansi")
-    sub.add_parser("backup", description="Jeda penulisan laporan sebelum membackup basis data dan foto.")
+    b = sub.add_parser("backup", description="Jeda penulisan laporan sebelum membackup basis data dan foto.")
+    b.add_argument("--simpan", type=_bilangan_positif, metavar="N", help="Hapus arsip selain N yang terbaru.")
+    pu = sub.add_parser("pulihkan", description="Hentikan server dulu. JALANKU_DATA harus belum berisi data.")
+    pu.add_argument("arsip")
     u = sub.add_parser("uji-ai")
     u.add_argument("folder")
     u.add_argument("--csv", help="Simpan detail evaluasi dan waktu per foto ke CSV.")
@@ -135,7 +197,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(nomor)} laporan SIMULASI dibuat ({nomor[0] if nomor else '-'} dst.).")
         return 0
     if a.perintah == "backup":
-        return _backup()
+        return _backup(a.simpan)
+    if a.perintah == "pulihkan":
+        return _pulihkan(a.arsip)
     if a.perintah == "peran":
         return _ubah_peran(a.email, a.peran, a.instansi)
     if a.perintah == "uji-ai":

@@ -1,0 +1,32 @@
+# Menjalankan JalanKu di satu server: aplikasi + backup harian. Panduan: OPERASIONAL.md
+services:
+  app:
+    build: .
+    image: jalanku
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      JALANKU_MODE: prod
+      JALANKU_DATA: /data
+    ports:
+      - "127.0.0.1:8000:8000" # hanya lokal; HTTPS disediakan reverse proxy atau tunnel
+    volumes:
+      - data:/data
+
+  backup:
+    image: jalanku
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      JALANKU_MODE: prod
+      JALANKU_DATA: /data
+    healthcheck:
+      disable: true
+    command: ["sh", "-c", "while true; do python -m jalanku backup --simpan 7; sleep 86400; done"]
+    volumes:
+      - data:/data
+
+volumes:
+  data:

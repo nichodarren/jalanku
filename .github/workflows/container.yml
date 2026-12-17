@@ -32,6 +32,46 @@ jobs:
           docker run --rm -v jalanku-smoke-data:/data --entrypoint sh jalanku-smoke \
             -ec 'test -f /data/.smoke'
 
+      - name: Data SIMULASI bertahan setelah restart, lalu backup dan pulihkan ke volume kosong
+        run: |
+          tunggu() {
+            curl --fail --silent --show-error --output /dev/null --retry 20 --retry-all-errors \
+              --retry-delay 2 --max-time 3 "http://127.0.0.1:$1/api/kesehatan"
+          }
+          jumlah() { curl --fail --silent "http://127.0.0.1:$1/api/peta" | jq length; }
+
+          docker exec jalanku-smoke python -m jalanku.modules.wilayah.data.setup_wilayah
+          docker exec -e JALANKU_MODE=dev jalanku-smoke python -m jalanku contoh-data --jumlah 10
+          awal=$(jumlah 18000)
+          test "$awal" -gt 0
+
+          docker restart jalanku-smoke
+          tunggu 18000
+          test "$(jumlah 18000)" = "$awal"
+
+          docker exec jalanku-smoke python -m jalanku backup --simpan 7
+          mkdir -p "$RUNNER_TEMP/backup"
+          docker cp jalanku-smoke:/data/backup/. "$RUNNER_TEMP/backup/"
+          chmod -R a+rX "$RUNNER_TEMP/backup"
+          arsip=$(basename "$(ls "$RUNNER_TEMP"/backup/*.zip)")
+
+          docker volume create jalanku-pulih-data
+          docker run --rm -v jalanku-pulih-data:/data -v "$RUNNER_TEMP/backup:/arsip:ro" \
+            jalanku-smoke python -m jalanku pulihkan "/arsip/$arsip"
+          docker run -d --name jalanku-pulih -p 127.0.0.1:18001:8000 -v jalanku-pulih-data:/data jalanku-smoke
+          tunggu 18001
+          test "$(jumlah 18001)" = "$awal"
+
+      - name: Compose menjalankan aplikasi dan backup harian
+        run: |
+          touch .env
+          docker compose up -d --build --wait --wait-timeout 120
+          curl --fail --silent http://127.0.0.1:8000/api/kesehatan | jq -e '.status == "ok"'
+          docker compose exec -T app sh -ec 'for i in $(seq 20); do ls /data/backup/*.zip 2>/dev/null && exit 0; sleep 1; done; exit 1'
+          docker compose down -v
+
       - name: Log container saat gagal
         if: failure()
-        run: docker logs jalanku-smoke || true
+        run: |
+          docker logs jalanku-smoke || true
+          docker logs jalanku-pulih || true

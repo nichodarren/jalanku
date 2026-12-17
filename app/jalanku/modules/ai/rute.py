@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 
-from jalanku.core import BelumDibuat, TidakValid, batasi
+from jalanku.core import TidakValid, batasi, sekarang
 from jalanku.modules.akun import PERAN_ADMIN, Pengguna, wajib_peran, wajib_terverifikasi
 
-from . import layanan
+from . import _metrik, layanan
 from .skema import HasilFotoKeluaran, InfoModelKeluaran, MetrikAIKeluaran
 
 router = APIRouter(tags=["ai"])
@@ -35,9 +37,17 @@ async def periksa(foto: UploadFile = File(...), pengguna: Pengguna = Depends(waj
 
 @router.get("/api/admin/ai/metrik", response_model=MetrikAIKeluaran, summary="FR-AI-03 kinerja AI")
 def metrik(hari: int = 30, admin: Pengguna = Depends(wajib_peran(PERAN_ADMIN))):
-    raise BelumDibuat("US-22", "M4")
+    return _metrik.metrik_ai(hari, layanan.info_model()["threshold_kemiripan"])
 
 
 @router.get("/api/admin/ai/ekspor", summary="FR-AI-03 ekspor foto berlabel (zip)")
 def ekspor(admin: Pengguna = Depends(wajib_peran(PERAN_ADMIN))):
-    raise BelumDibuat("US-22", "M4")
+    batasi(f"ekspor-ai:{admin.id}", 10, 3600, "Batas ekspor tercapai (10 per jam).")
+    arsip = _metrik.ekspor_berlabel()
+    nama = f"jalanku-data-latih-{sekarang()[:10]}.zip"
+    return StreamingResponse(
+        iter(lambda: arsip.read(64 * 1024), b""),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{nama}"', "Cache-Control": "private, no-store"},
+        background=BackgroundTask(arsip.close),
+    )
