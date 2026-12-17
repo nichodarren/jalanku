@@ -49,6 +49,13 @@ Replikasi alur JakLapor (JAKI). Status baru `tindak_lanjut` (aktif dan publik). 
 
 Tabel `laporan_tanda` (migrasi `003_tanda.sql`): `tandai`, `hapus_tanda`, `ditandai_oleh`, `tanda_massal`. Endpoint `PUT`/`DELETE /api/laporan/{nomor}/tanda` (wajib masuk; hanya laporan yang boleh dilihat, selain itu 404) dan `GET /api/saya/ditandai` (tanda terbaru dulu, disaring ulang dengan `boleh_dilihat`). Tanda ikut terhapus bersama laporan (CASCADE) dan bersama akun (`AkunDihapus`). Frontend: tombol Simpan di umpan, segmen "Ditandai" di halaman Aktivitas (`#/saya`). Test: `tests/test_tanda.py`.
 
+## Penilaian warga, Belum beres, dan detail setara JakLapor (CR #120 R10–R11, Des 2026)
+
+- **Penilaian:** tabel `laporan_penilaian` (migrasi `004_penilaian.sql`, satu per laporan, tanpa kolom pengguna). `nilai_laporan(nomor, pengguna, bintang, komentar)` dan `POST /api/laporan/{nomor}/penilaian` `{bintang 1-5, komentar ≤ 500}`: hanya pelapor (403), hanya status Selesai (409), sekali (409). Detail memuat `penilaian` tanpa identitas.
+- **Belum beres:** `buka_ulang(nomor, pengguna, alasan)` dan `POST /api/laporan/{nomor}/buka-ulang`: pelapor membuka ulang Selesai → Sedang Dikerjakan (alasan ≥ 5, lewat `ubah_status` sehingga riwayat, rantai hash, dan kabar ikut); ditolak bila sudah dinilai. Bentuk penilaian ini sementara (keputusan user) dan disesuaikan bila bentuk asli JAKI terlihat.
+- **Halaman detail:** riwayat terbaru di atas (3 entri + "Lihat semua"), nama Sudin untuk entri petugas, label "Komentar petugas", foto tindak lanjut di entrinya, salin nomor, tombol Simpan, bagian "Nilai perbaikannya" + "Belum beres?" untuk pemilik laporan Selesai, dan "Penilaian pelapor" untuk semua.
+- Test: `tests/test_penilaian.py`, `tests/test_detail_web.py`.
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.
