@@ -7,7 +7,7 @@
 
 import { api } from "/shared/api.js";
 import { LABEL_STATUS } from "/shared/konstanta.js";
-import { angka, catatan, el, ikon, kosongkan, muatCssModul, tungguDengan } from "/shared/ui.js";
+import { angka, catatan, el, ikon, kosongkan, muatCssModul, tombolInfo, tungguDengan } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/statistik/statistik.css";
 const PERIODE = [7, 30, 90];
@@ -145,7 +145,10 @@ function bagianA3(m) {
 async function halamanStatistik(wadah) {
   await muatCssModul(CSS_MODUL);
   let hari = 30;
-  const label = el("div", { role: "note" });
+  const label = el("div", { class: "stat-label", role: "note" });
+  // Catatan cara membaca angka: hanya muncul lewat (i), bukan paragraf tetap di halaman.
+  let catatanInfo = [];
+  const info = tombolInfo({ judul: "Cara membaca angka", isi: () => catatanInfo });
   const utama = el("div", {});
   const ringkas = el("div", { class: "petak-angka" });
   const daftar = el("div", { class: "daftar-stat", "aria-live": "polite" });
@@ -172,12 +175,12 @@ async function halamanStatistik(wadah) {
     el(
       "header",
       { class: "kepala-halaman" },
-      el("h1", {}, "Statistik"),
+      el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Statistik"), info),
+      label,
     ),
     el("div", { class: "segmen stat-periode", role: "group", "aria-label": "Periode" }, PERIODE.map(chip)),
     utama,
     ringkas,
-    label,
     el("section", { class: "bagian" }, el("h2", { class: "judul-bagian" }, "Per Sudin"), daftar),
     sisanya,
   );
@@ -199,9 +202,13 @@ async function halamanStatistik(wadah) {
     }
     if (ke !== permintaan) return;
     kosongkan(label);
-    if (data.label_simulasi) {
-      label.append(el("p", { class: "redup stat-simulasi" }, "Data uji/simulasi, bukan kinerja nyata instansi."));
-    }
+    // BR-04: label data uji/simulasi wajib terlihat; penjelasannya di (i).
+    if (data.label_simulasi) label.append(el("span", { class: "lencana", "data-nada": "simulasi" }, "DATA UJI/SIMULASI"));
+    catatanInfo = [
+      data.label_simulasi ? el("p", {}, "Data uji/simulasi, bukan kinerja nyata instansi.") : null,
+      el("p", {}, `Median waktu tampil mulai ${N_MINIMUM} laporan.`),
+      el("p", {}, "Porsi AI bukan ukuran ketepatan model."),
+    ].filter(Boolean);
     const total = data.instansi.reduce((a, i) => a + Object.values(i.jumlah_per_status).reduce((x, n) => x + n, 0), 0);
     const selesai = data.instansi.reduce((a, i) => a + (i.jumlah_per_status.selesai || 0), 0);
     const ai = data.persen_diputuskan_ai;
@@ -219,7 +226,6 @@ async function halamanStatistik(wadah) {
     daftar.append(el("ul", { class: "grup stat-daftar" }, data.instansi.map(barisInstansi)));
     kosongkan(sisanya);
     if (data.instansi.length) sisanya.append(tabel(data));
-    if (data.instansi.length) sisanya.append(el("p", { class: "grup-catatan" }, `Median waktu tampil mulai ${N_MINIMUM} laporan. Porsi AI bukan ukuran ketepatan model.`));
     if (data.metrik_a3 && data.metrik_a3.persen_dibuka_pelapor !== null) sisanya.append(bagianA3(data.metrik_a3));
   }
   await muat();

@@ -139,7 +139,8 @@ export function tombolInfo({ judul, isi, label = null }) {
       type: "button",
       class: "tombol-info",
       "aria-label": label || `Penjelasan: ${judul}`,
-      onclick: () => bukaLembar({ judul, isi: [isi].flat() }),
+      // isi boleh fungsi: dibuat saat lembar dibuka (mis. catatan yang bergantung pada data terakhir).
+      onclick: () => bukaLembar({ judul, isi: [typeof isi === "function" ? isi() : isi].flat() }),
     },
     ikon("info"),
   );

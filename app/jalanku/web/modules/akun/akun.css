@@ -144,29 +144,26 @@
   margin-top: var(--ruang-8);
 }
 
-/* Halaman masuk = perkenalan: ilustrasi penuh di antara kepala dan formulir */
+/* Halaman masuk (desain v2): ikon aplikasi besar di tengah, judul di bawahnya; tanpa ilustrasi */
 .akun-kepala {
-  justify-items: start;
-  text-align: left;
+  justify-items: center;
+  gap: var(--ruang-3);
+  margin-top: var(--ruang-4);
+  text-align: center;
 }
 
-.akun-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  box-shadow: none;
+.akun-kepala .akun-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  border-radius: 18px;
+  box-shadow: var(--cahaya-merek), 0 1px 0 rgb(255 255 255 / 0.5) inset;
 }
 
-.akun-gambar {
-  display: block;
-  width: min(100%, 300px);
-  height: auto;
-  margin: 0 auto;
-}
-
-/* Profil: avatar di kiri, nama dan email di kanan */
+/* Profil: avatar kuning marka berinisial aspal di kiri, nama dan peran di kanan */
 .akun-profil {
   grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
   justify-items: start;
   column-gap: var(--ruang-4);
   margin-bottom: 0;
@@ -178,71 +175,19 @@
 }
 
 .akun-profil h1 {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   overflow-wrap: anywhere;
 }
 
 .akun-profil .akun-avatar {
   grid-column: 1;
-  grid-row: 1 / span 3;
-  align-self: center;
-  width: 60px;
-  height: 60px;
-  margin: 0;
-  background: #ffffff;
-  color: #263238;
-  font-size: 1.5rem;
-  font-weight: 700;
-  box-shadow: none;
-}
-
-.akun-profil .lencana {
-  margin-top: 4px;
-  background: rgb(255 255 255 / 0.14);
-  color: #ffffff;
-}
-
-.akun-profil .lencana .ikon {
-  color: inherit;
-}
-
-.akun-kepala {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--ruang-3);
-}
-
-.akun-kepala .akun-logo {
-  margin: 0;
-}
-
-.akun-kepala p {
-  grid-column: 1 / -1;
-}
-
-.akun-gambar {
-  width: min(100%, 220px);
-  margin-top: calc(-1 * var(--ruang-2));
-}
-
-.akun-profil {
-  align-items: center;
-}
-
-.akun-profil .akun-avatar {
   grid-row: 1 / span 2;
-  color: var(--warna-aksen);
-}
-
-.akun-profil .lencana {
-  background: #ffffff;
-  color: #263238;
-}
-
-.akun-profil .lencana .ikon {
-  color: #00734f;
-}
-
-.akun-kepala .akun-logo {
-  box-shadow: 0 0 0 2px #ffffff, 0 4px 10px rgb(38 50 56 / 0.14);
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  background: var(--gradasi-merek);
+  color: var(--warna-pada-merek);
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: var(--cahaya-merek), inset 0 1px 0 rgb(255 255 255 / 0.55);
 }

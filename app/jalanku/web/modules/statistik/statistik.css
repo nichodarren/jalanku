@@ -460,3 +460,14 @@
 .stat-simulasi {
   margin-top: var(--ruang-2);
 }
+
+/* Label data uji/simulasi (BR-04) di bawah judul; penjelasannya di tombol (i) */
+.stat-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-2);
+}
+
+.stat-label:empty {
+  display: none;
+}

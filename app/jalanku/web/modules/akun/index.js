@@ -250,7 +250,7 @@ function barisTautan(href, namaIkon, judul, { nada = null, ket = null } = {}) {
   );
 }
 
-function barisTombol(namaIkon, judul, onclick, { nada = "netral" } = {}) {
+function barisTombol(namaIkon, judul, onclick, { nada = null } = {}) {
   return el(
     "li",
     {},
@@ -294,14 +294,14 @@ function halamanProfil(wadah, pengguna) {
           el("button", { type: "button", class: "lembut kecil", onclick: () => bukaKirimUlang(pengguna.email) }, "Kirim ulang tautan"),
         ),
     pengguna.peran === "admin"
-      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi", { nada: "netral" }), barisTautan("#/admin/ai", "sparkles", "Kinerja AI", { nada: "netral" }))
+      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi"), barisTautan("#/admin/ai", "sparkles", "Kinerja AI"))
       : null,
     pengguna.peran === "petugas" ? kelompok("Petugas", barisTautan("#/petugas", "hard-hat", "Tugas wilayah saya", { nada: "dikerjakan" })) : null,
     kelompok(
       "Lainnya",
       barisTautan("#/saya", "clipboard-list", "Laporan Saya"),
-      barisTautan("#/statistik", "chart-column", "Statistik", { nada: "netral" }),
-      barisTautan("#/privasi", "shield-check", "Kebijakan privasi", { nada: "netral" }),
+      barisTautan("#/statistik", "chart-column", "Statistik"),
+      barisTautan("#/privasi", "shield-check", "Kebijakan privasi"),
       barisTombol("info", "Tentang JalanKu", bukaTentang),
     ),
     kelompok("Akun", el("li", {}, el("div", { class: "baris" }, ikon("mail"), el("span", { class: "baris-isi" }, pengguna.email))), el("li", {}, el("button", { type: "button", class: "baris bahaya", onclick: keluar }, ikon("log-out"), "Keluar"))),
@@ -337,10 +337,9 @@ function halamanTamu(wadah) {
     el(
       "header",
       { class: "kepala-halaman akun-kepala" },
-      el("img", { class: "akun-logo", src: "/ikon/ikon.svg", alt: "", width: "56", height: "56" }),
+      el("img", { class: "akun-logo", src: "/ikon/ikon.svg", alt: "", width: "76", height: "76" }),
       el("h1", {}, "Masuk ke JalanKu"),
     ),
-    el("img", { class: "akun-gambar", src: "/ikon/ilustrasi/warga.svg", alt: "", width: "312", height: "180" }),
     segmen,
     isi,
     el("button", { type: "button", class: "polos", onclick: () => bukaKirimUlang() }, "Belum menerima email verifikasi?"),
