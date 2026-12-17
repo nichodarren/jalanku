@@ -5,7 +5,7 @@ Di mode test, email verifikasi tidak dikirim (tanpa SMTP), jadi pendaftaran tida
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 
 DAFTAR = {"nama": "Warga Uji", "email": "warga.us01@uji.test", "password": "sandi-uji-123", "setuju_privasi": True}
 
@@ -15,7 +15,7 @@ def _kirim_laporan(klien):
     return klien.post(
         "/api/laporan",
         files=[("foto", ("jalan.jpg", foto_bytes(), "image/jpeg"))],
-        data={"lat": str(lat), "lon": str(lon), "sumber_lokasi": "gps"},
+        data={"lat": str(lat), "lon": str(lon), "sumber_lokasi": "gps", **ISIAN_LAPOR},
     )
 
 

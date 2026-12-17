@@ -9,7 +9,9 @@ from jalanku.modules.wilayah import _alamat as alamat
 from jalanku.modules.wilayah import alamat_dari_koordinat
 
 JAWABAN_MONAS = {
-    "display_name": "Jalan Medan Merdeka Barat, Gambir, Jakarta Pusat, Daerah Khusus Ibukota Jakarta, Jawa, 10110, Indonesia",
+    "display_name": (
+        "Jalan Medan Merdeka Barat, Gambir, Jakarta Pusat, Daerah Khusus Ibukota Jakarta, Jawa, 10110, Indonesia"
+    ),
     "address": {
         "road": "Jalan Medan Merdeka Barat",
         "suburb": "Gambir",

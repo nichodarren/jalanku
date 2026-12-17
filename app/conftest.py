@@ -26,6 +26,12 @@ TITIK = {
     "kota_tangerang": (-6.1781, 106.6300),
 }
 
+# Isian wajib POST /api/laporan sejak CR #120 (R4 deskripsi 20-2000 karakter, R6 pernyataan). Gabungkan ke `data=`.
+ISIAN_LAPOR = {
+    "keterangan": "Lubang dalam di lajur kiri, berbahaya untuk motor (SIMULASI).",
+    "pernyataan": "true",
+}
+
 
 def foto_bytes(w: int = 800, h: int = 600, fmt: str = "JPEG", exif: bytes | None = None, warna=(90, 90, 90)) -> bytes:
     """Gambar uji asli (bukan foto jalan sungguhan) untuk test yang butuh foto valid."""

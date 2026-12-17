@@ -33,6 +33,7 @@ def _buat(
     kota: str = "Jakarta Pusat",
     pelapor_id: int = 7,
     simulasi: bool = False,
+    visibilitas: str = laporan.VISIBILITAS_PUBLIK,
 ) -> laporan.Laporan:
     """Buat laporan lalu bawa ke ``status`` lewat transisi BR-03 yang sah."""
     lat, lon = TITIK[titik]
@@ -50,6 +51,7 @@ def _buat(
             keputusan_ai=keputusan,
             tingkat=tingkat if keputusan == "terverifikasi" else None,
             simulasi=simulasi,
+            visibilitas=visibilitas,
         )
     )
     if status in (laporan.STATUS_SEDANG, laporan.STATUS_TINDAK_LANJUT, laporan.STATUS_SELESAI):
@@ -76,6 +78,15 @@ def test_peta_aktif_hanya_belum_sedang_dan_tindak_lanjut(klien):
     _buat(laporan.STATUS_SELESAI)
     assert _nomor(klien, "/api/peta") == {belum.nomor, sedang.nomor, tindak.nomor}
     assert _nomor(klien, "/api/peta?mode=aktif") == {belum.nomor, sedang.nomor, tindak.nomor}
+
+
+@pytest.mark.parametrize("status", [laporan.STATUS_BELUM, laporan.STATUS_SELESAI])
+def test_laporan_privat_tidak_tampil_di_peta(klien, status):
+    """CR #120 R5: laporan Privat hanya untuk pelapor, Admin, dan petugas instansinya."""
+    publik = _buat(status)
+    _buat(status, titik="blok_m", visibilitas=laporan.VISIBILITAS_PRIVAT)
+    mode = "riwayat" if status == laporan.STATUS_SELESAI else "aktif"
+    assert _nomor(klien, f"/api/peta?mode={mode}") == {publik.nomor}
 
 
 def test_peta_riwayat_hanya_selesai(klien):

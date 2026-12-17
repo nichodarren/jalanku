@@ -7,7 +7,7 @@ import io
 import pytest
 from PIL import Image
 
-from conftest import TITIK
+from conftest import ISIAN_LAPOR, TITIK
 from jalanku.modules.ai import (
     FOTO_TERIMA,
     KELAS_RUSAK,
@@ -28,7 +28,7 @@ def _jpeg(ukuran: tuple[int, int] = (8, 8)) -> bytes:
 
 
 def _kirim(klien, *, jumlah_foto: int = 1, titik=MONAS, berkas=None, **data):
-    isi = {"lat": str(titik[0]), "lon": str(titik[1]), "sumber_lokasi": "manual", **data}
+    isi = {"lat": str(titik[0]), "lon": str(titik[1]), "sumber_lokasi": "manual", **ISIAN_LAPOR, **data}
     if berkas is None:
         berkas = [("foto", (f"foto{i}.jpg", _jpeg(), "image/jpeg")) for i in range(jumlah_foto)]
     return klien.post("/api/laporan", data=isi, files=berkas or None)
@@ -41,7 +41,7 @@ def pelapor(buat_klien):
 
 def test_sukses_dengan_ai_tidak_aktif_menunggu_verifikasi(pelapor):
     """AI stub (model mati) → semua ke Admin → 201 berstatus menunggu_verifikasi."""
-    r = _kirim(pelapor, keterangan="lubang besar")
+    r = _kirim(pelapor, keterangan="lubang besar di lajur kiri dekat halte")
     assert r.status_code == 201, r.text
     j = r.json()
     assert j["nomor"].startswith("JK-")

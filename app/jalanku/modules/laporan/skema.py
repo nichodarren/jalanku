@@ -52,5 +52,8 @@ class DetailLaporanKeluaran(BaseModel):
     selesai_pada: str | None
     tindak_lanjut_pada: str | None = None  # CR #120: petugas mengirim tindak lanjut
     estimasi_selesai: str | None = None  # CR #120: tanggal target dari petugas (YYYY-MM-DD)
+    alamat: str | None = None  # CR #120 R3: alamat jalan (Nominatim/OSM)
+    detail_alamat: str = ""  # CR #120 R3: patokan dari pelapor
+    visibilitas: str = "publik"  # CR #120 R5: publik | privat
     foto: list[FotoKeluaran]
     timeline: list[EntriTimelineKeluaran]

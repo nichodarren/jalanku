@@ -26,7 +26,7 @@ from jalanku.core import (
     terbitkan,
     transaksi,
 )
-from jalanku.modules.akun import PERAN_ADMIN, AkunDihapus, Pengguna
+from jalanku.modules.akun import PERAN_ADMIN, PERAN_PETUGAS, AkunDihapus, Pengguna
 
 from ._foto import bersihkan_foto
 from .tipe import (
@@ -46,6 +46,8 @@ from .tipe import (
     STATUS_SELESAI,
     STATUS_TINDAK_LANJUT,
     URUTAN_TINGKAT,
+    VISIBILITAS,
+    VISIBILITAS_PUBLIK,
     EntriTimeline,
     Foto,
     Laporan,
@@ -54,7 +56,8 @@ from .tipe import (
     StatusBerubah,
 )
 
-MAKS_KETERANGAN = 280  # FR-LAP-01
+MAKS_KETERANGAN = 2000  # FR-LAP-01; CR #120 R4: setara JakLapor (dulu 280)
+MAKS_DETAIL_ALAMAT = 100  # CR #120 R3: setara JakLapor
 MIN_ALASAN = 5  # alasan penolakan Admin
 MAKS_ESTIMASI_HARI = 365  # estimasi penyelesaian paling jauh setahun ke depan
 WIB = timedelta(hours=7)
@@ -167,6 +170,10 @@ def buat_laporan(data: LaporanBaru) -> Laporan:
         raise TidakValid("Keputusan terverifikasi wajib menyertakan tingkat.")
     if len(data.keterangan) > MAKS_KETERANGAN:
         raise TidakValid(f"Keterangan maksimal {MAKS_KETERANGAN} karakter.")
+    if len(data.detail_alamat) > MAKS_DETAIL_ALAMAT:
+        raise TidakValid(f"Detail alamat maksimal {MAKS_DETAIL_ALAMAT} karakter.")
+    if data.visibilitas not in VISIBILITAS:
+        raise TidakValid("Jenis laporan harus publik atau privat.")
     bersih = [bersihkan_foto(f) for f in data.foto]
     if data.keputusan_ai == "terverifikasi":
         status, diperiksa, pelaku, catatan = STATUS_BELUM, PELAKU_AI, PELAKU_AI, "Diverifikasi oleh AI JalanKu"
@@ -182,33 +189,37 @@ def buat_laporan(data: LaporanBaru) -> Laporan:
     kini = sekarang()
     with transaksi() as kon:
         baru_id = kon.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM laporan").fetchone()[0]
+        isi = {
+            "id": baru_id,
+            "nomor": f"JK-{baru_id:05d}",
+            "pelapor_id": data.pelapor_id,
+            "lat": data.lat,
+            "lon": data.lon,
+            "akurasi_gps": data.akurasi_gps,
+            "sumber_lokasi": data.sumber_lokasi,
+            "kota": data.kota,
+            "kecamatan": data.kecamatan,
+            "instansi_id": data.instansi_id,
+            "status": status,
+            "tingkat": data.tingkat if status == STATUS_BELUM else None,
+            "keterangan": data.keterangan,
+            "diperiksa_oleh": diperiksa,
+            "keputusan_ai": data.keputusan_ai,
+            "versi_model": data.versi_model,
+            "simulasi": int(data.simulasi),
+            "dibuat_pada": kini,
+            "diverifikasi_pada": kini if status == STATUS_BELUM else None,
+            "diubah_pada": kini,
+            "alamat": data.alamat,
+            "detail_alamat": data.detail_alamat,
+            "visibilitas": data.visibilitas,
+            "pernyataan_pada": kini if data.setuju_pernyataan else None,
+        }
+        # Kolom yang ditulis mengikuti _KOLOM (satu sumber daftar kolom; "diubah_pada" tidak dibaca balik).
+        kolom = [k for k in isi if k in _KOLOM or k == "diubah_pada"]
         kon.execute(
-            """INSERT INTO laporan (id, nomor, pelapor_id, lat, lon, akurasi_gps, sumber_lokasi, kota, kecamatan,
-                 instansi_id, status, tingkat, keterangan, diperiksa_oleh, keputusan_ai, versi_model, simulasi,
-                 dibuat_pada, diverifikasi_pada, diubah_pada)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                baru_id,
-                f"JK-{baru_id:05d}",
-                data.pelapor_id,
-                data.lat,
-                data.lon,
-                data.akurasi_gps,
-                data.sumber_lokasi,
-                data.kota,
-                data.kecamatan,
-                data.instansi_id,
-                status,
-                data.tingkat if status == STATUS_BELUM else None,
-                data.keterangan,
-                diperiksa,
-                data.keputusan_ai,
-                data.versi_model,
-                int(data.simulasi),
-                kini,
-                kini if status == STATUS_BELUM else None,
-                kini,
-            ),
+            f"INSERT INTO laporan ({', '.join(kolom)}) VALUES ({', '.join('?' * len(kolom))})",  # noqa: S608
+            [isi[k] for k in kolom],
         )
         for i, foto in enumerate(bersih):
             _simpan_foto(kon, baru_id, "bukti", foto, data.hasil_ai[i] if i < len(data.hasil_ai) else None)
@@ -241,8 +252,19 @@ def _ambil_per_id(laporan_id: int) -> Laporan:
     return _ke_laporan(b)
 
 
+def terbuka_untuk_umum(laporan: Laporan) -> bool:
+    """Boleh dilihat siapa pun (pengunjung juga): status publik (BR-06) DAN jenis laporan Publik (CR #120 R5).
+
+    Dipakai untuk daftar publik (peta, umpan) dan header cache foto.
+    """
+    return laporan.status in STATUS_PUBLIK and laporan.visibilitas == VISIBILITAS_PUBLIK
+
+
 def boleh_dilihat(laporan: Laporan, penonton: Pengguna | None) -> bool:
     """BR-06 (FR-LAP-03): berlaku untuk detail, timeline, dan berkas foto laporan.
+
+    - Laporan **Privat** (CR #120 R5): hanya pelapornya, Admin, dan petugas instansi tujuannya,
+      apa pun statusnya (petugas tetap perlu membuka detail untuk menanganinya).
 
     - Status publik (belum/sedang dikerjakan, selesai, digabung): semua orang, termasuk pengunjung.
     - Menunggu verifikasi & ditolak: hanya pelapornya dan Admin. Setelah akun pelapor dihapus
@@ -251,10 +273,13 @@ def boleh_dilihat(laporan: Laporan, penonton: Pengguna | None) -> bool:
       tugas di modul ``penanganan``, bukan aturan lihat detail.
     Pemanggil yang menolak akses wajib menjawab 404 (bukan 403) agar keberadaan laporan tidak bocor.
     """
-    if laporan.status in STATUS_PUBLIK:
+    if terbuka_untuk_umum(laporan):
         return True
     if penonton is None:
         return False
+    petugas_instansinya = penonton.peran == PERAN_PETUGAS and penonton.instansi_id == laporan.instansi_id
+    if laporan.visibilitas != VISIBILITAS_PUBLIK and laporan.status in STATUS_PUBLIK and petugas_instansinya:
+        return True
     if penonton.peran == PERAN_ADMIN:
         return True
     return laporan.pelapor_id is not None and penonton.id == laporan.pelapor_id
@@ -283,6 +308,7 @@ def cari_laporan(
     kota: str | None = None,
     tingkat: str | None = None,
     pelapor_id: int | None = None,
+    visibilitas: str | None = None,
     batas: int = 1000,
 ) -> list[Laporan]:
     syarat, nilai = [], []
@@ -290,7 +316,13 @@ def cari_laporan(
         daftar = [status] if isinstance(status, str) else list(status)
         syarat.append(f"status IN ({','.join('?' * len(daftar))})")
         nilai += daftar
-    for kolom, v in (("instansi_id", instansi_id), ("kota", kota), ("tingkat", tingkat), ("pelapor_id", pelapor_id)):
+    for kolom, v in (
+        ("instansi_id", instansi_id),
+        ("kota", kota),
+        ("tingkat", tingkat),
+        ("pelapor_id", pelapor_id),
+        ("visibilitas", visibilitas),
+    ):
         if v is not None:
             syarat.append(f"{kolom} = ?")
             nilai.append(v)

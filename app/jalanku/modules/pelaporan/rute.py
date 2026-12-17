@@ -60,6 +60,7 @@ def pratinjau_lokasi(masukan: LokasiMasukan, request: Request):
         perlu_konfirmasi_pin=hasil.perlu_konfirmasi_pin,
         kanal_luar=KanalLuar(nama=hasil.kanal_luar[0], url=hasil.kanal_luar[1]) if hasil.kanal_luar else None,
         duplikat=[DuplikatKeluaran(**asdict(k)) for k in hasil.duplikat],
+        alamat=hasil.alamat,
     )
 
 
@@ -75,8 +76,11 @@ async def kirim_laporan(
     lon: float = Form(...),
     sumber_lokasi: str = Form(..., description="exif | gps | manual"),
     akurasi_gps: float | None = Form(None),
-    keterangan: str = Form("", max_length=280),
+    keterangan: str = Form("", description="Wajib, 20-2000 karakter (CR #120 R4)"),
     abaikan_duplikat: bool = Form(False),
+    detail_alamat: str = Form("", description="Patokan/detail alamat, maks. 100 karakter (CR #120 R3)"),
+    visibilitas: str = Form("publik", description="publik | privat (CR #120 R5)"),
+    pernyataan: bool = Form(False, description="Wajib true: laporan benar dan dapat dipertanggungjawabkan (R6)"),
     pengguna: Pengguna = Depends(wajib_terverifikasi),
 ):
     # Baca satu byte lebih dari batas supaya foto > 10 MB terdeteksi tanpa memuat seluruh berkasnya.
@@ -92,6 +96,9 @@ async def kirim_laporan(
             akurasi_gps,
             keterangan,
             abaikan_duplikat,
+            detail_alamat=detail_alamat,
+            visibilitas=visibilitas,
+            setuju_pernyataan=pernyataan,
         )
     except DuplikatDitemukan as d:
         return JSONResponse(
@@ -131,6 +138,9 @@ def laporan_saya(pengguna: Pengguna = Depends(wajib_masuk)):
             dibuat_pada=i.laporan.dibuat_pada,
             foto_url=f"/api/foto/{i.foto_id}" if i.foto_id else None,
             bisa_banding=i.bisa_banding,
+            alamat=i.laporan.alamat,
+            detail_alamat=i.laporan.detail_alamat,
+            visibilitas=i.laporan.visibilitas,
         )
         for i in saya(pengguna)
     ]

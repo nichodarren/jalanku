@@ -19,7 +19,7 @@ import urllib.request
 from collections import OrderedDict
 from urllib.parse import urlencode
 
-from jalanku.core.config import pengaturan
+from jalanku.core import pengaturan
 
 log = logging.getLogger("jalanku.wilayah.alamat")
 
@@ -99,15 +99,19 @@ def alamat_dari_koordinat(lat: float, lon: float, *, tunggu: bool = False) -> st
             _tidur(sisa)
         _terakhir["t"] = _jam()
         # Kunci tetap dipegang selama permintaan: menjamin 1 permintaan/detik untuk seluruh aplikasi.
-        url = URL_NOMINATIM + "?" + urlencode(
-            {
-                "format": "jsonv2",
-                "lat": f"{lat:.6f}",
-                "lon": f"{lon:.6f}",
-                "zoom": 18,
-                "addressdetails": 1,
-                "accept-language": "id",
-            }
+        url = (
+            URL_NOMINATIM
+            + "?"
+            + urlencode(
+                {
+                    "format": "jsonv2",
+                    "lat": f"{lat:.6f}",
+                    "lon": f"{lon:.6f}",
+                    "zoom": 18,
+                    "addressdetails": 1,
+                    "accept-language": "id",
+                }
+            )
         )
         try:
             hasil = _susun(_ambil_json(url))

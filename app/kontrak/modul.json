@@ -170,7 +170,8 @@
         "smtp_port: int",
         "smtp_user: str",
         "smtp_password: str",
-        "email_pengirim: str"
+        "email_pengirim: str",
+        "alamat_aktif: bool"
       ],
       "jenis": "dataclass"
     },
@@ -332,7 +333,11 @@
         "akurasi_gps: float | None",
         "keterangan: str",
         "versi_model: str | None",
-        "simulasi: bool"
+        "simulasi: bool",
+        "alamat: str | None",
+        "detail_alamat: str",
+        "visibilitas: str",
+        "setuju_pernyataan: bool"
       ],
       "jenis": "dataclass"
     },
@@ -344,6 +349,14 @@
         "pelapor_id: int | None"
       ],
       "jenis": "dataclass"
+    },
+    "MAKS_DETAIL_ALAMAT": {
+      "jenis": "konstanta",
+      "nilai": "100"
+    },
+    "MAKS_KETERANGAN": {
+      "jenis": "konstanta",
+      "nilai": "2000"
     },
     "PELAKU_ADMIN": {
       "jenis": "konstanta",
@@ -424,6 +437,14 @@
       "jenis": "konstanta",
       "nilai": "{'kurang_baik': 1, 'rusak': 2}"
     },
+    "VISIBILITAS_PRIVAT": {
+      "jenis": "konstanta",
+      "nilai": "'privat'"
+    },
+    "VISIBILITAS_PUBLIK": {
+      "jenis": "konstanta",
+      "nilai": "'publik'"
+    },
     "ambil_laporan": {
       "jenis": "fungsi",
       "tanda_tangan": "(nomor: 'str') -> 'Laporan'"
@@ -450,7 +471,7 @@
     },
     "cari_laporan": {
       "jenis": "fungsi",
-      "tanda_tangan": "(*, status: 'tuple[str, ...] | list[str] | str | None' = None, instansi_id: 'str | None' = None, kota: 'str | None' = None, tingkat: 'str | None' = None, pelapor_id: 'int | None' = None, batas: 'int' = 1000) -> 'list[Laporan]'"
+      "tanda_tangan": "(*, status: 'tuple[str, ...] | list[str] | str | None' = None, instansi_id: 'str | None' = None, kota: 'str | None' = None, tingkat: 'str | None' = None, pelapor_id: 'int | None' = None, visibilitas: 'str | None' = None, batas: 'int' = 1000) -> 'list[Laporan]'"
     },
     "daftar_foto": {
       "jenis": "fungsi",
@@ -478,6 +499,10 @@
     "tambah_dukungan": {
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_id: 'int', pengguna_id: 'int') -> 'bool'"
+    },
+    "terbuka_untuk_umum": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(laporan: 'Laporan') -> 'bool'"
     },
     "timeline": {
       "jenis": "fungsi",
@@ -558,6 +583,10 @@
     "KOTA": {
       "jenis": "konstanta",
       "nilai": "('Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur')"
+    },
+    "alamat_dari_koordinat": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(lat: 'float', lon: 'float', *, tunggu: 'bool' = False) -> 'str | None'"
     },
     "ambil_instansi": {
       "jenis": "fungsi",

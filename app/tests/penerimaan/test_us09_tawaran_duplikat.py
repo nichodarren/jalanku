@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes, selesaikan
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes, selesaikan
 from jalanku.core import jarak_meter
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
@@ -74,7 +74,7 @@ def test_us09_bukan_duplikat_tetap_bisa_kirim(buat_klien):
     mengirim laporan baru."""
     lama = _laporan_simulasi()
     warga = buat_klien("pelapor", email="lain@uji.test")
-    data = {"lat": str(MONAS[0]), "lon": str(MONAS[1]), "sumber_lokasi": "manual"}
+    data = {"lat": str(MONAS[0]), "lon": str(MONAS[1]), "sumber_lokasi": "manual", **ISIAN_LAPOR}
     berkas = [("foto", ("simulasi.jpg", foto_bytes(), "image/jpeg"))]
     assert warga.post("/api/laporan", data=data, files=berkas).status_code == 409
 
