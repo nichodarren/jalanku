@@ -42,18 +42,18 @@ export function langkahDetail(keadaan, { kembali, lanjut }) {
 
   const panduan = el(
     "ul",
-    { class: "pl-panduan", id: "pl-panduan" },
+    { class: "pl-panduan", id: "pl-panduan", "aria-labelledby": "pl-panduan-judul" },
     PANDUAN.map((p) => el("li", {}, p)),
   );
   const tombolPanduan = el(
     "button",
     { type: "button", class: "polos kecil", "aria-expanded": "true", "aria-controls": "pl-panduan" },
-    "Sembunyikan panduan",
+    "Sembunyikan",
   );
   tombolPanduan.addEventListener("click", () => {
     const terbuka = tombolPanduan.getAttribute("aria-expanded") !== "true";
     tombolPanduan.setAttribute("aria-expanded", String(terbuka));
-    tombolPanduan.textContent = terbuka ? "Sembunyikan panduan" : "Tampilkan panduan";
+    tombolPanduan.textContent = terbuka ? "Sembunyikan" : "Tampilkan";
     panduan.hidden = !terbuka;
   });
 
@@ -101,7 +101,7 @@ export function langkahDetail(keadaan, { kembali, lanjut }) {
     el(
       "div",
       { class: "kartu pl-panduan-kartu" },
-      el("div", { class: "pl-panduan-kepala" }, el("span", { class: "tebal" }, ikon("info"), "Yang perlu ditulis"), tombolPanduan),
+      el("div", { class: "pl-panduan-kepala" }, el("span", { class: "tebal", id: "pl-panduan-judul" }, ikon("info"), "Panduan"), tombolPanduan),
       panduan,
     ),
     el(

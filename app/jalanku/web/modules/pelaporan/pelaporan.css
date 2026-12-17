@@ -49,7 +49,8 @@
 /* Tiga ruas seperti marka putus-putus: terisi aksen saat langkahnya tercapai */
 .alur-ruas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column; /* satu ruas per langkah, berapa pun jumlahnya (CR #120: 4 langkah) */
+  grid-auto-columns: 1fr;
   gap: 5px;
   width: min(100%, 168px);
 }
@@ -479,9 +480,12 @@
 }
 
 .pl-mode-lokasi > label {
-  flex: 1;
+  min-width: 0;
+  padding: var(--ruang-1) var(--ruang-2);
   justify-content: center;
   text-align: center;
+  white-space: normal; /* dua label panjang di layar 320–360 px: boleh terlipat, jangan meluap */
+  line-height: 1.25;
 }
 
 .pl-mode-lokasi > label:has(input:disabled) {
@@ -557,6 +561,14 @@
 .pl-jenis-pilihan:has(input:checked) {
   border-color: var(--warna-fokus);
   box-shadow: inset 0 0 0 1px var(--warna-fokus);
+}
+
+.pl-jenis-pilihan .baris-judul {
+  font-weight: 600;
+}
+
+.pl-jenis-pilihan .baris-ket {
+  font-weight: 400;
 }
 
 .pl-jenis-pilihan input {
