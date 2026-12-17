@@ -62,7 +62,7 @@ def test_hasil_verifikasi_ai_diumumkan_setelah_selesai():
     kode = _baca("index.js")
     assert "verifikasi_foto" in kode and "perlu_ditinjau" in kode
     assert "AI JalanKu: jalan tampak sudah baik." in kode
-    assert "foto akan ditinjau Admin" in kode
+    assert "Admin akan memeriksanya lebih teliti" in kode
 
 
 def test_daftar_dan_titik_dikosongkan_bila_gagal_memuat():
@@ -123,7 +123,9 @@ def test_batas_catatan_di_form_sama_dengan_api(klien):
     # Review #40 (Neilson): form dulu mengizinkan 500 karakter, API menolak di atas 200 dengan 422 yang terlalu umum.
     skema = klien.get("/api/openapi.json").json()["components"]["schemas"]
     form = [s["properties"]["catatan"] for s in skema.values() if "catatan" in s.get("properties", {})]
-    batas_api = form[0]["maxLength"]
+    batas_api = {f["maxLength"] for f in form if "maxLength" in f}  # form status + estimasi (CR #120)
+    assert batas_api == {200}
     kode = _baca("index.js")
-    assert re.findall(r'name: "catatan", rows: "2", maxlength: "(\d+)"', kode) == [str(batas_api)]
-    assert f'"Catatan (opsional, maks. {batas_api} karakter)"' in kode
+    batas_form = re.findall(r'name: "catatan", rows: "2", maxlength: "(\d+)"', kode)
+    assert len(batas_form) == 2 and set(batas_form) == {str(b) for b in batas_api}
+    assert f'"Komentar petugas (opsional, maks. {min(batas_api)} karakter)"' in kode
