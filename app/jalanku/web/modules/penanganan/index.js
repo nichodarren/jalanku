@@ -23,6 +23,7 @@ import {
   muatCssModul,
   tandaiSibuk,
   teksLokasi,
+  tombolInfo,
   umumkan,
 } from "/shared/ui.js";
 
@@ -162,7 +163,8 @@ async function halamanPetugas(wadah, _param, sesi) {
   const petak = el("div", { class: "petak-status", role: "group", "aria-label": "Saring menurut status" });
   const daftar = el("div", { class: "daftar-petugas", "aria-live": "polite" });
   const kanvas = el("div", { class: "peta peta-petugas", role: "region", "aria-label": "Peta laporan di wilayah instansi Anda" });
-  const keteranganUrut = el("p", { class: "redup bobot-prioritas", hidden: true }, TEKS_BOBOT);
+  // Rumus skor hanya muncul saat diminta (tombol i), bukan paragraf tetap.
+  const infoSkor = tombolInfo({ judul: "Skor prioritas", isi: el("p", {}, TEKS_BOBOT) });
 
   const judulHalaman = el("h1", {}, "Tugas wilayah");
   if (instansi) {
@@ -214,7 +216,6 @@ async function halamanPetugas(wadah, _param, sesi) {
           "aria-pressed": String(nilai === urut),
           onclick: (e) => {
             urut = nilai;
-            keteranganUrut.hidden = urut !== "prioritas"; // rumus hanya relevan saat diurutkan dengan skor
             for (const b of segmenUrut.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === e.currentTarget));
             muat();
           },
@@ -231,7 +232,7 @@ async function halamanPetugas(wadah, _param, sesi) {
       judulHalaman,
     ),
     petak,
-    el("div", { class: "tata-petugas" }, el("div", { class: "tumpuk" }, el("div", { class: "urutan" }, el("span", { class: "tebal" }, "Urutkan"), segmenUrut), keteranganUrut, daftar), kanvas),
+    el("div", { class: "tata-petugas" }, el("div", { class: "tumpuk" }, el("div", { class: "urutan" }, el("span", { class: "urutan-label" }, el("span", { class: "tebal" }, "Urutkan"), infoSkor), segmenUrut), daftar), kanvas),
   );
 
   const peta = buatPeta(kanvas);

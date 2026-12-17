@@ -266,3 +266,15 @@
 .kartu-mod h2 a {
   text-decoration: none;
 }
+
+/* Label "Urutkan" + tombol (i) rumus skor sebaris; segmen mengisi sisa lebar */
+.urutan-label {
+  display: inline-flex;
+  align-items: center;
+  margin-right: calc(-1 * var(--ruang-2));
+}
+
+.urutan .segmen {
+  flex: 1;
+  min-width: 0;
+}

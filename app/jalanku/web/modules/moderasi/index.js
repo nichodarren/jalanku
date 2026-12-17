@@ -284,7 +284,7 @@ function barisAlat(namaIkon, judul, onclick) {
   return el(
     "button",
     { type: "button", class: "baris", onclick },
-    el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon(namaIkon)),
+    el("span", { class: "petak-ikon" }, ikon(namaIkon)),
     el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, judul)),
     ikon("chevron-right", { kelas: "chevron" }),
   );
@@ -327,7 +327,9 @@ function kartuAntrean(item, { muatUlang, fokusAntrean }) {
       "button",
       {
         type: "button",
-        class: "lembut",
+        class: "tombol-putusan",
+        // Keping glyph status (warna + bentuk) membedakan dua tombol verifikasi, bukan tint kuning yang sama.
+        "data-nada": tingkat === "rusak" ? "rusak" : "kurang-baik",
         onclick: () =>
           jalankan(tombol, pesan, {
             aksi: () => api.post(`/api/admin/laporan/${encodeURIComponent(item.nomor)}/verifikasi`, { tingkat: tingkat }),
@@ -335,7 +337,7 @@ function kartuAntrean(item, { muatUlang, fokusAntrean }) {
             setelah: () => bukaPaket(item.nomor, { saatTutup: fokusAntrean }),
           }),
       },
-      ikon(namaIkon),
+      el("i", { "aria-hidden": "true" }, ikon(tingkat === "rusak" ? "seru" : "minus")),
       `Verifikasi: ${LABEL_TINGKAT[tingkat]}`,
     );
     tombolKartu.push(tombol);

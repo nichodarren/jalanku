@@ -202,3 +202,45 @@
     scroll-behavior: auto;
   }
 }
+
+/* Desain v2: tombol verifikasi = permukaan bertepi + keping glyph status (seperti lencana), satu bahasa
+   dengan peta dan detail; kuning merek tidak dipakai untuk keputusan status. */
+button.tombol-putusan {
+  --isi: var(--isi-netral);
+  background: var(--warna-permukaan);
+  box-shadow: inset 0 0 0 1.5px var(--warna-garis-kontrol);
+  color: var(--warna-teks);
+  font-weight: 700;
+}
+
+button.tombol-putusan:hover {
+  background: var(--warna-isi);
+}
+
+button.tombol-putusan > i {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--isi);
+  color: #ffffff;
+}
+
+button.tombol-putusan > i .ikon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+button.tombol-putusan[data-nada="rusak"] {
+  --isi: var(--isi-rusak);
+}
+
+button.tombol-putusan[data-nada="kurang-baik"] {
+  --isi: var(--isi-kurang-baik);
+}
+
+button.tombol-putusan[data-nada="kurang-baik"] > i {
+  color: var(--warna-aspal);
+}
