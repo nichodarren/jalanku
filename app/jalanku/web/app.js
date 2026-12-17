@@ -55,7 +55,7 @@ const TAB = {
 /** Rute di luar bar tab menandai tab induknya. Rute detail mengikuti tab yang terakhir dibuka. */
 const INDUK_TAB = {
   "#/riwayat": "#/peta",
-  "#/saya": "#/masuk", // dibuka dari menu Beranda atau halaman Akun
+  "#/saya": "#/beranda", // dibuka dari menu Beranda (atau Akun; tombol Kembali membawa ke asalnya)
   "#/lapor": "#/beranda",
   "#/admin/instansi": "#/masuk",
   "#/admin/ai": "#/masuk",
@@ -76,7 +76,7 @@ const TATA = {
 };
 
 /** Halaman yang dibuka dari halaman lain: bar atas memberi tombol Kembali. */
-const BERKEMBALI = new Set(["#/laporan/:nomor", "#/admin/instansi", "#/admin/ai", "#/verifikasi/:token"]);
+const BERKEMBALI = new Set(["#/laporan/:nomor", "#/saya", "#/admin/instansi", "#/admin/ai", "#/verifikasi/:token"]);
 
 function peranKini() {
   return sesi.pengguna?.peran && TAB_PERAN[sesi.pengguna.peran] ? sesi.pengguna.peran : "tamu";

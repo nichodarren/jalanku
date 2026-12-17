@@ -5,9 +5,12 @@
 // Desain ulang 15 Des 2026: satu hal per halaman (pola GOV.UK) dengan "Langkah N dari 3", bar tab
 // disembunyikan selama alur, tombol utama di bawah, ringkasan "Periksa lalu kirim" dengan tautan Ubah,
 // dan layar akhir yang dirancang (peak-end): nomor laporan + apa yang terjadi selanjutnya.
+// Desain v2 "Aspal & Marka" (17 Des 2026): adegan ilustrasi inline (ikut tema), kepala alur polos dengan
+// kemajuan tiga ruas, dan layar berhasil memakai pelacak tahap alih-alih paragraf.
 
 import { api } from "/shared/api.js";
-import { catatan, el, getar, ikon, keadaanKosong, konfirmasi, kosongkan, lencanaStatus, lencanaTingkat, tandaiSibuk } from "/shared/ui.js";
+import { ilustrasi } from "/shared/ilustrasi.js";
+import { catatan, el, getar, ikon, keadaanKosong, konfirmasi, kosongkan, pelacakStatus, tandaiSibuk } from "/shared/ui.js";
 import { muatCss, tombolBanding } from "./bantu.js";
 import { langkahFoto } from "./langkah-foto.js";
 import { langkahLokasi } from "./langkah-lokasi.js";
@@ -35,8 +38,8 @@ function catatPeringatan(kunci) {
 function peringatanKeselamatan(lanjut) {
   return el(
     "section",
-    { class: "kartu lega pl-awas", "aria-labelledby": "pl-aman" },
-    el("div", { class: "pl-awas-gambar", "aria-hidden": "true" }, el("img", { src: "/ikon/ilustrasi/petugas.svg", alt: "", width: "312", height: "180" })),
+    { class: "pl-awas", "aria-labelledby": "pl-aman" },
+    el("div", { class: "pl-adegan" }, ilustrasi("adegan-aman")),
     el("h2", { id: "pl-aman", tabindex: "-1" }, "Utamakan keselamatan"),
     el("p", {}, "Menepi dulu. Jangan memotret sambil berkendara."),
     el("button", { type: "button", class: "utama besar penuh", onclick: lanjut }, "Saya mengerti"),
@@ -78,11 +81,11 @@ function layarSelesai({ judul, pesan, nomor = null, rincian = [], tambahan = nul
   return el(
     "div",
     { class: "alur-selesai-isi" },
-    el("div", { class: "pl-rayakan", "aria-hidden": "true" }, el("img", { src: "/ikon/ilustrasi/sukses.svg", alt: "", width: "312", height: "180" })),
+    el("div", { class: "pl-adegan pl-rayakan" }, ilustrasi("adegan-sukses")),
     el("h2", { tabindex: "-1" }, judul),
     pesan ? el("p", { class: "alur-sub" }, pesan) : null,
     nomor ? el("div", { class: "pl-nomor" }, el("span", { class: "redup" }, "Nomor laporan"), el("strong", { class: "nomor" }, nomor)) : null,
-    rincian.length ? el("div", { class: "deret-lencana pl-rincian" }, rincian) : null,
+    rincian.length ? el("div", { class: "kartu pl-rincian" }, rincian) : null,
     tambahan,
     el("div", { class: "tumpuk rapat pl-aksi-selesai" }, aksi),
   );
@@ -95,7 +98,7 @@ function formulir(wadah, ulangi) {
   async function batal() {
     const adaIsi = keadaan.foto.length || keadaan.pin;
     if (!selesai.hidden || !adaIsi) {
-      location.hash = "#/peta";
+      location.hash = "#/beranda";
       return;
     }
     const ya = await konfirmasi({
@@ -105,7 +108,7 @@ function formulir(wadah, ulangi) {
       tidak: "Lanjutkan mengisi",
       bahaya: true,
     });
-    if (ya) location.hash = "#/peta";
+    if (ya) location.hash = "#/beranda";
   }
 
   const kepala = kepalaAlur(batal);
@@ -118,10 +121,10 @@ function formulir(wadah, ulangi) {
       tampilkanSelesai(
         layarSelesai({
           judul: d.baru ? "Dukungan tercatat" : "Anda sudah mendukung laporan ini",
-          pesan: `Laporan ${d.nomor} sekarang punya ${d.jumlah_dukungan} dukungan. Terima kasih sudah ikut mengawal.`,
+          pesan: `${d.nomor} kini punya ${d.jumlah_dukungan} dukungan. Terima kasih sudah ikut mengawal.`,
           aksi: [
             el("a", { href: `#/laporan/${encodeURIComponent(d.nomor)}`, class: "tombol utama besar penuh" }, "Lihat laporan"),
-            el("a", { href: "#/peta", class: "tombol lembut besar penuh" }, "Kembali ke peta"),
+            el("a", { href: "#/beranda", class: "tombol polos penuh" }, "Ke Beranda"),
           ],
         }),
       );
@@ -233,7 +236,7 @@ function formulir(wadah, ulangi) {
           judul: ditolak ? "Laporan tercatat" : "Laporan terkirim",
           pesan: r.pesan,
           nomor: r.nomor,
-          rincian: [lencanaTingkat(r.tingkat), lencanaStatus(r.status)],
+          rincian: [pelacakStatus(r.status)].filter(Boolean),
           tambahan: ditolak
             ? catatan(
                 "peringatan",
@@ -279,7 +282,8 @@ export async function halamanLapor(wadah, _param, sesi) {
         ikon: "camera",
         judul: "Masuk untuk melapor",
         teks: "Supaya status laporan bisa Anda pantau.",
-        aksi: el("div", { class: "tumpuk rapat" }, el("a", { href: "#/masuk", class: "tombol utama besar" }, "Masuk atau daftar"), el("a", { href: "#/peta", class: "tombol polos" }, "Kembali ke peta")),
+        ilustrasi: "menu-lapor",
+        aksi: el("a", { href: "#/masuk", class: "tombol utama besar" }, "Masuk atau daftar"),
       }),
     );
     return;
@@ -316,7 +320,7 @@ export async function halamanLapor(wadah, _param, sesi) {
       el(
         "div",
         { class: "alur-kepala" },
-        el("a", { href: "#/peta", class: "tombol-bulat", "aria-label": "Kembali ke peta" }, ikon("x")),
+        el("a", { href: "#/beranda", class: "tombol-bulat kaca", "aria-label": "Tutup" }, ikon("x")),
         el("p", { class: "alur-kemajuan-teks alur-judul" }, "Sebelum melapor"),
       ),
       peringatanKeselamatan(() => {

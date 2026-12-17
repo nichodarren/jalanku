@@ -92,6 +92,49 @@ const SUMBER = {
 <rect class="ga" stroke-width="5" x="28.5" y="28.5" width="63" height="63" rx="8" transform="rotate(45 60 60)"/>
 <rect class="ia" x="55.5" y="36" width="9" height="31" rx="4.5"/><circle class="ia" cx="60" cy="79" r="5.5"/>`,
   ],
+  // Adegan (dipoles dari ilustrasi Ivan #114): warga menepi memotret lubang di samping rambu peringatan
+  "adegan-aman": [
+    312,
+    170,
+    `<g transform="translate(0 -10)"><path class="ig" d="M18 150V92h22V70h24v80zM72 150V56h30v94zM206 150V78h22V60h26v90zM262 150v-58h30v58z"/>
+<path class="ik" fill-opacity=".7" d="M79 66h6v8h-6zM90 66h6v8h-6zM79 82h6v8h-6zM90 82h6v8h-6zM213 88h6v8h-6zM235 72h6v8h-6zM235 88h6v8h-6zM26 102h6v8h-6z"/>
+<ellipse class="itn" cx="156" cy="166" rx="146" ry="20"/>
+<path class="ij" d="M30 172c30-18 78-26 126-26s96 8 126 26c-34 12-80 16-126 16s-92-4-126-16z"/>
+<path class="gm" stroke-width="3.5" stroke-linecap="round" d="M66 170l22-5M118 163l24-1M228 167l22 5"/>
+<path fill="#060607" stroke="#5b5f67" stroke-width="2" stroke-linejoin="round" d="M178 171l10-6 13 2 11-4 15 4 9 5-9 6-14 1-12 3-14-3z"/>
+<path fill="#33363d" d="M112 116h26l-1 50h-9l-3-34-5 34h-10z"/>
+<path fill="#1c1d21" d="M110 164h12v6h-15c0-3 1-5 3-6zM127 164h11v6h-14c0-3 1-5 3-6z"/>
+<path class="im" d="M108 66c3-5 9-7 17-7s14 2 16 7l2 53h-36z"/><path class="ib" d="M108 66c-5 10-6 26-5 42l8 2 3-30z"/>
+<path class="it" d="M106 68c-9 4-12 16-11 30 0 5 5 7 10 5l6-32z"/>
+<rect fill="#d9976c" x="120" y="50" width="10" height="13" rx="4"/><ellipse fill="#ebb08a" cx="126" cy="41" rx="11.5" ry="13"/>
+<path fill="#26272b" d="M113 42c-2-13 5-20 14-20 8 0 12 5 11 11-6 1-12-1-15-4-1 5-4 6-5 13z"/>
+<path class="im" d="M136 68l20 11 13-9 4 6-15 14c-2 1-4 1-6 0l-18-10z"/><circle fill="#ebb08a" cx="171" cy="72" r="4.5"/>
+<rect fill="#16171b" x="169" y="54" width="11" height="21" rx="2.5" transform="rotate(10 174 64)"/>
+<rect fill="#8b8f97" x="262" y="106" width="5" height="56" rx="2"/>
+<rect class="im" x="250" y="80" width="29" height="29" rx="5" transform="rotate(45 264.5 94.5)"/>
+<rect class="ga" stroke-width="3" x="253" y="83" width="23" height="23" rx="3.5" transform="rotate(45 264.5 94.5)"/>
+<rect class="ia" x="262.3" y="84" width="4.4" height="12" rx="2.2"/><circle class="ia" cx="264.5" cy="101" r="2.6"/></g>`,
+  ],
+  // Adegan berhasil: jalan yang sama tanpa lubang, centang hijau
+  "adegan-sukses": [
+    312,
+    170,
+    `<g transform="translate(0 -10)"><path class="ig" d="M18 150V92h22V70h24v80zM72 150V56h30v94zM206 150V78h22V60h26v90zM262 150v-58h30v58z"/>
+<path class="ik" fill-opacity=".7" d="M79 66h6v8h-6zM90 66h6v8h-6zM79 82h6v8h-6zM90 82h6v8h-6zM213 88h6v8h-6zM235 72h6v8h-6zM235 88h6v8h-6zM26 102h6v8h-6z"/>
+<ellipse class="itn" cx="156" cy="166" rx="146" ry="20"/>
+<path class="ij" d="M30 172c30-18 78-26 126-26s96 8 126 26c-34 12-80 16-126 16s-92-4-126-16z"/>
+<path class="gm" stroke-width="3.5" stroke-linecap="round" d="M66 170l22-5M118 163l24-1M172 162l24 1M228 167l22 5"/>
+<path fill="#33363d" d="M112 116h26l-1 50h-9l-3-34-5 34h-10z"/>
+<path fill="#1c1d21" d="M110 164h12v6h-15c0-3 1-5 3-6zM127 164h11v6h-14c0-3 1-5 3-6z"/>
+<path class="im" d="M108 66c3-5 9-7 17-7s14 2 16 7l2 53h-36z"/><path class="ib" d="M108 66c-5 10-6 26-5 42l8 2 3-30z"/>
+<path class="it" d="M106 68c-9 4-12 16-11 30 0 5 5 7 10 5l6-32z"/>
+<rect fill="#d9976c" x="120" y="50" width="10" height="13" rx="4"/><ellipse fill="#ebb08a" cx="126" cy="41" rx="11.5" ry="13"/>
+<path fill="#26272b" d="M113 42c-2-13 5-20 14-20 8 0 12 5 11 11-6 1-12-1-15-4-1 5-4 6-5 13z"/>
+<path class="im" d="M136 68l20 11 13-9 4 6-15 14c-2 1-4 1-6 0l-18-10z"/><circle fill="#ebb08a" cx="171" cy="72" r="4.5"/>
+<rect fill="#16171b" x="169" y="54" width="11" height="21" rx="2.5" transform="rotate(10 174 64)"/>
+<circle class="is" cx="214" cy="88" r="24"/><path class="gp" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M203 89l8 8 15-17"/>
+<path class="gm" stroke-width="3.5" stroke-linecap="round" d="M214 52v-8M240 62l6-5M188 62l-6-5"/></g>`,
+  ],
 };
 
 const pengurai = new DOMParser();

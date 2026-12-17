@@ -5,6 +5,7 @@
 
 import { api } from "/shared/api.js";
 import { LABEL_TINGKAT } from "/shared/konstanta.js";
+import { ilustrasi } from "/shared/ilustrasi.js";
 import { catatan, el, ikon, kosongkan } from "/shared/ui.js";
 import { bacaGpsExif } from "./exif.js";
 import { kompresFoto } from "./foto.js";
@@ -36,7 +37,7 @@ function teksHasil(foto) {
 /** `daftar` dipakai bersama dengan halaman induk; `lanjut()` dipanggil bila foto sudah siap. */
 export function langkahFoto(daftar, lanjut) {
   const pesan = el("p", { class: "galat", role: "alert" });
-  const contoh = el("div", { class: "pl-bidik", "aria-hidden": "true" }, el("img", { src: "/ikon/ilustrasi/bidik.svg", alt: "", width: "320", height: "190" }));
+  const contoh = el("div", { class: "pl-bidik" }, ilustrasi("bidik"));
   const wadahFoto = el("ul", { class: "pl-daftar-foto", "aria-label": "Foto yang dipilih" });
   const perkiraan = el("div", { "aria-live": "polite" });
   const inputKamera = el("input", { type: "file", accept: JENIS_FOTO, capture: "environment", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
@@ -45,8 +46,8 @@ export function langkahFoto(daftar, lanjut) {
   const tombolGaleri = el("button", { type: "button", class: "lembut besar", onclick: () => inputGaleri.click() }, ikon("images"), "Dari galeri");
   const sisa = el("p", { class: "redup pl-sisa" });
   const pilihan = el("div", { class: "pl-pilih-foto" }, tombolKamera, tombolGaleri, inputKamera, inputGaleri);
-  const tip = (berkas, teks) => el("li", {}, el("img", { src: `/ikon/ilustrasi/tip-${berkas}.svg`, alt: "", width: "56", height: "56" }), teks);
-  const tips = el("ul", { class: "pl-tips", "aria-label": "Tips memotret" }, tip("jarak", "Jarak 1–3 meter"), tip("jelas", "Kerusakan jelas"), tip("privasi", "Tanpa wajah & pelat"));
+  const tip = (namaIkon, teks) => el("li", {}, el("span", { class: "petak-ikon", "aria-hidden": "true" }, ikon(namaIkon)), teks);
+  const tips = el("ul", { class: "pl-tips", "aria-label": "Tips memotret" }, tip("camera", "Jarak 1–3 meter"), tip("eye", "Kerusakan jelas"), tip("eye-off", "Tanpa wajah & pelat"));
 
   function gambar() {
     kosongkan(wadahFoto);
