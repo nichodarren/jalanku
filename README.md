@@ -94,6 +94,7 @@ Known limitations:
 
 - **No public deployment yet.** The app runs locally or in the production container built from `app/Dockerfile`, which CI smoke-tests on every pull request.
 - **The image model has not been evaluated on real Jakarta street photos yet.** Its metrics come from the prototype's dataset, so automatic decisions are triage, not ground truth; uncertain photos always go to a human moderator.
+- **Not yet tested on real phones with assistive technology.** The interface is checked automatically (axe-core WCAG 2.2 AA in Chrome at 360 and 1280 px, light and dark), but not yet on physical iOS/Android devices, Safari, VoiceOver or TalkBack, nor with citizens in a usability test.
 
 ## Contributing · Security · Conduct
 
