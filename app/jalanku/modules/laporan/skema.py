@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class FotoKeluaran(BaseModel):
@@ -33,6 +33,26 @@ class JejakKeluaran(BaseModel):
     entri: list[EntriJejakKeluaran]
 
 
+class PenilaianMasukan(BaseModel):
+    bintang: int = Field(ge=1, le=5)
+    komentar: str = Field(default="", max_length=500)
+
+
+class PenilaianKeluaran(BaseModel):
+    bintang: int
+    komentar: str
+    waktu: str
+
+
+class BukaUlangMasukan(BaseModel):
+    alasan: str = Field(max_length=500)
+
+
+class StatusKeluaran(BaseModel):
+    nomor: str
+    status: str
+
+
 class DetailLaporanKeluaran(BaseModel):
     nomor: str
     status: str
@@ -55,6 +75,7 @@ class DetailLaporanKeluaran(BaseModel):
     alamat: str | None = None  # CR #120 R3: alamat jalan (Nominatim/OSM)
     detail_alamat: str = ""  # CR #120 R3: patokan dari pelapor
     visibilitas: str = "publik"  # CR #120 R5: publik | privat
+    penilaian: PenilaianKeluaran | None = None  # CR #120 R11, tanpa identitas
     foto: list[FotoKeluaran]
     timeline: list[EntriTimelineKeluaran]
 

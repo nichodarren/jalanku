@@ -10,16 +10,25 @@ from jalanku.modules.akun import Pengguna, pengguna_opsional, wajib_masuk
 
 from . import layanan
 from .skema import (
+    BukaUlangMasukan,
     DetailLaporanKeluaran,
     EntriJejakKeluaran,
     EntriTimelineKeluaran,
     FotoKeluaran,
     JejakKeluaran,
     LaporanRingkasKeluaran,
+    PenilaianKeluaran,
+    PenilaianMasukan,
+    StatusKeluaran,
     TandaKeluaran,
 )
 
 router = APIRouter(tags=["laporan"])
+
+
+def _penilaian(laporan_id: int) -> PenilaianKeluaran | None:
+    p = layanan.ambil_penilaian(laporan_id)
+    return PenilaianKeluaran(bintang=p.bintang, komentar=p.komentar, waktu=p.waktu) if p else None
 
 
 @router.get("/api/laporan/{nomor}", response_model=DetailLaporanKeluaran, summary="FR-LAP-05 detail + timeline")
@@ -47,6 +56,7 @@ def detail(nomor: str, penonton: Pengguna | None = Depends(pengguna_opsional)):
         alamat=lap.alamat,
         detail_alamat=lap.detail_alamat,
         visibilitas=lap.visibilitas,
+        penilaian=_penilaian(lap.id),
         foto=[
             FotoKeluaran(
                 id=f.id,
@@ -126,3 +136,22 @@ def ditandai(pengguna: Pengguna = Depends(wajib_masuk)):
             )
         )
     return hasil
+
+
+# --- Penilaian warga & "Belum beres" (CR #120 R11) -----------------------------------------------
+
+
+@router.post(
+    "/api/laporan/{nomor}/penilaian", response_model=PenilaianKeluaran, summary="CR #120 R11 penilaian pelapor"
+)
+def nilai(nomor: str, masukan: PenilaianMasukan, pengguna: Pengguna = Depends(wajib_masuk)):
+    p = layanan.nilai_laporan(nomor, pengguna, masukan.bintang, masukan.komentar)
+    return PenilaianKeluaran(bintang=p.bintang, komentar=p.komentar, waktu=p.waktu)
+
+
+@router.post(
+    "/api/laporan/{nomor}/buka-ulang", response_model=StatusKeluaran, summary="CR #120 R11 Belum beres (buka ulang)"
+)
+def buka_ulang(nomor: str, masukan: BukaUlangMasukan, pengguna: Pengguna = Depends(wajib_masuk)):
+    lap = layanan.buka_ulang(nomor, pengguna, masukan.alasan)
+    return StatusKeluaran(nomor=lap.nomor, status=lap.status)

@@ -14,6 +14,7 @@ from datetime import date, timedelta
 
 from jalanku.core import (
     Konflik,
+    TidakBerhak,
     TidakDitemukan,
     TidakValid,
     jarak_meter,
@@ -53,12 +54,14 @@ from .tipe import (
     Laporan,
     LaporanBaru,
     LaporanDibuat,
+    Penilaian,
     StatusBerubah,
 )
 
 MAKS_KETERANGAN = 2000  # FR-LAP-01; CR #120 R4: setara JakLapor (dulu 280)
 MAKS_DETAIL_ALAMAT = 100  # CR #120 R3: setara JakLapor
 MIN_ALASAN = 5  # alasan penolakan Admin
+MAKS_KOMENTAR_PENILAIAN = 500  # CR #120 R11
 MAKS_ESTIMASI_HARI = 365  # estimasi penyelesaian paling jauh setahun ke depan
 WIB = timedelta(hours=7)
 
@@ -648,6 +651,53 @@ def pendukung(laporan_id: int) -> list[int]:
 
 
 # --- Pelanggan kejadian ------------------------------------------------------------------------
+
+
+# --- Penilaian warga & "Belum beres" (CR #120 R11) -----------------------------------------------
+
+
+def ambil_penilaian(laporan_id: int) -> Penilaian | None:
+    kon = koneksi()
+    try:
+        b = kon.execute("SELECT * FROM laporan_penilaian WHERE laporan_id = ?", (laporan_id,)).fetchone()
+    finally:
+        kon.close()
+    return Penilaian(b["laporan_id"], b["bintang"], b["komentar"], b["waktu"]) if b else None
+
+
+def _laporan_selesai_milik(nomor: str, pengguna: Pengguna, aksi: str) -> Laporan:
+    lap = ambil_untuk_penonton(nomor, pengguna)  # 404 bila tidak boleh dilihat
+    if lap.pelapor_id is None or lap.pelapor_id != pengguna.id:
+        raise TidakBerhak(f"Hanya pelapor yang bisa {aksi} laporan ini.")
+    if lap.status != STATUS_SELESAI:
+        raise Konflik(f"Laporan bisa {aksi} setelah selesai.")
+    return lap
+
+
+def nilai_laporan(nomor: str, pengguna: Pengguna, bintang: int, komentar: str = "") -> Penilaian:
+    """Pelapor menilai laporan Selesai: bintang 1-5 + komentar opsional, sekali per laporan."""
+    komentar = " ".join(komentar.split())
+    if not 1 <= bintang <= 5:
+        raise TidakValid("Pilih 1 sampai 5 bintang.")
+    if len(komentar) > MAKS_KOMENTAR_PENILAIAN:
+        raise TidakValid(f"Komentar maksimal {MAKS_KOMENTAR_PENILAIAN} karakter.")
+    lap = _laporan_selesai_milik(nomor, pengguna, "dinilai oleh")
+    with transaksi() as kon:
+        cur = kon.execute(
+            "INSERT OR IGNORE INTO laporan_penilaian (laporan_id, bintang, komentar, waktu) VALUES (?, ?, ?, ?)",
+            (lap.id, bintang, komentar, sekarang()),
+        )
+        if cur.rowcount != 1:
+            raise Konflik("Laporan ini sudah Anda nilai.")
+    return ambil_penilaian(lap.id)
+
+
+def buka_ulang(nomor: str, pengguna: Pengguna, alasan: str) -> Laporan:
+    """ "Belum beres": pelapor membuka ulang laporan Selesai (→ Sedang Dikerjakan) dengan alasan."""
+    lap = _laporan_selesai_milik(nomor, pengguna, "dibuka ulang oleh")
+    if ambil_penilaian(lap.id) is not None:
+        raise Konflik("Laporan yang sudah dinilai tidak bisa dibuka ulang.")
+    return ubah_status(lap.nomor, STATUS_SEDANG, PELAKU_PELAPOR, pengguna_id=pengguna.id, catatan=alasan.strip())
 
 
 # --- Simpan / Ditandai (CR #120 R9) ------------------------------------------------------------
