@@ -23,6 +23,16 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 - [x] US-11: `GET /api/saya/laporan`
 - [x] NFR-SAF-01: peringatan keselamatan sebelum laporan pertama
 
+## Alur lapor setara JakLapor (CR #120 R2–R6, Des 2026)
+
+- `#/lapor` kini 4 langkah: **Foto → Lokasi → Detail → Tinjau**. Kategori JakLapor selalu "Jalan" di JalanKu, jadi tampil di Tinjau tanpa langkah sendiri.
+- **Lokasi:** sakelar "Sama dengan lokasi foto" / "Atur lokasi sendiri" (radio asli), alamat jalan dari `POST /api/lokasi` (`alamat`, Nominatim lewat `wilayah.alamat_dari_koordinat`, tanpa menunggu jeda), dan **detail alamat/patokan** opsional ≤ 100 karakter.
+- **Detail:** deskripsi **wajib 20–2000 karakter** (`MIN_KETERANGAN`; maks. dari `laporan.MAKS_KETERANGAN`), panduan yang bisa disembunyikan, dan keping frasa (ketuk = tambahkan ke teks).
+- **Tinjau:** ringkasan dengan tombol Ubah, jenis laporan **Publik (bawaan) / Privat**, dan **pernyataan** "Laporan yang saya buat benar dan dapat dipertanggungjawabkan." Kirim terkunci (`aria-disabled`) sampai dicentang.
+- `POST /api/laporan` menerima `detail_alamat`, `visibilitas` (publik | privat), dan `pernyataan` (wajib `true`, disimpan sebagai `pernyataan_pada`). Alamat diambil server saat kirim (menunggu jeda 1 detik), bukan dari klien.
+- Laporan **Privat** tidak ditawarkan sebagai duplikat (nomornya tidak boleh diketahui warga lain) dan `POST /api/laporan/{nomor}/dukung` untuk Privat milik orang lain → 404.
+- Test: `tests/test_isian_jaki.py` (API), `tests/test_lapor_web.py` (statis), `tests/sistem/test_alur_web.py::test_lapor_sampai_terkirim` (browser). Isian wajib untuk test lain: `ISIAN_LAPOR` di `app/conftest.py`.
+
 ## Catatan perilaku
 
 - Rate limit lapor (10/jam) dihitung sebelum validasi dan cek duplikat. Pelapor yang mendapat 409 lalu mengirim ulang dengan `abaikan_duplikat=true` memakai 2 jatah (sengaja, anti-spam).
