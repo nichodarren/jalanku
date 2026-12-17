@@ -95,7 +95,7 @@ export function keadaanKosong({ ikon: namaIkon = "inbox", ilustrasi: namaIlustra
 
 /** Langkah laporan, sama di Beranda, detail, dan Laporan Saya. */
 // Tahap mengikuti JakLapor (CR #120): Tindak lanjut = bukti petugas menunggu validasi Admin sebelum Selesai.
-const LANGKAH = ["Dikirim", "Diperiksa", "Diteruskan", "Dikerjakan", "Tindak lanjut", "Selesai"];
+const LANGKAH = ["Dikirim", "Diperiksa", "Diteruskan", "Proses", "Tindak lanjut", "Selesai"]; // "Proses" = istilah JAKI
 const INDEKS_STATUS = {
   menunggu_verifikasi: 1,
   belum_dikerjakan: 2,

@@ -215,6 +215,17 @@
             ],
             "title": "Diverifikasi Pada"
           },
+          "estimasi_selesai": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimasi Selesai"
+          },
           "foto": {
             "items": {
               "$ref": "#/components/schemas/FotoKeluaran"
@@ -304,6 +315,17 @@
             },
             "title": "Timeline",
             "type": "array"
+          },
+          "tindak_lanjut_pada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tindak Lanjut Pada"
           },
           "tingkat": {
             "anyOf": [

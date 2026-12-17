@@ -50,5 +50,7 @@ class DetailLaporanKeluaran(BaseModel):
     diverifikasi_pada: str | None
     mulai_dikerjakan_pada: str | None
     selesai_pada: str | None
+    tindak_lanjut_pada: str | None = None  # CR #120: petugas mengirim tindak lanjut
+    estimasi_selesai: str | None = None  # CR #120: tanggal target dari petugas (YYYY-MM-DD)
     foto: list[FotoKeluaran]
     timeline: list[EntriTimelineKeluaran]

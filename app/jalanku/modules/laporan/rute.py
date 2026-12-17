@@ -35,6 +35,8 @@ def detail(nomor: str, penonton: Pengguna | None = Depends(pengguna_opsional)):
         diverifikasi_pada=lap.diverifikasi_pada,
         mulai_dikerjakan_pada=lap.mulai_dikerjakan_pada,
         selesai_pada=lap.selesai_pada,
+        tindak_lanjut_pada=lap.tindak_lanjut_pada,
+        estimasi_selesai=lap.estimasi_selesai,
         foto=[
             FotoKeluaran(
                 id=f.id,
