@@ -4,7 +4,7 @@
 // (tiga baris, bukan lima); aksi "Lapor" ada di bar tab, bar atas layar lebar, dan keadaan kosong.
 
 import { api } from "/shared/api.js";
-import { catatan, el, formatTanggal, ikon, keadaanKosong, kosongkan, lencanaStatus, tungguDengan } from "/shared/ui.js";
+import { catatan, el, formatTanggal, ikon, keadaanKosong, kosongkan, lencanaPrivat, lencanaStatus, tungguDengan } from "/shared/ui.js";
 import { muatCss, tombolBanding } from "./bantu.js";
 
 function barisLaporan(lap) {
@@ -22,7 +22,7 @@ function barisLaporan(lap) {
         "span",
         { class: "baris-isi" },
         el("span", { class: "baris-judul" }, lap.kecamatan ? `Kec. ${lap.kecamatan}` : lap.nomor),
-        el("span", { class: "deret-lencana" }, lencanaStatus(lap.status)),
+        el("span", { class: "deret-lencana" }, lencanaStatus(lap.status), lap.visibilitas === "privat" ? lencanaPrivat() : null),
         el("span", { class: "baris-ket" }, el("span", { class: "nomor" }, lap.nomor), ` · ${formatTanggal(lap.dibuat_pada)}`),
       ),
       ikon("chevron-right", { kelas: "chevron" }),

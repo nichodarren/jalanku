@@ -60,6 +60,11 @@ export function lencanaTingkat(tingkat) {
   return el("span", { class: "lencana", "data-nada": t.nada }, ikon(t.ikon), LABEL_TINGKAT[tingkat] || tingkat);
 }
 
+/** Laporan berjenis Privat (CR #120 R5): hanya terlihat oleh pelapor, Admin, dan petugas instansinya. */
+export function lencanaPrivat() {
+  return el("span", { class: "lencana", "data-nada": "netral", title: "Hanya Anda, Admin, dan petugas Sudin yang bisa melihat" }, ikon("lock"), "Privat");
+}
+
 export function lencanaSimulasi() {
   return el(
     "span",
