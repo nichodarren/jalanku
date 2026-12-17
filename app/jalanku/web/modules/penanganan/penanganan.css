@@ -278,3 +278,13 @@
   flex: 1;
   min-width: 0;
 }
+
+/* CR #120: estimasi selesai dari petugas */
+.kartu-petugas-estimasi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warna-dikerjakan);
+  font-size: var(--teks-kecil);
+  font-weight: 600;
+}

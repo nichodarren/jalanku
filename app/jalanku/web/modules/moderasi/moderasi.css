@@ -244,3 +244,75 @@ button.tombol-putusan[data-nada="kurang-baik"] {
 button.tombol-putusan[data-nada="kurang-baik"] > i {
   color: var(--warna-aspal);
 }
+
+/* CR #120: segmen antrean + kartu validasi tindak lanjut (foto sebelum/sesudah berdampingan) */
+.segmen-antrean {
+  margin-bottom: var(--ruang-4);
+}
+
+.lencana-segmen {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pil);
+  background: var(--warna-aksen);
+  color: var(--warna-pada-aksen);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
+.foto-banding-validasi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ruang-2);
+}
+
+button.foto-validasi {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--warna-isi);
+}
+
+.foto-validasi img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.foto-validasi span {
+  position: absolute;
+  left: var(--ruang-2);
+  top: var(--ruang-2);
+  padding: 2px 10px;
+  border-radius: var(--radius-pil);
+  background: rgb(0 0 0 / 0.62);
+  color: #ffffff;
+  font-size: var(--teks-mini);
+  font-weight: 700;
+}
+
+.komentar-petugas {
+  margin: 0;
+  padding: var(--ruang-3) var(--ruang-4);
+  border-radius: var(--radius);
+  background: var(--warna-isi);
+}
+
+.kartu-validasi {
+  display: grid;
+  gap: var(--ruang-3);
+}
+
+dialog.lembar .foto-penuh {
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  border-radius: var(--radius-kecil);
+  background: rgb(0 0 0);
+}

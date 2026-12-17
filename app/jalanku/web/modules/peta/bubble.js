@@ -28,13 +28,13 @@ export function labelLaporan(lap) {
  *  `netral`: hanya menunjukkan cincin "sedang dikerjakan" (legenda), tanpa warna tingkat. */
 export function gelembungMini(lap, { netral = false } = {}) {
   const kelas = ["gelembung-mini", netral ? "netral" : kelasWarna(lap)];
-  if (lap.status === "sedang_dikerjakan") kelas.push("sedang");
+  if (lap.status === "sedang_dikerjakan" || lap.status === "tindak_lanjut") kelas.push("sedang");
   return el("span", { class: kelas.join(" "), "aria-hidden": "true" }, ikon(netral ? "wrench" : GLYPH[kelasWarna(lap)]));
 }
 
 function ikonBubble(lap) {
   const kelas = ["bubble", kelasWarna(lap)];
-  if (lap.status === "sedang_dikerjakan") kelas.push("sedang");
+  if (lap.status === "sedang_dikerjakan" || lap.status === "tindak_lanjut") kelas.push("sedang");
   if (lap.simulasi) kelas.push("simulasi");
   const isi = el("div", { class: kelas.join(" ") }, ikon(GLYPH[kelasWarna(lap)]));
   return window.L.divIcon({ className: "bubble-wrap", html: isi, iconSize: [40, 48], iconAnchor: [20, 46] });

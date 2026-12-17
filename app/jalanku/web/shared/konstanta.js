@@ -6,6 +6,7 @@ export const LABEL_STATUS = {
   menunggu_verifikasi: "Menunggu verifikasi",
   belum_dikerjakan: "Belum dikerjakan",
   sedang_dikerjakan: "Sedang dikerjakan",
+  tindak_lanjut: "Tindak lanjut", // CR #120 (JakLapor): bukti petugas menunggu validasi Admin
   selesai: "Selesai",
   ditolak: "Ditolak",
   digabung: "Digabung",
@@ -29,6 +30,7 @@ export const TAMPILAN_STATUS = {
   menunggu_verifikasi: { nada: "netral", ikon: "hourglass" },
   belum_dikerjakan: { nada: "netral", ikon: "clock" },
   sedang_dikerjakan: { nada: "dikerjakan", ikon: "wrench" },
+  tindak_lanjut: { nada: "dikerjakan", ikon: "send" },
   selesai: { nada: "selesai", ikon: "check" },
   ditolak: { nada: "netral", ikon: "x" },
   digabung: { nada: "netral", ikon: "merge" },
@@ -38,5 +40,8 @@ export const TAMPILAN_TINGKAT = {
   rusak: { nada: "rusak", ikon: "seru" },
   kurang_baik: { nada: "kurang-baik", ikon: "minus" },
 };
+
+// Awalan catatan riwayat untuk estimasi penyelesaian (sama dengan laporan.AWALAN_ESTIMASI di backend).
+export const AWALAN_ESTIMASI = "Estimasi selesai: ";
 
 export const PUSAT_JAKARTA = [-6.2, 106.8456];

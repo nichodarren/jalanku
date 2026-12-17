@@ -8,6 +8,7 @@
 // Des 2026: tampilan memakai sistem desain bersama (kartu, lencana, catatan, lembar). Form tolak, paket,
 // dan koreksi tampil di lembar supaya kartu tetap ringkas; setelah keputusan, fokus pindah ke laporan
 // berikutnya (layar ahli, bukan wizard).
+// CR #120: segmen Verifikasi | Tindak lanjut. Validasi tindak lanjut petugas ada di validasi.js.
 
 import { api } from "/shared/api.js";
 import { LABEL_TINGKAT } from "/shared/konstanta.js";
@@ -25,6 +26,7 @@ import {
   tungguDengan,
   umumkan,
 } from "/shared/ui.js";
+import { muatTindakLanjut } from "./validasi.js";
 
 const CSS_MODUL = "/modules/moderasi/moderasi.css";
 const MIN_ALASAN = 5; // BR-03: sama dengan laporan.ubah_status
@@ -433,14 +435,38 @@ async function halamanAdmin(wadah) {
     sasaran.focus();
   }
 
+  const daftarTl = el("div", { class: "daftar-mod", hidden: true });
+  const jumlahTl = el("span", { class: "lencana-segmen", hidden: true });
+  const tabVerifikasi = el("button", { type: "button", "aria-pressed": "true" }, "Verifikasi");
+  const tabTl = el("button", { type: "button", "aria-pressed": "false" }, "Tindak lanjut", jumlahTl);
+  function pilih(tl) {
+    tabVerifikasi.setAttribute("aria-pressed", String(!tl));
+    tabTl.setAttribute("aria-pressed", String(tl));
+    daftar.hidden = tl;
+    info.hidden = tl;
+    daftarTl.hidden = !tl;
+  }
+  async function muatTl(opsi) {
+    const n = await muatTindakLanjut(daftarTl, opsi);
+    jumlahTl.textContent = String(n);
+    jumlahTl.hidden = !n;
+  }
+  tabVerifikasi.addEventListener("click", () => pilih(false));
+  tabTl.addEventListener("click", () => {
+    pilih(true);
+    muatTl();
+  });
+
   wadah.append(
     el(
       "header",
       { class: "kepala-halaman" },
       el("h1", {}, "Antrean"),
     ),
+    el("div", { class: "segmen segmen-antrean", role: "group", "aria-label": "Jenis antrean" }, tabVerifikasi, tabTl),
     info,
     daftar,
+    daftarTl,
     el(
       "section",
       { class: "bagian alat-admin", "aria-labelledby": "judul-alat-admin" },
@@ -492,7 +518,7 @@ async function halamanAdmin(wadah) {
     }
     if (fokus) fokusAntrean();
   }
-  await muat();
+  await Promise.all([muat(), muatTl()]);
 }
 
 export const rute = [
