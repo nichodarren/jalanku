@@ -719,3 +719,30 @@
     backdrop-filter: none;
   }
 }
+
+/* --- Pintu masuk #/laporan-warga (CR #120 R7, replikasi JakLapor "Laporan Warga") --- */
+.warga {
+  display: grid;
+  gap: var(--ruang-5);
+}
+
+.warga-buat {
+  display: grid;
+  gap: var(--ruang-3);
+}
+
+.warga-buat .pl-adegan {
+  width: 132px;
+}
+
+.warga-langkah {
+  margin: 0;
+  padding-left: var(--ruang-5);
+  display: grid;
+  gap: var(--ruang-2);
+}
+
+.aktivitas-segmen {
+  width: 100%;
+  margin-bottom: var(--ruang-4);
+}

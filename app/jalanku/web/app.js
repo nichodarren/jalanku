@@ -57,6 +57,8 @@ const INDUK_TAB = {
   "#/riwayat": "#/peta",
   "#/saya": "#/beranda", // dibuka dari menu Beranda (atau Akun; tombol Kembali membawa ke asalnya)
   "#/lapor": "#/beranda",
+  "#/laporan-warga": "#/beranda", // pintu masuk tombol Lapor (CR #120 R7)
+  "#/umpan": "#/beranda",
   "#/admin/instansi": "#/masuk",
   "#/admin/ai": "#/masuk",
   "#/verifikasi/:token": "#/masuk",
@@ -171,7 +173,7 @@ function gambarNavigasi(jalur) {
   const tab = daftar.map((j) => tautanTab(j, aktif));
   // Warga: aksi Lapor terangkat di tengah bar (bukan tab; tidak pernah berstatus aktif). Staf memakai tab kerja saja.
   if (peranKini() === "tamu" || peranKini() === "pelapor") {
-    tab.splice(2, 0, el("a", { href: "#/lapor", class: "lapor-tengah" }, el("i", { "aria-hidden": "true" }, ikon("camera")), el("span", {}, "Lapor")));
+    tab.splice(2, 0, el("a", { href: "#/laporan-warga", class: "lapor-tengah" }, el("i", { "aria-hidden": "true" }, ikon("camera")), el("span", {}, "Lapor")));
   }
   bar.append(...tab);
   lebar.append(...daftar.map((j) => tautanTab(j, aktif)));
@@ -201,8 +203,8 @@ function gambarBarAtas(jalur, berkembali, judulRute = "") {
       el("button", { type: "button", class: "tombol-bulat kaca", "aria-label": "Kembali", onclick: kembali }, ikon("chevron-left")),
     );
   }
-  if (jalur !== "#/lapor") {
-    kanan.append(el("a", { href: "#/lapor", class: "tombol utama kecil aksi-lebar" }, ikon("camera"), "Lapor"));
+  if (jalur !== "#/lapor" && jalur !== "#/laporan-warga") {
+    kanan.append(el("a", { href: "#/laporan-warga", class: "tombol utama kecil aksi-lebar" }, ikon("camera"), "Lapor"));
   }
 }
 
