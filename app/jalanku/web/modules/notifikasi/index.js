@@ -27,7 +27,7 @@ function itemKabar(k, saatDibaca) {
     el(
       "a",
       { class: "baris", href: `#/laporan/${encodeURIComponent(k.nomor)}`, onclick: tandai },
-      el("span", { class: "kabar-titik", "aria-hidden": "true" }),
+      el("span", { class: "kabar-jenis", "data-nada": jenisKabar(k.pesan)[0], "aria-hidden": "true" }, ikon(jenisKabar(k.pesan)[1])),
       el(
         "span",
         { class: "baris-isi" },
@@ -39,8 +39,18 @@ function itemKabar(k, saatDibaca) {
   );
 }
 
+/** Nada + ikon dari isi pesan (hiasan; pesannya sendiri tetap lengkap). */
+function jenisKabar(pesan) {
+  if (/diperbaiki|selesai/i.test(pesan)) return ["selesai", "check"];
+  if (/ditolak/i.test(pesan)) return ["rusak", "x"];
+  if (/digabung/i.test(pesan)) return ["netral", "merge"];
+  if (/dikerjakan/i.test(pesan)) return ["dikerjakan", "wrench"];
+  if (/verifikasi|diteruskan/i.test(pesan)) return ["merek", "shield-check"];
+  return ["netral", "bell"];
+}
+
 function sakelar(awal) {
-  const kotak = el("input", { type: "checkbox", switch: true, id: "kabar-aktif", checked: awal, "aria-describedby": "kabar-aktif-ket" });
+  const kotak = el("input", { type: "checkbox", switch: true, id: "kabar-aktif", checked: awal });
   kotak.addEventListener("change", async () => {
     kotak.disabled = true;
     try {
@@ -60,8 +70,8 @@ function sakelar(awal) {
     el(
       "label",
       { class: "baris kabar-sakelar", for: "kabar-aktif" },
-      el("span", { class: "petak-ikon", "data-nada": "rusak" }, ikon("bell")),
-      el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Terima kabar perubahan status"), el("span", { class: "baris-ket", id: "kabar-aktif-ket" }, "Untuk laporan yang Anda buat atau dukung.")),
+      el("span", { class: "petak-ikon" }, ikon("bell")),
+      el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Kabari saya saat status berubah")),
       kotak,
     ),
   );
@@ -73,7 +83,6 @@ async function tampilKabar(wadah) {
     "header",
     { class: "kepala-halaman" },
     el("h1", {}, "Kabar"),
-    el("p", {}, "Perubahan status laporan yang Anda buat atau dukung."),
   );
   wadah.append(kepala);
   let kabar;
@@ -85,7 +94,7 @@ async function tampilKabar(wadah) {
     return;
   }
   const isi = el("div", { class: "tumpuk lega" });
-  const ringkas = el("p", { class: "redup kabar-ringkas", "aria-live": "polite" });
+  const ringkas = el("p", { class: "sr-only kabar-ringkas", "aria-live": "polite" });
   wadah.append(el("div", { class: "tumpuk lega" }, sakelar(aktif), isi));
 
   function gambar() {
@@ -98,13 +107,13 @@ async function tampilKabar(wadah) {
         keadaanKosong({
           ikon: "bell",
           judul: "Belum ada kabar",
-          teks: "Kabar muncul saat laporan yang Anda buat atau dukung berubah status.",
+          teks: "Muncul saat status laporan Anda berubah.",
           aksi: el("a", { href: "#/peta", class: "tombol lembut" }, ikon("map"), "Lihat peta laporan"),
         }),
       );
       return;
     }
-    ringkas.textContent = belum.length ? `${belum.length} kabar belum dibaca` : "Semua kabar sudah dibaca";
+    ringkas.textContent = belum.length ? `${belum.length} belum dibaca` : "Semua kabar sudah dibaca";
     const tombolSemua = belum.length
       ? el(
           "button",

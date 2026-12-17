@@ -1,0 +1,415 @@
+/* Beranda (#/beranda): kepala bergambar, ringkasan, menu ubin, laporan terakhir, sorotan, paling parah. Pemilik: M6.
+   Bahasa visual Aspal & Marka (lihat bagian 10 gaya.css). Ilustrasi kepala = <picture> terang/gelap; ubin dan
+   sorotan = SVG inline berkelas dari shared/ilustrasi.js. */
+
+.beranda {
+  display: grid;
+  gap: var(--ruang-6);
+}
+
+/* --- Kepala bergambar: jalan bermarka menuju Monas. Teks aspal di langit kuning; mode gelap: teks terang di langit malam --- */
+.beranda-kepala {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(var(--aman-atas) + 336px);
+  margin: calc(-1 * (var(--aman-atas) + var(--ruang-5))) calc(-1 * var(--ruang-4)) 0;
+  padding: calc(var(--aman-atas) + 10px) var(--ruang-5) 0;
+  overflow: hidden;
+  color: var(--warna-teks);
+}
+
+.beranda-latar,
+.beranda-latar img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.beranda-latar img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.beranda-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-3);
+  min-height: var(--sentuh-min);
+}
+
+.beranda-merek {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.beranda-merek img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+.beranda-masuk {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sentuh-min);
+  padding: 0 var(--ruang-5);
+  border-radius: var(--radius-pil);
+  color: var(--warna-teks);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.beranda-kepala h1 {
+  max-width: 11ch;
+  margin-top: 22px;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* --- Ringkasan: kartu tiga angka yang menumpang di tepi bawah kepala --- */
+.beranda-ringkasan {
+  position: relative;
+  z-index: 1;
+  margin-top: -84px;
+  padding: var(--ruang-4) var(--ruang-2);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--radius-besar);
+  background: var(--warna-permukaan);
+  box-shadow: var(--bayang-3);
+}
+
+.angka-status {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: var(--radius);
+  color: var(--warna-teks);
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--gerak-tekan) var(--kurva-standar);
+}
+
+.angka-status + .angka-status {
+  box-shadow: -1px 0 0 var(--warna-garis);
+}
+
+.angka-status:active {
+  transform: scale(0.97);
+}
+
+/* "Belum dikerjakan" adalah status (bukan tingkat kerusakan): tinta, bukan merah */
+.angka-status i {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: var(--warna-teks);
+  color: var(--warna-permukaan);
+}
+
+.angka-status[data-nada="dikerjakan"] i {
+  background: var(--isi-dikerjakan);
+  color: #ffffff;
+}
+
+.angka-status[data-nada="selesai"] i {
+  background: var(--isi-selesai);
+  color: #ffffff;
+}
+
+.angka-status .ikon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+}
+
+.angka-status strong {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.angka-status span {
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-mini);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* --- Menu cepat: empat ubin ilustrasi dua-warna --- */
+.menu-cepat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ruang-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-cepat a {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--warna-teks);
+  font-size: var(--teks-mini);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.menu-cepat .ubin-ilus {
+  transition: transform var(--gerak-tekan) var(--kurva-standar);
+}
+
+.menu-cepat a:active .ubin-ilus {
+  transform: scale(0.94);
+}
+
+/* --- Laporan Anda: baris tautan + pelacak status --- */
+.laporan-anda {
+  display: grid;
+  gap: var(--ruang-4);
+  padding: var(--ruang-3) var(--ruang-4) var(--ruang-4);
+}
+
+.laporan-anda-atas {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  min-height: var(--sentuh-min);
+  color: var(--warna-teks);
+  text-decoration: none;
+}
+
+.laporan-anda-teks {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.laporan-anda-teks strong {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.laporan-anda-atas .chevron {
+  flex: none;
+  color: var(--warna-teks-samar);
+}
+
+/* --- Sorotan merek: kartu aspal bermarka dengan bingkai bidik ("jepret lubangnya") --- */
+.banner-merek {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: var(--ruang-3);
+  padding: var(--ruang-5) var(--ruang-4) var(--ruang-8) var(--ruang-5);
+  border-radius: var(--radius-besar);
+  background: var(--gradasi-aspal);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: var(--bayang-2);
+  transition: transform var(--gerak-tekan) var(--kurva-standar);
+}
+
+.banner-merek:active {
+  transform: scale(0.985);
+}
+
+/* Marka putus-putus di dasar kartu */
+.banner-merek::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13px;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, var(--warna-merek) 0 26px, transparent 26px 46px);
+  opacity: 0.9;
+}
+
+.banner-merek-teks {
+  display: grid;
+  gap: 6px;
+}
+
+.banner-merek strong {
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.banner-merek-teks > span {
+  color: #c4c6cc;
+  font-size: var(--teks-kecil);
+  line-height: 1.35;
+}
+
+.banner-merek-gambar {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.banner-merek-gambar svg {
+  width: 124px;
+  height: auto;
+}
+
+.banner-merek .tombol {
+  justify-self: start;
+  pointer-events: none;
+}
+
+/* --- Paling parah: kartu berfoto yang bisa digeser --- */
+.kartu-foto {
+  width: 224px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--warna-permukaan);
+  color: var(--warna-teks);
+  box-shadow: var(--bayang-1);
+  text-decoration: none;
+  transition: transform var(--gerak-tekan) var(--kurva-standar);
+}
+
+.kartu-foto:active {
+  transform: scale(0.98);
+}
+
+.kartu-foto-gambar {
+  position: relative;
+  display: block;
+  height: 132px;
+  background: linear-gradient(170deg, #50535b 0%, #2a2c31 60%, #1c1d21 100%);
+}
+
+.kartu-foto-gambar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top; /* foto SIMULASI menaruh labelnya di kiri atas */
+}
+
+.kartu-foto-gambar .lencana {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: var(--warna-permukaan);
+  box-shadow: var(--bayang-1);
+}
+
+/* Kanan atas: kiri atas foto contoh sudah berisi tanda air SIMULASI */
+.kartu-foto-gambar .lencana[data-nada="simulasi"] {
+  top: 8px;
+  right: 8px;
+  bottom: auto;
+  left: auto;
+  background: rgb(0 0 0 / 0.62);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.kartu-foto-teks {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--ruang-3) var(--ruang-3) var(--ruang-4);
+}
+
+.kartu-foto-teks strong {
+  font-weight: 700;
+}
+
+.kartu-foto-dukung {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--warna-teks-redup);
+  font-size: var(--teks-mini);
+  font-weight: 600;
+}
+
+.kartu-foto-dukung .ikon {
+  width: 15px;
+  height: 15px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .beranda-ringkasan {
+    background: var(--warna-permukaan-tinggi);
+    box-shadow: 0 0 0 1px var(--warna-garis), var(--bayang-3);
+  }
+
+  .banner-merek {
+    background: linear-gradient(180deg, #2c2e33 0%, #1c1d21 100%);
+    box-shadow: 0 0 0 1px var(--warna-garis);
+  }
+
+  .kartu-foto {
+    box-shadow: 0 0 0 1px var(--warna-garis);
+  }
+}
+
+/* --- Layar lebar: kepala jadi kartu bersudut, isi di kolom baca --- */
+@media (min-width: 900px) {
+  .beranda {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  .beranda-kepala {
+    min-height: 320px;
+    margin: 0;
+    padding: var(--ruang-5) var(--ruang-8) 0;
+    border-radius: var(--radius-lembar);
+  }
+
+  .beranda-merek {
+    display: none; /* merek sudah ada di bar atas */
+  }
+
+  .beranda-kepala h1 {
+    margin-top: var(--ruang-4);
+    font-size: 2.5rem;
+  }
+
+  .beranda-ringkasan {
+    margin-inline: var(--ruang-8);
+  }
+}
+
+@media (forced-colors: active) {
+  .beranda-ringkasan,
+  .kartu-foto,
+  .banner-merek {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,6 +1,6 @@
 // Frontend modul akun. Pemilik: M2. Kontrak: /api/akun/* (app/kontrak/openapi.json, /api/docs)
 // Desain ulang 15 Des 2026 mengikuti halaman Pengaturan iOS: belum masuk = segmen Masuk | Daftar;
-// sudah masuk = kartu profil + daftar berkelompok (Laporan Saya, Kabar, alat Admin, Tentang, Keluar, Hapus akun).
+// sudah masuk = kartu profil + daftar berkelompok (Laporan Saya, alat Admin, Tentang, Keluar, Hapus akun).
 // Isian memakai autocomplete dan boleh ditempel (WCAG 3.3.8); kata sandi bisa ditampilkan.
 import { api } from "/shared/api.js";
 import { bukaLembar, catatan, el, ikon, konfirmasi, kosongkan, muatCssModul, tandaiSibuk, umumkan } from "/shared/ui.js";
@@ -125,7 +125,7 @@ function formMasuk() {
 function formDaftar() {
   return formulir({
     bidang: [
-      isian("Nama tampilan", { name: "nama", maxlength: 40, autocomplete: "nickname" }, "Tampil di laporan Anda. Boleh nama panggilan."),
+      isian("Nama tampilan", { name: "nama", maxlength: 40, autocomplete: "nickname" }, "Tidak ditampilkan ke publik. Boleh nama panggilan."),
       email(),
       isian(
         "Kata sandi",
@@ -224,7 +224,6 @@ async function bukaTentang() {
     isi: [
       el("div", { class: "akun-tentang" }, el("img", { src: "/ikon/ikon.svg", alt: "", width: "64", height: "64" }), el("p", { class: "tebal" }, "JalanKu"), el("p", { class: "redup" }, "Jepret lubangnya, kawal perbaikannya.")),
       el("p", {}, "Laporkan jalan rusak di Jakarta cukup dengan foto. AI membantu memeriksa foto, laporan diteruskan ke Sudin Bina Marga kota terkait, dan statusnya bisa dipantau sampai diperbaiki."),
-      catatan("peringatan", el("p", {}, "Proyek akademik COMP6100001 Software Engineering, bukan kanal resmi pemerintah. Data pada versi ini sebagian berupa SIMULASI.")),
       el(
         "ul",
         { class: "grup" },
@@ -251,7 +250,7 @@ function barisTautan(href, namaIkon, judul, { nada = null, ket = null } = {}) {
   );
 }
 
-function barisTombol(namaIkon, judul, onclick, { nada = "netral" } = {}) {
+function barisTombol(namaIkon, judul, onclick, { nada = null } = {}) {
   return el(
     "li",
     {},
@@ -281,10 +280,9 @@ function halamanProfil(wadah, pengguna) {
   const bagian = [
     el(
       "header",
-      { class: "akun-profil" },
+      { class: "kepala-halaman akun-profil" },
       el("span", { class: "akun-avatar", "aria-hidden": "true" }, inisial(pengguna.nama)),
       el("h1", {}, pengguna.nama),
-      el("p", { class: "redup" }, pengguna.email),
       el("span", { class: "lencana", "data-nada": "aksen" }, ikon(pengguna.peran === "pelapor" ? "user-round" : "building-2"), pengguna.instansi_id ? `${peran} · ${pengguna.instansi_id}` : peran),
     ),
     pengguna.terverifikasi
@@ -292,33 +290,27 @@ function halamanProfil(wadah, pengguna) {
       : catatan(
           "peringatan",
           el("p", { class: "tebal" }, "Verifikasi email Anda"),
-          el("p", {}, "Buka tautan yang dikirim ke email Anda untuk mulai melapor."),
+          el("p", {}, "Buka tautan di email untuk mulai melapor."),
           el("button", { type: "button", class: "lembut kecil", onclick: () => bukaKirimUlang(pengguna.email) }, "Kirim ulang tautan"),
         ),
-    kelompok(
-      "Laporan",
-      barisTautan("#/saya", "clipboard-list", "Laporan Saya"),
-      barisTautan("#/kabar", "bell", "Kabar", { nada: "rusak" }),
-      barisTautan("#/lapor", "camera", "Laporkan jalan rusak", { nada: "selesai" }),
-    ),
     pengguna.peran === "admin"
-      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi", { nada: "netral" }), barisTautan("#/admin/ai", "sparkles", "Kinerja AI", { nada: "netral" }))
+      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi"), barisTautan("#/admin/ai", "sparkles", "Kinerja AI"))
       : null,
     pengguna.peran === "petugas" ? kelompok("Petugas", barisTautan("#/petugas", "hard-hat", "Tugas wilayah saya", { nada: "dikerjakan" })) : null,
     kelompok(
       "Lainnya",
-      barisTautan("#/statistik", "chart-column", "Statistik per Sudin", { nada: "netral" }),
-      barisTautan("#/privasi", "shield-check", "Kebijakan privasi", { nada: "netral" }),
+      barisTautan("#/saya", "clipboard-list", "Laporan Saya"),
+      barisTautan("#/statistik", "chart-column", "Statistik"),
+      barisTautan("#/privasi", "shield-check", "Kebijakan privasi"),
       barisTombol("info", "Tentang JalanKu", bukaTentang),
     ),
-    kelompok(null, el("li", {}, el("button", { type: "button", class: "baris bahaya", onclick: keluar }, ikon("log-out"), "Keluar"))),
+    kelompok("Akun", el("li", {}, el("div", { class: "baris" }, ikon("mail"), el("span", { class: "baris-isi" }, pengguna.email))), el("li", {}, el("button", { type: "button", class: "baris bahaya", onclick: keluar }, ikon("log-out"), "Keluar"))),
     // Akun staf tidak bisa dihapus sendiri (server menjawab 403), jadi tombolnya hanya untuk pelapor.
     pengguna.peran === "pelapor"
       ? el(
           "section",
           { class: "bagian" },
           el("ul", { class: "grup" }, el("li", {}, el("button", { type: "button", class: "baris bahaya", onclick: hapusAkun }, "Hapus akun"))),
-          el("p", { class: "grup-catatan" }, "Laporan Anda tetap tersimpan untuk publik tanpa identitas."),
         )
       : null,
   ];
@@ -345,9 +337,8 @@ function halamanTamu(wadah) {
     el(
       "header",
       { class: "kepala-halaman akun-kepala" },
-      el("img", { class: "akun-logo", src: "/ikon/ikon.svg", alt: "", width: "56", height: "56" }),
+      el("img", { class: "akun-logo", src: "/ikon/ikon.svg", alt: "", width: "76", height: "76" }),
       el("h1", {}, "Masuk ke JalanKu"),
-      el("p", {}, "Masuk untuk melapor dan memantau laporan Anda. Melihat peta dan statistik tidak perlu akun."),
     ),
     segmen,
     isi,

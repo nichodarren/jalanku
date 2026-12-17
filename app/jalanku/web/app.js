@@ -5,7 +5,8 @@
 // Menambah modul frontend = tambahkan import di DAFTAR_MODUL (perubahan file milik M1, lewat PR).
 //
 // Navigasi mengikuti Apple HIG (Tab bars): bar tab berisi paling banyak 5 tujuan per peran (TAB_PERAN), tanpa
-// menu "Lainnya"; "Lapor" adalah aksi (tombol di Peta, Laporan Saya, dan bar atas layar lebar), bukan tab.
+// menu "Lainnya"; "Lapor" adalah aksi (tombol terangkat di tengah bar tab dan di bar atas layar lebar), bukan tab.
+// Laporan Saya dan Statistik untuk pelapor dicapai dari menu Beranda dan halaman Akun.
 // Tujuan lain (Riwayat, Kanal instansi, Laporan Saya untuk staf) dicapai dari Peta atau halaman Akun.
 
 import { api, waktuDataTerakhir } from "/shared/api.js";
@@ -24,7 +25,7 @@ import * as wilayah from "/modules/wilayah/index.js";
 
 const DAFTAR_MODUL = [peta, pelaporan, laporan, statistik, notifikasi, moderasi, ai, wilayah, penanganan, akun];
 const SEMUA_RUTE = DAFTAR_MODUL.flatMap((m) => m.rute);
-const RUTE_AWAL = "#/peta";
+const RUTE_AWAL = "#/beranda";
 
 export const sesi = { pengguna: null };
 
@@ -33,14 +34,15 @@ export const sesi = { pengguna: null };
 /** Tujuan bar tab per peran, maksimal 5. Halaman kerja staf di depan, lalu peta. */
 const MAKS_TAB = 5;
 const TAB_PERAN = {
-  tamu: ["#/peta", "#/statistik", "#/masuk"],
-  pelapor: ["#/peta", "#/saya", "#/statistik", "#/kabar", "#/masuk"],
+  tamu: ["#/beranda", "#/peta", "#/statistik", "#/masuk"],
+  pelapor: ["#/beranda", "#/peta", "#/kabar", "#/masuk"],
   admin: ["#/admin", "#/peta", "#/statistik", "#/kabar", "#/masuk"],
   petugas: ["#/petugas", "#/peta", "#/kabar", "#/masuk"],
 };
 
 /** Label tab ≤ 10 karakter (muat 72 px di layar 360 px) + ikon. Judul halaman tetap lengkap. */
 const TAB = {
+  "#/beranda": { label: "Beranda", ikon: "house" },
   "#/peta": { label: "Peta", ikon: "map" },
   "#/saya": { label: "Laporan", ikon: "clipboard-list" },
   "#/statistik": { label: "Statistik", ikon: "chart-column" },
@@ -53,8 +55,8 @@ const TAB = {
 /** Rute di luar bar tab menandai tab induknya. Rute detail mengikuti tab yang terakhir dibuka. */
 const INDUK_TAB = {
   "#/riwayat": "#/peta",
-  "#/saya": "#/masuk", // staf membuka Laporan Saya dari halaman Akun
-  "#/lapor": "#/peta",
+  "#/saya": "#/beranda", // dibuka dari menu Beranda (atau Akun; tombol Kembali membawa ke asalnya)
+  "#/lapor": "#/beranda",
   "#/admin/instansi": "#/masuk",
   "#/admin/ai": "#/masuk",
   "#/verifikasi/:token": "#/masuk",
@@ -62,6 +64,7 @@ const INDUK_TAB = {
 
 /** Tata letak per rute (body[data-tata]): peta = layar penuh, lebar = 1120 px, alur = tanpa bar tab. */
 const TATA = {
+  "#/beranda": "lebar",
   "#/peta": "peta",
   "#/riwayat": "peta",
   "#/lapor": "alur",
@@ -73,7 +76,7 @@ const TATA = {
 };
 
 /** Halaman yang dibuka dari halaman lain: bar atas memberi tombol Kembali. */
-const BERKEMBALI = new Set(["#/laporan/:nomor", "#/admin/instansi", "#/admin/ai", "#/verifikasi/:token"]);
+const BERKEMBALI = new Set(["#/laporan/:nomor", "#/saya", "#/admin/instansi", "#/admin/ai", "#/verifikasi/:token"]);
 
 function peranKini() {
   return sesi.pengguna?.peran && TAB_PERAN[sesi.pengguna.peran] ? sesi.pengguna.peran : "tamu";
@@ -151,7 +154,8 @@ function tautanTab(jalur, aktif) {
   return el(
     "a",
     { href: jalur, "data-tab": jalur, "aria-current": jalur === aktif ? "page" : null },
-    ikon(t.ikon),
+    // Pil di belakang ikon (aspal + ikon kuning; di mode gelap kuning + ikon aspal) menandai tab aktif.
+    el("span", { class: "pil-tab", "aria-hidden": "true" }, ikon(t.ikon)),
     el("span", {}, label),
   );
 }
@@ -164,7 +168,12 @@ function gambarNavigasi(jalur) {
   const lebar = document.getElementById("nav-lebar");
   kosongkan(bar);
   kosongkan(lebar);
-  bar.append(...daftar.map((j) => tautanTab(j, aktif)));
+  const tab = daftar.map((j) => tautanTab(j, aktif));
+  // Warga: aksi Lapor terangkat di tengah bar (bukan tab; tidak pernah berstatus aktif). Staf memakai tab kerja saja.
+  if (peranKini() === "tamu" || peranKini() === "pelapor") {
+    tab.splice(2, 0, el("a", { href: "#/lapor", class: "lapor-tengah" }, el("i", { "aria-hidden": "true" }, ikon("camera")), el("span", {}, "Lapor")));
+  }
+  bar.append(...tab);
   lebar.append(...daftar.map((j) => tautanTab(j, aktif)));
   gambarLencanaKabar();
 }
@@ -179,14 +188,14 @@ function kembali() {
   else location.hash = tabTerakhir || RUTE_AWAL;
 }
 
-function gambarBarAtas(jalur, berkembali) {
+function gambarBarAtas(jalur, berkembali, judulRute = "") {
   const bar = document.getElementById("bar-atas");
   const kiri = document.getElementById("bar-atas-kiri");
   const kanan = document.getElementById("bar-atas-kanan");
   kosongkan(kiri);
   kosongkan(kanan);
   bar.classList.remove("tergulir");
-  document.getElementById("bar-atas-judul").textContent = "";
+  document.getElementById("bar-atas-judul").textContent = berkembali ? judulRute : "";
   if (berkembali) {
     kiri.append(
       el("button", { type: "button", class: "tombol-bulat kaca", "aria-label": "Kembali", onclick: kembali }, ikon("chevron-left")),
@@ -203,7 +212,7 @@ function pantauJudul(wadah, aktif) {
   const bar = document.getElementById("bar-atas");
   const h1 = wadah.querySelector("h1");
   if (!aktif || !h1 || !("IntersectionObserver" in window)) return;
-  document.getElementById("bar-atas-judul").textContent = h1.textContent;
+  if (!document.body.hasAttribute("data-kembali")) document.getElementById("bar-atas-judul").textContent = h1.textContent;
   pengamatJudul = new IntersectionObserver(
     ([e]) => bar.classList.toggle("tergulir", !e.isIntersecting && e.boundingClientRect.top < 0),
     { rootMargin: "-56px 0px 0px 0px" },
@@ -243,12 +252,12 @@ function catatPerjalanan(hash) {
 function halamanKhusus(wadah, { judul, ikonNama, teks, aksi }) {
   wadah.append(
     el("h1", { class: "sr-only" }, judul),
-    keadaanKosong({ ikon: ikonNama, judul, teks, aksi, tingkat: "p" }),
+    keadaanKosong({ ikon: ikonNama, ilustrasi: null, judul, teks, aksi, tingkat: "p" }),
   );
 }
 
 async function tampilkan(arah = "maju") {
-  const hash = location.hash || RUTE_AWAL;
+  const hash = location.hash || TAB_PERAN[peranKini()][0]; // warga: Beranda, staf: halaman kerjanya
   const wadah = document.getElementById("isi");
   tutupSemuaLembar();
   kosongkan(wadah);
@@ -261,15 +270,15 @@ async function tampilkan(arah = "maju") {
   document.body.dataset.tata = tata;
   document.body.toggleAttribute("data-kembali", berkembali);
   gambarNavigasi(jalur);
-  gambarBarAtas(jalur, berkembali);
+  gambarBarAtas(jalur, berkembali, hasil?.r.judul);
 
   if (!hasil) {
     document.title = "Halaman tidak ditemukan · JalanKu";
     halamanKhusus(wadah, {
       judul: "Halaman tidak ditemukan",
       ikonNama: "map-pin",
-      teks: "Alamat ini tidak ada di JalanKu. Mungkin tautannya keliru atau halamannya sudah dipindah.",
-      aksi: el("a", { href: RUTE_AWAL, class: "tombol utama" }, "Kembali ke peta"),
+      teks: "Tautannya keliru atau halamannya sudah dipindah.",
+      aksi: el("a", { href: RUTE_AWAL, class: "tombol utama" }, "Kembali ke Beranda"),
     });
   } else if (!bolehLihat(hasil.r)) {
     document.title = `${hasil.r.judul} · JalanKu`;
@@ -278,8 +287,8 @@ async function tampilkan(arah = "maju") {
       ikonNama: "lock",
       teks: sesi.pengguna
         ? "Akun Anda tidak punya akses ke halaman ini."
-        : "Halaman ini memerlukan akun. Melihat peta dan statistik tidak perlu masuk.",
-      aksi: sesi.pengguna ? el("a", { href: RUTE_AWAL, class: "tombol" }, "Kembali ke peta") : el("a", { href: "#/masuk", class: "tombol utama" }, "Masuk"),
+        : "Peta dan statistik bisa dilihat tanpa akun.",
+      aksi: sesi.pengguna ? el("a", { href: RUTE_AWAL, class: "tombol" }, "Kembali ke Beranda") : el("a", { href: "#/masuk", class: "tombol utama" }, "Masuk"),
     });
   } else {
     document.title = `${hasil.r.judul} · JalanKu`;
@@ -289,6 +298,7 @@ async function tampilkan(arah = "maju") {
       wadah.append(
         keadaanKosong({
           ikon: "circle-alert",
+          ilustrasi: null,
           judul: "Halaman gagal dimuat",
           teks: galat?.message || String(galat),
           aksi: el("button", { type: "button", class: "utama", onclick: () => tampilkan() }, ikon("refresh-cw"), "Coba lagi"),

@@ -91,8 +91,12 @@ def test_isi_kebijakan_privasi(isi):
     assert isi in _baca("privasi.js")
 
 
-def test_kebijakan_tidak_menyebut_foto_tampil_di_peta():
-    """Peta hanya memuat titik tanpa foto (lihat test_peta_web: tanpa foto_id); foto publik hanya di detail."""
+def test_kebijakan_menyebut_semua_tempat_foto_tampil_untuk_publik():
+    """Kebijakan mengikuti tempat foto benar-benar tampil untuk publik: halaman detail selalu, lalu Beranda dan
+    pratinjau peta selama modulnya memuat foto laporan (catatan Yosua di #112). Kalau salah satunya berubah, gagal."""
     kode = _baca("privasi.js")
-    assert "di peta" not in kode
-    assert "di halaman detail laporan" in kode
+    peta = (FOLDER.parent / "peta" / "index.js").read_text(encoding="utf-8")
+    beranda = (FOLDER.parent / "peta" / "beranda.js").read_text(encoding="utf-8")
+    assert "halaman detail laporan" in kode
+    assert ("pratinjau peta" in kode) == ("foto.url" in peta)
+    assert ("beranda" in kode.lower()) == ("foto.url" in beranda)

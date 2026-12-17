@@ -3,6 +3,7 @@
 // Komponen visualnya ada di shared/gaya.css; modul cukup memanggil fungsi di sini supaya status, ikon,
 // keadaan kosong, dan pengumuman tampil sama di semua halaman.
 
+import { ilustrasi } from "/shared/ilustrasi.js";
 import { LABEL_STATUS, LABEL_TINGKAT, TAMPILAN_STATUS, TAMPILAN_TINGKAT } from "/shared/konstanta.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -74,15 +75,74 @@ export function catatan(nada, ...isi) {
   return el("div", { class: "catatan", "data-nada": nada }, ikon(namaIkon), el("div", { class: "catatan-isi" }, ...isi));
 }
 
-/** Keadaan kosong: menjelaskan apa yang terjadi dan langkah berikutnya, bukan sekadar "tidak ada data". */
-export function keadaanKosong({ ikon: namaIkon = "inbox", judul, teks = null, aksi = null, tingkat = "h2" }) {
+/**
+ * Keadaan kosong: menjelaskan apa yang terjadi dan langkah berikutnya, bukan sekadar "tidak ada data".
+ * `ilustrasi` (bawaan "kosong") untuk daftar yang memang belum berisi; `ilustrasi: null` memakai ikon, untuk galat,
+ * halaman terkunci, atau tidak ditemukan.
+ */
+export function keadaanKosong({ ikon: namaIkon = "inbox", ilustrasi: namaIlustrasi = "kosong", judul, teks = null, aksi = null, tingkat = "h2" }) {
   return el(
     "div",
     { class: "kosong" },
-    el("div", { class: "kosong-ikon" }, ikon(namaIkon)),
+    el("div", { class: "kosong-ikon" }, namaIlustrasi ? ilustrasi(namaIlustrasi) : ikon(namaIkon)),
     el(tingkat, {}, judul),
     teks ? el("p", {}, teks) : null,
     aksi,
+  );
+}
+
+// --- Pengganti paragraf penjelasan: pelacak status & info yang muncul hanya saat diminta ---------------
+
+/** Langkah laporan, sama di Beranda, detail, dan Laporan Saya. */
+const LANGKAH = ["Dikirim", "Diperiksa", "Diteruskan", "Dikerjakan", "Selesai"];
+const INDEKS_STATUS = { menunggu_verifikasi: 1, belum_dikerjakan: 2, sedang_dikerjakan: 3, selesai: 4 };
+
+/**
+ * Pelacak status: lima langkah sebagai jalur bermarka. Langkah kini bertanda aria-current="step"; langkah yang
+ * sudah lewat bercentang. Laporan ditolak berhenti di "Diperiksa". Mengembalikan null untuk status tanpa jalur
+ * (mis. digabung), supaya pemanggil menampilkan catatan biasa.
+ */
+export function pelacakStatus(status) {
+  const ditolak = status === "ditolak";
+  const kini = ditolak ? 1 : INDEKS_STATUS[status];
+  if (kini === undefined) return null;
+  const selesai = status === "selesai";
+  const daftar = el(
+    "ol",
+    { class: "pelacak", "aria-label": "Tahap laporan" },
+    LANGKAH.map((nama, i) => {
+      const lewat = i < kini || (selesai && i === kini);
+      const label = ditolak && i === kini ? "Ditolak" : nama;
+      return el(
+        "li",
+        {
+          // Setelah ditolak, tahap berikutnya tidak akan terjadi: ditandai berhenti (pudar), bukan menunggu.
+          "data-keadaan": ditolak && i === kini ? "ditolak" : ditolak && i > kini ? "berhenti" : lewat ? "lewat" : null,
+          "aria-current": i === kini ? "step" : null,
+        },
+        el("i", { "aria-hidden": "true" }, ditolak && i === kini ? ikon("x") : lewat ? ikon("check") : null),
+        label,
+        lewat && i !== kini ? el("span", { class: "sr-only" }, " (sudah)") : null,
+      );
+    }),
+  );
+  daftar.style.setProperty("--jumlah-langkah", String(LANGKAH.length));
+  daftar.style.setProperty("--jalan", `calc((100% - 100% / ${LANGKAH.length}) * ${kini / (LANGKAH.length - 1)})`);
+  return daftar;
+}
+
+/** Info hanya saat diminta: tombol (i) yang membuka lembar berisi penjelasan singkat. */
+export function tombolInfo({ judul, isi, label = null }) {
+  return el(
+    "button",
+    {
+      type: "button",
+      class: "tombol-info",
+      "aria-label": label || `Penjelasan: ${judul}`,
+      // isi boleh fungsi: dibuat saat lembar dibuka (mis. catatan yang bergantung pada data terakhir).
+      onclick: () => bukaLembar({ judul, isi: [typeof isi === "function" ? isi() : isi].flat() }),
+    },
+    ikon("info"),
   );
 }
 

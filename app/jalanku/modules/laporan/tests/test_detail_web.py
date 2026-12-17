@@ -98,7 +98,7 @@ def test_foto_sebelum_sesudah_dan_label_pelaku():
     kode = _baca("index.js")
     assert '"bukti"' in kode and '"sesudah"' in kode
     assert "LABEL_PELAKU" in kode and "LABEL_STATUS" in kode
-    assert "SIMULASI" in kode
+    assert "d.simulasi ? lencanaSimulasi()" in kode  # label SIMULASI berasal dari /shared/ui.js
 
 
 def test_tautan_luar_aman():

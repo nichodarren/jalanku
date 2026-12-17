@@ -27,7 +27,7 @@ function formInstansi(instansi) {
     el(
       "div",
       { class: "baris instansi-kepala" },
-      el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
+      el("span", { class: "petak-ikon" }, ikon("building-2")),
       el("span", { class: "baris-isi" }, el("h2", { class: "baris-judul" }, instansi.nama_pendek), el("span", { class: "baris-ket" }, instansi.kota ?? "Semua wilayah (Dinas provinsi)")),
     ),
     isian("Nama kanal", { name: "kanal_nama", maxlength: 120, value: instansi.kanal_nama }),
@@ -79,7 +79,6 @@ export const rute = [
           "header",
           { class: "kepala-halaman" },
           el("h1", {}, "Kanal resmi instansi"),
-          el("p", {}, "Ubah nama dan tautan kanal resmi tiap instansi tanpa rilis kode. Tautan wajib diawali http:// atau https://."),
         ),
       );
       wadah.append(bagian);

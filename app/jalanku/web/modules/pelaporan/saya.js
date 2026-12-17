@@ -1,10 +1,10 @@
 // Halaman #/saya: laporan milik pengguna beserta status terkini (US-11). Pemilik: M3.
 // Kontrak: GET /api/saya/laporan.
-// Daftar berkelompok ala iOS: foto kecil, nomor, status (warna + ikon + label), lokasi, tanggal; aksi
-// "Lapor" ada di kepala halaman dan di keadaan kosong (Lapor adalah aksi, bukan tab).
+// Daftar berkelompok ala iOS. Desain v2: tiap baris = foto, kecamatan, satu lencana status, lalu nomor + tanggal
+// (tiga baris, bukan lima); aksi "Lapor" ada di bar tab, bar atas layar lebar, dan keadaan kosong.
 
 import { api } from "/shared/api.js";
-import { catatan, el, formatTanggal, ikon, keadaanKosong, kosongkan, lencanaStatus, lencanaTingkat, teksLokasi, tungguDengan } from "/shared/ui.js";
+import { catatan, el, formatTanggal, ikon, keadaanKosong, kosongkan, lencanaStatus, tungguDengan } from "/shared/ui.js";
 import { muatCss, tombolBanding } from "./bantu.js";
 
 function barisLaporan(lap) {
@@ -21,10 +21,9 @@ function barisLaporan(lap) {
       el(
         "span",
         { class: "baris-isi" },
-        el("span", { class: "baris-judul nomor" }, lap.nomor),
-        el("span", { class: "deret-lencana" }, lap.status !== "selesai" ? lencanaTingkat(lap.tingkat) : null, lencanaStatus(lap.status)),
-        el("span", { class: "baris-ket" }, teksLokasi(lap)),
-        el("span", { class: "baris-ket" }, `Dikirim ${formatTanggal(lap.dibuat_pada)}`),
+        el("span", { class: "baris-judul" }, lap.kecamatan ? `Kec. ${lap.kecamatan}` : lap.nomor),
+        el("span", { class: "deret-lencana" }, lencanaStatus(lap.status)),
+        el("span", { class: "baris-ket" }, el("span", { class: "nomor" }, lap.nomor), ` · ${formatTanggal(lap.dibuat_pada)}`),
       ),
       ikon("chevron-right", { kelas: "chevron" }),
     ),
@@ -32,7 +31,7 @@ function barisLaporan(lap) {
       ? el(
           "div",
           { class: "pl-baris-banding" },
-          el("p", { class: "redup" }, "Ditolak AI. Bila menurut Anda jalannya rusak, minta peninjauan sekali."),
+          el("p", { class: "redup" }, "Jalannya memang rusak?"),
           tombolBanding(lap.nomor),
         )
       : null,
@@ -54,8 +53,7 @@ export async function halamanSaya(wadah) {
       el(
         "header",
         { class: "kepala-halaman" },
-        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Laporan Saya"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil" }, ikon("camera"), "Lapor"))),
-        el("p", {}, "Status setiap laporan yang Anda kirim."),
+        el("div", { class: "kepala-halaman-baris" }, el("h1", {}, "Laporan Saya"), el("div", { class: "baris-aksi" }, perbarui, el("a", { href: "#/lapor", class: "tombol utama kecil hanya-lebar" }, ikon("camera"), "Lapor"))),
       ),
       isi,
     ),
@@ -72,8 +70,9 @@ export async function halamanSaya(wadah) {
           keadaanKosong({
             ikon: "camera",
             judul: "Belum ada laporan",
-            teks: "Laporan yang Anda kirim akan muncul di sini, lengkap dengan statusnya.",
-            aksi: el("a", { href: "#/lapor", class: "tombol utama" }, ikon("camera"), "Laporkan jalan rusak"),
+            ilustrasi: "menu-laporan",
+            teks: "Laporan yang Anda kirim tampil di sini.",
+            aksi: el("a", { href: "#/lapor", class: "tombol utama" }, ikon("camera"), "Lapor"),
           }),
         );
       } else {

@@ -71,8 +71,8 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
       lingkaran = null;
     }
     sumber.textContent = {
-      exif: "Lokasi diambil dari data foto. Pastikan pin sudah tepat.",
-      gps: `Lokasi dari GPS ponsel${akurasi ? ` (akurasi ±${Math.round(akurasi)} m)` : ""}. Pastikan pin sudah tepat.`,
+      exif: "Lokasi dari data foto. Geser bila belum tepat.",
+      gps: `Lokasi dari GPS${akurasi ? ` (±${Math.round(akurasi)} m)` : ""}. Geser bila belum tepat.`,
       manual: "Lokasi dipilih di peta.",
     }[asal];
     periksa();
@@ -186,7 +186,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
       hasil.append(
         catatan(
           "peringatan",
-          el("p", {}, `Akurasi GPS rendah (sekitar ${Math.round(keadaan.pin.akurasi)} m). Geser peta sampai pin tepat di titik kerusakan.`),
+          el("p", {}, `GPS kurang akurat (±${Math.round(keadaan.pin.akurasi)} m). Geser peta sampai pin tepat.`),
           el("label", { class: "centang", for: "pl-pasti" }, centang, "Posisi pin sudah saya pastikan"),
         ),
       );
@@ -197,7 +197,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
           "section",
           { class: "kartu pl-duplikat-kartu", "aria-labelledby": "pl-judul-duplikat" },
           el("h3", { id: "pl-judul-duplikat" }, "Sudah ada laporan di dekat sini"),
-          el("p", { class: "redup" }, "Bila kerusakannya sama, dukung laporan itu supaya lebih cepat ditangani."),
+          el("p", { class: "redup" }, "Kerusakannya sama? Dukung saja."),
           el("ul", { class: "tumpuk" }, l.duplikat.map(kartuDuplikat)),
           el(
             "button",
@@ -223,7 +223,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     const gagal = () => {
       if (ke !== nomorGps || ditutup) return;
       tombolGps.removeAttribute("aria-busy");
-      sumber.textContent = "Lokasi ponsel tidak bisa dipakai (izin ditolak atau GPS mati). Geser peta sampai pin tepat di titik kerusakan.";
+      sumber.textContent = "GPS tidak tersedia. Geser peta sampai pin tepat di titik kerusakan.";
     };
     if (!navigator.geolocation) {
       gagal();
@@ -295,7 +295,6 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     "section",
     { class: "alur-langkah", hidden: true, "aria-labelledby": "pl-judul-lokasi" },
     el("h2", { id: "pl-judul-lokasi", tabindex: "-1" }, "Di mana lokasinya?"),
-    el("p", { class: "alur-sub" }, "Geser peta sampai pin tepat di titik kerusakan, atau ketuk titiknya."),
     el("div", { class: "pl-peta" }, kanvas, pin, tombolGps),
     sumber,
     hasil,

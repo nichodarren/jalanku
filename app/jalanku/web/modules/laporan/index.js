@@ -5,6 +5,8 @@
 // Jalur rute dipakai modul lain sebagai tautan: jangan diubah.
 // Urutan isi mengikuti "jurang evaluasi" (Norman): status + siapa yang bertindak berikutnya lebih dulu,
 // lalu bukti foto, lokasi, instansi, dan riwayat status yang bisa diperiksa.
+// Desain v2 "Aspal & Marka" (17 Des 2026): pelacak tahap menggantikan paragraf status, angka ringkas dalam satu
+// strip tiga kolom, dan penjelasan (dukungan, riwayat terverifikasi) hanya muncul lewat tombol (i).
 
 import { api } from "/shared/api.js";
 import { LABEL_PELAKU, LABEL_STATUS, LABEL_TINGKAT, TAMPILAN_STATUS } from "/shared/konstanta.js";
@@ -14,25 +16,31 @@ import {
   bukaLembar,
   catatan,
   el,
-  formatTanggal,
   formatWaktu,
   getar,
   ikon,
   keadaanKosong,
+  keTanggal,
   kosongkan,
   lencanaSimulasi,
   lencanaStatus,
   lencanaTingkat,
   muatCssModul,
+  pelacakStatus,
   tandaiSibuk,
   teksLokasi,
+  tombolInfo,
   tungguDengan,
   umumkan,
 } from "/shared/ui.js";
 
 const CSS_MODUL = "/modules/laporan/laporan.css";
 const POLA_NOMOR = /\bJK-\d{5}\b/g;
-const ALUR_AKTIF = ["belum_dikerjakan", "sedang_dikerjakan", "selesai"];
+const ZONA = "Asia/Jakarta";
+const FMT_HARI = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: ZONA });
+const FMT_TAHUN = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: ZONA });
+// Pemeriksa singkat untuk strip angka; nama lengkapnya (LABEL_PELAKU) dipakai di riwayat status.
+const PEMERIKSA_SINGKAT = { ai: "AI", admin: "Admin" };
 // Laporan yang bisa didukung dari halaman ini (publik & aktif, BR-02/BR-06).
 const BISA_DIDUKUNG = new Set(["belum_dikerjakan", "sedang_dikerjakan"]);
 
@@ -54,37 +62,35 @@ function judul(d) {
   return "Laporan jalan";
 }
 
-/** Siapa yang bertindak berikutnya: menutup "jurang evaluasi" warga. */
-function catatanStatus(d, instansi) {
-  const sudin = instansi?.nama || "Sudin Bina Marga";
+/**
+ * Tahap laporan sebagai pelacak (Dikirim → Selesai), menggantikan paragraf status. Laporan ditolak berhenti di
+ * tahap Diperiksa dan menampilkan alasannya; laporan digabung (tanpa pelacak) memakai satu catatan bertaut.
+ */
+function bagianStatus(d) {
   const terakhir = d.timeline.at(-1);
-  switch (d.status) {
-    case "menunggu_verifikasi":
-      return catatan("netral", el("p", {}, "Menunggu pemeriksaan Admin JalanKu sebelum diteruskan ke instansi."));
-    case "belum_dikerjakan":
-      return catatan("info", el("p", {}, `Sudah diteruskan ke ${sudin}. Menunggu mulai dikerjakan.`));
-    case "sedang_dikerjakan":
-      return catatan("info", el("p", {}, `${sudin} sedang memperbaiki jalan ini.`));
-    case "selesai":
-      return catatan(
-        "sukses",
-        el("p", {}, `Selesai diperbaiki${d.selesai_pada ? ` pada ${formatTanggal(d.selesai_pada, { panjang: true })}` : ""}. Bandingkan foto sebelum dan sesudahnya.`),
-      );
-    case "ditolak":
-      return catatan(
-        "peringatan",
-        el("p", { class: "tebal" }, "Laporan ditolak"),
-        terakhir?.catatan ? el("p", {}, teksBertaut(terakhir.catatan)) : null,
-      );
-    case "digabung":
-      return catatan(
-        "netral",
-        el("p", {}, "Laporan ini digabung ke laporan lain yang menunjuk kerusakan yang sama."),
-        terakhir?.catatan ? el("p", {}, teksBertaut(terakhir.catatan)) : null,
-      );
-    default:
-      return null;
+  const pelacak = pelacakStatus(d.status);
+  if (!pelacak) {
+    if (d.status !== "digabung") return null;
+    // Dukungan dan kabar berlanjut di laporan induk: beri satu jalan ke sana.
+    const induk = terakhir?.catatan?.match(POLA_NOMOR)?.[0];
+    return catatan(
+      "netral",
+      el("p", {}, "Kerusakan yang sama sudah dilaporkan. Kabarnya berlanjut di laporan itu."),
+      induk
+        ? el("a", { href: `#/laporan/${induk}`, class: "tombol lembut kecil" }, `Buka ${induk}`, ikon("chevron-right"))
+        : terakhir?.catatan
+          ? el("p", {}, teksBertaut(terakhir.catatan))
+          : null,
+    );
   }
+  return el(
+    "div",
+    { class: "kartu detail-status" },
+    pelacak,
+    d.status === "ditolak" && terakhir?.catatan
+      ? el("p", { class: "detail-alasan" }, el("span", { class: "tebal" }, "Alasan: "), teksBertaut(terakhir.catatan))
+      : null,
+  );
 }
 
 function lihatFoto(foto, i, semua, judulSet) {
@@ -148,13 +154,21 @@ function bagianDukung(d, sesi, teksJumlah, milikSaya) {
   if (!BISA_DIDUKUNG.has(d.status) || milikSaya) return null;
   const pengguna = sesi?.pengguna;
   if (pengguna && pengguna.peran !== "pelapor") return null;
-  const ket = el(
-    "p",
-    { class: "bantuan", id: "ket-dukung" },
-    "Dukungan berarti Anda juga mengalami kerusakan ini. Jumlah dukungan ikut menentukan urutan prioritas petugas.",
-  );
+  // Penjelasan dibacakan bersama tombol (aria-describedby), tampil bagi mata hanya lewat tombol (i).
+  const ket = el("p", { class: "sr-only", id: "ket-dukung" }, "Makin banyak dukungan, makin tinggi prioritasnya.");
+  const info = tombolInfo({
+    judul: "Dukungan",
+    isi: [
+      el("p", {}, "Makin banyak warga mendukung, makin tinggi prioritas perbaikannya."),
+      el("p", {}, "Satu akun, satu dukungan untuk tiap laporan."),
+    ],
+  });
   if (!pengguna) {
-    return el("div", { class: "detail-dukung" }, el("a", { href: "#/masuk", class: "tombol lembut penuh" }, ikon("hand-heart"), "Masuk untuk mendukung"), ket);
+    return el(
+      "div",
+      { class: "detail-dukung" },
+      el("div", { class: "detail-dukung-baris" }, el("a", { href: "#/masuk", class: "tombol lembut penuh" }, ikon("hand-heart"), "Masuk untuk mendukung"), info),
+    );
   }
   if (!pengguna.terverifikasi) {
     return el(
@@ -170,9 +184,10 @@ function bagianDukung(d, sesi, teksJumlah, milikSaya) {
     const pulihkan = tandaiSibuk(tombol, "Mengirim…");
     try {
       const hasil = await api.post(`/api/laporan/${encodeURIComponent(d.nomor)}/dukung`);
-      teksJumlah.textContent = `${angka(hasil.jumlah_dukungan)} warga`;
+      teksJumlah.textContent = angka(hasil.jumlah_dukungan);
       const teks = hasil.baru ? "Dukungan Anda tercatat. Terima kasih." : "Anda sudah mendukung laporan ini.";
       tombol.replaceWith(el("p", { class: "dukung-tercatat" }, ikon("circle-check"), teks));
+      info.remove();
       umumkan(teks);
       getar(12);
     } catch (galat) {
@@ -180,7 +195,7 @@ function bagianDukung(d, sesi, teksJumlah, milikSaya) {
       pesan.append(catatan("galat", el("p", {}, galat.message)));
     }
   });
-  return el("div", { class: "detail-dukung" }, tombol, ket, pesan);
+  return el("div", { class: "detail-dukung" }, el("div", { class: "detail-dukung-baris" }, tombol, info), ket, pesan);
 }
 
 /** Laporan milik pengguna yang sedang masuk? Supaya tidak ditawari mendukung laporannya sendiri. */
@@ -193,31 +208,37 @@ async function milikSendiri(nomor, sesi) {
   }
 }
 
-function kepala(d, instansi, sesi, milikSaya) {
-  const pemeriksa = d.diperiksa_oleh ? LABEL_PELAKU[d.diperiksa_oleh] || d.diperiksa_oleh : null;
-  const teksJumlah = el("dd", {}, `${angka(d.jumlah_dukungan)} warga`);
+/** Strip angka ala App Store: label kecil, nilai besar, keterangan; satu baris tiga kolom. */
+function stripFakta(d, teksJumlah) {
+  const dibuat = keTanggal(d.dibuat_pada);
+  const kolom = (label, nilai, sub) => el("div", {}, el("dt", {}, label), el("dd", {}, nilai, " ", el("span", {}, sub)));
+  return el(
+    "dl",
+    { class: "kartu detail-fakta" },
+    kolom("Dukungan", teksJumlah, "warga"),
+    kolom("Dilaporkan", dibuat ? FMT_HARI.format(dibuat) : "-", dibuat ? FMT_TAHUN.format(dibuat) : ""),
+    d.diperiksa_oleh ? kolom("Diperiksa", PEMERIKSA_SINGKAT[d.diperiksa_oleh] || LABEL_PELAKU[d.diperiksa_oleh] || d.diperiksa_oleh, "JalanKu") : null,
+  );
+}
+
+function kepala(d, sesi, milikSaya) {
+  const teksJumlah = el("strong", {}, angka(d.jumlah_dukungan));
+  const status = bagianStatus(d);
   return el(
     "header",
     { class: "detail-kepala" },
     el("p", { class: "detail-nomor nomor" }, d.nomor),
     el("h1", {}, judul(d)),
+    el("p", { class: "detail-lokasi" }, ikon("map-pin", { kelas: "kecil" }), teksLokasi(d) || "Lokasi tidak diketahui"),
     el(
       "div",
       { class: "deret-lencana" },
       d.status !== "selesai" ? lencanaTingkat(d.tingkat) : null,
-      lencanaStatus(d.status),
+      status?.classList.contains("detail-status") ? null : lencanaStatus(d.status),
       d.simulasi ? lencanaSimulasi() : null,
     ),
-    el("p", { class: "detail-lokasi" }, ikon("map-pin", { kelas: "kecil" }), teksLokasi(d) || "Lokasi tidak diketahui"),
-    d.simulasi ? el("p", { class: "redup" }, "SIMULASI: data contoh untuk pengembangan, bukan laporan warga nyata.") : null,
-    catatanStatus(d, instansi),
-    el(
-      "dl",
-      { class: "grup detail-angka" },
-      el("div", { class: "baris" }, ikon("users"), el("dt", {}, "Dukungan"), teksJumlah),
-      el("div", { class: "baris" }, ikon("calendar"), el("dt", {}, "Dilaporkan"), el("dd", {}, formatWaktu(d.dibuat_pada))),
-      pemeriksa ? el("div", { class: "baris" }, ikon("sparkles"), el("dt", {}, "Diperiksa oleh"), el("dd", {}, pemeriksa)) : null,
-    ),
+    status,
+    stripFakta(d, teksJumlah),
     bagianDukung(d, sesi, teksJumlah, milikSaya),
   );
 }
@@ -233,7 +254,7 @@ function bagianKeterangan(d) {
 }
 
 function bagianLokasi(d, instansi) {
-  const peta = el("div", { class: "peta detail-peta", role: "img", "aria-label": `Lokasi laporan ${d.nomor} di peta` });
+  const peta = el("div", { class: "peta detail-peta", role: "group", "aria-label": `Lokasi laporan ${d.nomor} di peta` });
   const tujuan = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}`;
   const bagian = el(
     "section",
@@ -250,20 +271,10 @@ function bagianLokasi(d, instansi) {
           "li",
           {},
           el(
-            "div",
-            { class: "baris" },
-            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("map-pin")),
-            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, teksLokasi(d) || "Lokasi"), el("span", { class: "baris-ket angka" }, `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}`)),
-          ),
-        ),
-        el(
-          "li",
-          {},
-          el(
             "a",
             { class: "baris", href: tujuan, target: "_blank", rel: "noopener noreferrer" },
             el("span", { class: "petak-ikon" }, ikon("navigation")),
-            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Petunjuk arah"), el("span", { class: "baris-ket" }, "Buka di Google Maps")),
+            el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, "Petunjuk arah")),
             ikon("arrow-up-right", { kelas: "chevron" }),
           ),
         ),
@@ -273,7 +284,7 @@ function bagianLokasi(d, instansi) {
           el(
             "div",
             { class: "baris" },
-            el("span", { class: "petak-ikon", "data-nada": "netral" }, ikon("building-2")),
+            el("span", { class: "petak-ikon" }, ikon("building-2")),
             el(
               "span",
               { class: "baris-isi" },
@@ -315,12 +326,14 @@ async function isiLencanaJejak(wadah, nomor) {
           "div",
           { class: "detail-jejak utuh" },
           ikon("shield-check"),
-          el(
-            "div",
-            {},
-            el("p", { class: "tebal" }, "Riwayat terverifikasi"),
-            el("p", { class: "redup" }, "Setiap perubahan status tercatat berurutan, dan perubahan diam-diam bisa terdeteksi."),
-          ),
+          el("p", { class: "tebal" }, "Riwayat terverifikasi"),
+          tombolInfo({
+            judul: "Riwayat terverifikasi",
+            isi: [
+              el("p", {}, "Setiap perubahan status dicatat dengan sidik digital yang saling berantai."),
+              el("p", {}, "Bila satu catatan diubah tanpa lewat aplikasi, rantainya putus dan tanda ini berganti menjadi peringatan."),
+            ],
+          }),
         )
       : el(
           "div",
@@ -340,7 +353,7 @@ function catatBukaStatus(nomor) {
   api.post("/api/statistik/kejadian", { jenis: "buka_status", nomor }).catch(() => {});
 }
 
-/** Linimasa status: garis penuh untuk yang sudah lewat, garis putus untuk langkah yang masih akan datang. */
+/** Riwayat status yang sudah terjadi: kapan dan oleh siapa. Tahap yang akan datang sudah tampil di pelacak. */
 function bagianTimeline(d, jejak) {
   const lewat = d.timeline.map((t, i) => {
     const tampilan = TAMPILAN_STATUS[t.ke_status] || { nada: "netral", ikon: "info" };
@@ -357,23 +370,11 @@ function bagianTimeline(d, jejak) {
       ),
     );
   });
-  const posisi = ALUR_AKTIF.indexOf(d.status);
-  const datang =
-    posisi >= 0
-      ? ALUR_AKTIF.slice(posisi + 1).map((s) =>
-          el(
-            "li",
-            { class: "nanti" },
-            el("span", { class: "lini-titik", "aria-hidden": "true" }),
-            el("div", { class: "lini-isi" }, el("span", { class: "detail-langkah" }, LABEL_STATUS[s]), el("span", { class: "redup" }, "Belum terjadi")),
-          ),
-        )
-      : [];
   return el(
     "section",
     { class: "bagian", "aria-labelledby": "judul-riwayat" },
     el("h2", { class: "judul-bagian", id: "judul-riwayat" }, "Riwayat status"),
-    el("div", { class: "kartu" }, jejak, el("ol", { class: "detail-timeline", "aria-label": "Riwayat status, terlama di atas" }, lewat, datang)),
+    el("div", { class: "kartu" }, jejak, el("ol", { class: "detail-timeline", "aria-label": "Riwayat status, terlama di atas" }, lewat)),
   );
 }
 
@@ -399,7 +400,8 @@ async function tampilDetail(wadah, param, sesi) {
         ikon: tidakAda ? "file-text" : "circle-alert",
         judul: tidakAda ? "Laporan tidak ditemukan" : "Laporan gagal dimuat",
         teks: tidakAda ? `Laporan ${nomor} tidak ada atau belum bisa dilihat publik.` : galat.message,
-        aksi: el("a", { href: "#/peta", class: "tombol utama" }, "Kembali ke peta"),
+        aksi: el("a", { href: "#/peta", class: "tombol utama" }, "Buka peta"),
+        ilustrasi: tidakAda ? "kosong" : null,
         tingkat: "p",
       }),
     );
@@ -414,7 +416,7 @@ async function tampilDetail(wadah, param, sesi) {
       "article",
       { class: "detail" },
       bagianFoto(d),
-      kepala(d, instansi, sesi, milikSaya),
+      kepala(d, sesi, milikSaya),
       bagianKeterangan(d),
       bagian,
       bagianTimeline(d, jejak),

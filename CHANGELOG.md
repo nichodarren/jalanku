@@ -50,6 +50,15 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Admin AI performance page `#/admin/ai`: share of reports decided by AI, Admin–AI agreement, appeals granted and level corrections from `GET /api/admin/ai/metrik`, plus a labelled-photo zip without reporter identity from `GET /api/admin/ai/ekspor`; sample data is excluded (US-22, #92).
 
 ### Changed
+- Visual design v2 "Aspal & Marka" (asphalt black + Indonesian road-marking yellow), building on the navigation and home page proposed in #114:
+  - home page `#/beranda` as the first tab: illustrated header, city-wide status counts, shortcuts, the signed-in citizen's latest report with a status tracker, and the most severe reports; "Lapor" is a raised yellow button in the middle of the tab bar for guests and citizens; My reports opens from the home and account pages with a back button;
+  - new "Marka J" app icon, Plus Jakarta Sans (OFL, full licence text included), theme-aware inline SVG illustrations (empty states, report flow, success screen) instead of image files, and yellow used only as a fill, never as text on light backgrounds;
+  - a five-step status tracker (sent, checked, forwarded, in progress, done) replaces status paragraphs on the detail page, the home page and the report confirmation screen; rejected reports stop at "checked" with the reason shown, merged reports link to the parent report;
+  - map panel floats above the tab bar; the legend counts reports in progress; marker meanings, the "verified reports only" note, the SIMULATION note and map sources sit behind one (i) button;
+  - detail page facts (supports, report date, checked by) in one three-column strip; explanations of supporting and of the verified history open from (i) buttons; the timeline lists only steps that happened;
+  - Admin verify buttons carry the status glyph instead of two identical yellow buttons; the officer priority formula and the statistics reading notes open from (i); the DATA UJI/SIMULASI label stays visible (BR-04);
+  - about 40% fewer words visible on the main screens (1,331 to 791 on eleven screens), rechecked with axe-core `wcag22aa` on 16 pages for four roles at 360 and 1280 px in light and dark mode.
+  The privacy page names every place where photos are public, and the display-name help text no longer suggests names are shown publicly.
 - Report descriptions longer than 280 characters are now rejected instead of silently truncated (TS-02).
 - On screens narrower than 720 px the main menu becomes a fixed bottom bar; the active item is marked with `aria-current` and scrolled into view (#32, #39).
 - Redesigned the whole interface after Apple's Human Interface Guidelines and rechecked it against WCAG 2.2 AA (axe-core `wcag22aa`: 0 violations on every core page, light and dark, 390 and 1280 px):

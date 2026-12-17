@@ -23,19 +23,20 @@ export const LABEL_PELAKU = {
 
 // Satu model konseptual: nada warna + ikon untuk status dan tingkat sama di peta, daftar, detail,
 // kabar, layar Admin, dan layar petugas. Warna hanya menguatkan; label teks selalu ikut tampil.
+// Glyph polos (tanpa lingkaran) karena lencana menaruhnya di keping bulat berwarna.
 // Nada: netral (menunggu/berhenti), dikerjakan (biru), selesai (hijau), rusak (merah), kurang-baik (oranye).
 export const TAMPILAN_STATUS = {
   menunggu_verifikasi: { nada: "netral", ikon: "hourglass" },
   belum_dikerjakan: { nada: "netral", ikon: "clock" },
   sedang_dikerjakan: { nada: "dikerjakan", ikon: "wrench" },
-  selesai: { nada: "selesai", ikon: "circle-check" },
-  ditolak: { nada: "netral", ikon: "circle-x" },
+  selesai: { nada: "selesai", ikon: "check" },
+  ditolak: { nada: "netral", ikon: "x" },
   digabung: { nada: "netral", ikon: "merge" },
 };
 
 export const TAMPILAN_TINGKAT = {
-  rusak: { nada: "rusak", ikon: "triangle-alert" },
-  kurang_baik: { nada: "kurang-baik", ikon: "circle-minus" },
+  rusak: { nada: "rusak", ikon: "seru" },
+  kurang_baik: { nada: "kurang-baik", ikon: "minus" },
 };
 
 export const PUSAT_JAKARTA = [-6.2, 106.8456];

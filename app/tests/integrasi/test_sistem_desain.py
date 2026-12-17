@@ -154,6 +154,23 @@ def test_kaca_terbaca_pada_kasus_terburuk(tema, terburuk):
         )
 
 
+@pytest.mark.parametrize(
+    ("isian", "depan"),
+    [
+        ("--warna-merek", "--warna-pada-merek"),
+        ("--isi-netral", "--warna-permukaan"),
+        ("--isi-rusak", "--warna-permukaan"),
+        ("--isi-kurang-baik", "--warna-teks"),
+        ("--isi-dikerjakan", "--warna-permukaan"),
+        ("--isi-selesai", "--warna-permukaan"),
+    ],
+)
+def test_isian_cerah_hanya_untuk_teks_besar_dan_ikon(isian, depan):
+    """Warna palet produk yang cerah: minimal 3:1 (WCAG 1.4.3 teks besar >= 18,66 px tebal, 1.4.11 ikon)."""
+    t = TEMA["terang"]
+    assert _kontras(t[isian], t[depan]) >= 3
+
+
 # --- Struktur CSS ---------------------------------------------------------------------------------------
 
 
@@ -256,6 +273,15 @@ def test_teks_antarmuka_tanpa_kamu_dan_basa_basi():
             temuan[str(berkas.relative_to(WEB.parent))] = kata
     assert len(PY) > 20
     assert not temuan, temuan
+
+
+def test_bantuan_nama_tampilan_tidak_menjanjikan_tampil_di_publik():
+    """NFR-PRI-01: nama pelapor tidak pernah tampil di halaman atau API publik, jadi teks bantuan form daftar
+    harus mengatakan hal yang sama (bukan "tampil di laporan")."""
+    kode = (WEB / "modules" / "akun" / "index.js").read_text(encoding="utf-8")
+    baris = next(b for b in kode.splitlines() if '"Nama tampilan"' in b)
+    assert "Tidak ditampilkan ke publik" in baris
+    assert "Tampil di laporan" not in kode
 
 
 # --- Aset PWA ---------------------------------------------------------------------------------------------------

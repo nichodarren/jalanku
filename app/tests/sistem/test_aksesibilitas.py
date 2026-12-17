@@ -29,12 +29,14 @@ def _nomor(server: str, mode: str, status: str | None = None) -> str:
 def _halaman(server: str) -> list[tuple[str, str]]:
     aktif, selesai = _nomor(server, "aktif", "belum_dikerjakan"), _nomor(server, "riwayat")
     return [
+        ("tamu", "#/beranda"),
         ("tamu", "#/peta"),
         ("tamu", "#/riwayat"),
         ("tamu", "#/statistik"),
         ("tamu", "#/masuk"),
         ("tamu", f"#/laporan/{selesai}"),
         ("tamu", "#/tidak-ada"),
+        ("pelapor", "#/beranda"),
         ("pelapor", "#/peta"),
         ("pelapor", "#/saya"),
         ("pelapor", "#/kabar"),

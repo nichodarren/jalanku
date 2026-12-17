@@ -5,6 +5,7 @@
 
 import { api } from "/shared/api.js";
 import { LABEL_TINGKAT } from "/shared/konstanta.js";
+import { ilustrasi } from "/shared/ilustrasi.js";
 import { catatan, el, ikon, kosongkan } from "/shared/ui.js";
 import { bacaGpsExif } from "./exif.js";
 import { kompresFoto } from "./foto.js";
@@ -28,34 +29,25 @@ function lencanaHasil(foto) {
 }
 
 function teksHasil(foto) {
-  if (foto.memproses) return "AI sedang menilai kondisi jalan di foto ini.";
-  if (foto.galatPeriksa) return `${foto.galatPeriksa} Laporan tetap bisa dikirim; Admin akan memeriksanya.`;
+  if (foto.memproses) return "";
+  if (foto.galatPeriksa) return `${foto.galatPeriksa} Laporan tetap bisa dikirim.`;
   return foto.ai.alasan;
 }
 
 /** `daftar` dipakai bersama dengan halaman induk; `lanjut()` dipanggil bila foto sudah siap. */
 export function langkahFoto(daftar, lanjut) {
   const pesan = el("p", { class: "galat", role: "alert" });
+  const contoh = el("div", { class: "pl-bidik" }, ilustrasi("bidik"));
   const wadahFoto = el("ul", { class: "pl-daftar-foto", "aria-label": "Foto yang dipilih" });
   const perkiraan = el("div", { "aria-live": "polite" });
   const inputKamera = el("input", { type: "file", accept: JENIS_FOTO, capture: "environment", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
   const inputGaleri = el("input", { type: "file", accept: JENIS_FOTO, multiple: true, class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
   const tombolKamera = el("button", { type: "button", class: "utama besar", onclick: () => inputKamera.click() }, ikon("camera"), "Ambil foto");
-  const tombolGaleri = el("button", { type: "button", class: "lembut besar", onclick: () => inputGaleri.click() }, ikon("images"), "Pilih dari galeri");
+  const tombolGaleri = el("button", { type: "button", class: "lembut besar", onclick: () => inputGaleri.click() }, ikon("images"), "Dari galeri");
   const sisa = el("p", { class: "redup pl-sisa" });
   const pilihan = el("div", { class: "pl-pilih-foto" }, tombolKamera, tombolGaleri, inputKamera, inputGaleri);
-  const tips = el(
-    "details",
-    { class: "kartu pl-tips", open: true },
-    el("summary", {}, ikon("circle-help"), "Tips memotret supaya mudah diperiksa"),
-    el(
-      "ul",
-      {},
-      el("li", {}, "Potret dari jarak 1–3 meter, kamera mengarah ke permukaan jalan."),
-      el("li", {}, "Pastikan kerusakan terlihat jelas dan memenuhi sebagian besar foto."),
-      el("li", {}, "Hindari wajah orang dan pelat nomor kendaraan."),
-    ),
-  );
+  const tip = (namaIkon, teks) => el("li", {}, el("span", { class: "petak-ikon", "aria-hidden": "true" }, ikon(namaIkon)), teks);
+  const tips = el("ul", { class: "pl-tips", "aria-label": "Tips memotret" }, tip("camera", "Jarak 1–3 meter"), tip("eye", "Kerusakan jelas"), tip("eye-off", "Tanpa wajah & pelat"));
 
   function gambar() {
     kosongkan(wadahFoto);
@@ -91,19 +83,19 @@ export function langkahFoto(daftar, lanjut) {
     pilihan.hidden = penuh;
     sisa.textContent = daftar.length
       ? penuh
-        ? `Sudah ${MAKS_FOTO} foto, jumlah maksimal per laporan.`
-        : `Bisa tambah ${MAKS_FOTO - daftar.length} foto lagi.`
-      : "Ambil 1–3 foto jalan yang rusak.";
-    tips.open = !daftar.length;
+        ? ""
+        : `Bisa tambah ${MAKS_FOTO - daftar.length} foto`
+      : "";
+    tips.hidden = daftar.length > 0;
+    contoh.hidden = daftar.length > 0;
     kosongkan(perkiraan);
     if (daftar.length && daftar.every((f) => !f.memproses)) {
       const keputusan = daftar.map((f) => f.ai?.keputusan);
       perkiraan.append(
-        keputusan.includes("terima")
-          ? catatan("sukses", el("p", {}, "AI mendeteksi kerusakan. Laporan kemungkinan langsung terverifikasi."))
-          : keputusan.every((k) => k === "tolak")
-            ? catatan("peringatan", el("p", {}, "AI menilai jalan di foto masih baik. Bila menurut Anda rusak, tetap kirim; Anda bisa meminta peninjauan Admin sekali."))
-            : catatan("info", el("p", {}, "Admin JalanKu akan memeriksa foto ini dulu sebelum laporan diteruskan.")),
+        // Hasil lain sudah terbaca dari lencana per foto.
+        keputusan.every((k) => k === "tolak")
+          ? catatan("peringatan", el("p", {}, "Menurut AI jalannya masih baik. Anda tetap bisa mengirim dan meminta Admin meninjau."))
+          : "",
       );
     }
     perbaruiTombol();
@@ -154,7 +146,7 @@ export function langkahFoto(daftar, lanjut) {
   const alasan = el("p", { class: "redup pl-alasan", id: "pl-alasan-foto" });
 
   function perbaruiTombol() {
-    const kurang = !daftar.length ? "Tambahkan minimal 1 foto jalan." : daftar.some((f) => f.memproses) ? "Tunggu pemeriksaan foto selesai." : "";
+    const kurang = !daftar.length ? "Tambahkan minimal 1 foto" : daftar.some((f) => f.memproses) ? "Tunggu pemeriksaan foto selesai." : "";
     tombolLanjut.setAttribute("aria-disabled", String(Boolean(kurang)));
     tombolLanjut.setAttribute("aria-describedby", "pl-alasan-foto");
     alasan.textContent = kurang;
@@ -173,7 +165,7 @@ export function langkahFoto(daftar, lanjut) {
     "section",
     { class: "alur-langkah", "aria-labelledby": "pl-judul-foto" },
     el("h2", { id: "pl-judul-foto", tabindex: "-1" }, "Foto jalan yang rusak"),
-    el("p", { class: "alur-sub" }, "AI memeriksa setiap foto sebelum Anda mengirim. Foto tidak disimpan sampai laporan dikirim."),
+    contoh,
     wadahFoto,
     perkiraan,
     pilihan,

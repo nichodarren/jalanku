@@ -29,12 +29,12 @@ Jakarta residents can already report potholes through government channels, but *
 ## Screenshots
 
 <p>
-  <img src=".github/assets/screenshots/peta.png" alt="Public map of active reports as clustered bubbles, with a notice that the sample data is simulated" width="250">
+  <img src=".github/assets/screenshots/beranda.png" alt="Home page with an illustrated header, report counts per status, shortcut tiles and the most severe reports" width="250">
+  <img src=".github/assets/screenshots/peta.png" alt="Public map of active reports as bubbles with a floating summary panel, legend and a SIMULASI badge for sample data" width="250">
   <img src=".github/assets/screenshots/riwayat-terverifikasi.png" alt="Status history of a report with the 'verified history' badge from the hash chain" width="250">
-  <img src=".github/assets/screenshots/kabar.png" alt="A reporter's notifications page with an unread status update" width="250">
 </p>
 
-The public map, a report's hash-verified status history, and a reporter's notifications, at phone width (360 px). All data shown is **simulated** sample data from `python -m jalanku contoh-data`. There is no public deployment yet; run the app locally with the quick start below.
+The home page, the public map, and a report's hash-verified status history, at phone width (360 px). All data shown is **simulated** sample data from `python -m jalanku contoh-data`. There is no public deployment yet; run the app locally with the quick start below.
 
 ## Quick start
 

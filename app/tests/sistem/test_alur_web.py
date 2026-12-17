@@ -136,7 +136,7 @@ def test_dukung_dari_halaman_detail(server, buka):
     warga = buka("pelapor2", f"#/laporan/{nomor}")
     p = warga.page
     p.wait_for_timeout(800)
-    jumlah = p.locator(".detail-angka dd").first
+    jumlah = p.locator(".detail-fakta dd strong").first  # strip angka: nilai dukungan
     sebelum = int(re.sub(r"\D", "", jumlah.inner_text()))
     p.get_by_role("button", name="Dukung laporan ini").click()
     p.wait_for_selector(".dukung-tercatat", timeout=8000)

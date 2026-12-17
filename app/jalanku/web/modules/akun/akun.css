@@ -52,7 +52,7 @@
 .akun-logo {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--bayang-2);
   margin-bottom: var(--ruang-2);
 }
@@ -90,7 +90,7 @@
   place-items: center;
   margin-bottom: var(--ruang-2);
   border-radius: 50%;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--warna-aksen) 70%, var(--warna-permukaan)), var(--warna-aksen));
+  background: var(--warna-aksen);
   color: var(--warna-pada-aksen);
   font-size: 2rem;
   font-weight: 600;
@@ -142,4 +142,52 @@
   gap: var(--ruang-3);
   text-align: center;
   margin-top: var(--ruang-8);
+}
+
+/* Halaman masuk (desain v2): ikon aplikasi besar di tengah, judul di bawahnya; tanpa ilustrasi */
+.akun-kepala {
+  justify-items: center;
+  gap: var(--ruang-3);
+  margin-top: var(--ruang-4);
+  text-align: center;
+}
+
+.akun-kepala .akun-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  border-radius: 18px;
+  box-shadow: var(--cahaya-merek), 0 1px 0 rgb(255 255 255 / 0.5) inset;
+}
+
+/* Profil: avatar kuning marka berinisial aspal di kiri, nama dan peran di kanan */
+.akun-profil {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  column-gap: var(--ruang-4);
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.akun-profil > * {
+  grid-column: 2;
+}
+
+.akun-profil h1 {
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.akun-profil .akun-avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  background: var(--gradasi-merek);
+  color: var(--warna-pada-merek);
+  font-size: 1.5rem;
+  font-weight: 800;
+  box-shadow: var(--cahaya-merek), inset 0 1px 0 rgb(255 255 255 / 0.55);
 }

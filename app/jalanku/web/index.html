@@ -6,17 +6,18 @@
   <title>JalanKu: lapor jalan rusak di Jakarta</title>
   <meta name="description" content="Laporkan jalan rusak di Jakarta cukup dengan foto. Diperiksa AI, diteruskan ke Sudin Bina Marga, dipantau sampai diperbaiki.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="JalanKu">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/ikon/ikon.svg" type="image/svg+xml">
+  <link rel="icon" href="/ikon/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/ikon/ikon-180.png">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/vendor/markercluster/MarkerCluster.css">
+  <link rel="preload" href="/vendor/jakarta/pjs-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/shared/gaya.css">
   <script src="/vendor/leaflet/leaflet.js" defer></script>
   <script src="/vendor/markercluster/leaflet.markercluster.js" defer></script>
@@ -26,16 +27,12 @@
   <a class="lewati" href="#isi">Langsung ke isi</a>
   <header class="bar-atas" id="bar-atas">
     <div class="bar-atas-kiri" id="bar-atas-kiri"></div>
-    <a class="merek" href="#/peta"><img class="logo" src="/ikon/ikon.svg" alt="" width="30" height="30">JalanKu</a>
+    <a class="merek" href="#/beranda"><img class="logo" src="/ikon/ikon.svg" alt="" width="30" height="30">JalanKu</a>
     <p class="bar-atas-judul" id="bar-atas-judul" aria-hidden="true"></p>
     <nav class="nav-lebar" id="nav-lebar" aria-label="Menu utama"></nav>
     <div class="bar-atas-kanan" id="bar-atas-kanan"></div>
   </header>
   <main id="isi" tabindex="-1"></main>
-  <footer class="kaki">
-    Proyek akademik COMP6100001 Software Engineering, bukan kanal resmi pemerintah.
-    Peta © kontributor OpenStreetMap; batas wilayah © GADM.
-  </footer>
   <nav class="bar-tab kaca" id="bar-tab" aria-label="Menu utama"></nav>
   <p class="sr-only" id="pengumuman-sr" role="status" aria-live="polite"></p>
 </body>
