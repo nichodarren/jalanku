@@ -155,3 +155,12 @@ def test_titik_lama_dikosongkan_bila_peta_gagal_dimuat():
     assert len(tangkap) == 2, "blok catch saat memuat /api/peta tidak ditemukan"
     blok = tangkap[1].split("umumkan(galat.message)", 1)[0]
     assert "cluster.clearLayers()" in blok
+
+
+def test_beranda_lencana_simulasi_tidak_pernah_dihapus():
+    """Data contoh wajib berlabel SIMULASI (integritas). Review Vinson #118: lencana di kartu Beranda dulu dihapus
+    begitu URL foto datang, jadi hilang saat foto gagal dimuat atau tidak bertanda air."""
+    kode = _baca("beranda.js")
+    assert "lap.simulasi ? lencanaSimulasi()" in kode
+    assert "simulasi\"]')?.remove()" not in kode
+    assert not re.search(r"simulasi[^\n]*\.remove\(\)", kode)

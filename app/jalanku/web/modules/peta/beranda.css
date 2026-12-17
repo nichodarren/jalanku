@@ -325,9 +325,12 @@
   box-shadow: var(--bayang-1);
 }
 
+/* Kanan atas: kiri atas foto contoh sudah berisi tanda air SIMULASI */
 .kartu-foto-gambar .lencana[data-nada="simulasi"] {
   top: 8px;
+  right: 8px;
   bottom: auto;
+  left: auto;
   background: rgb(0 0 0 / 0.62);
   box-shadow: none;
   color: #ffffff;

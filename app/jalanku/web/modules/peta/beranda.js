@@ -45,9 +45,8 @@ function kartuLaporan(lap) {
     .then((d) => {
       const foto = (d.foto || []).find((f) => f.jenis === "bukti") || d.foto?.[0];
       if (!foto) return;
+      // Lencana SIMULASI tetap tampil walau foto ada: foto bisa gagal dimuat atau tidak bertanda air (review Vinson #118).
       gambar.prepend(el("img", { src: foto.url, alt: "", loading: "lazy", decoding: "async" }));
-      // Foto contoh sudah bertuliskan SIMULASI di kiri atas; lencana tambahan hanya untuk kartu tanpa foto.
-      if (lap.simulasi) gambar.querySelector('.lencana[data-nada="simulasi"]')?.remove();
     })
     .catch(() => {});
   return el(
