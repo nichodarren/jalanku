@@ -76,7 +76,7 @@ def panggilan_ai(monkeypatch):
 
 def _selesai(klien, nomor: str):
     berkas = {"foto": ("sesudah.jpg", foto_bytes(64, 64, warna=(40, 40, 40)), "image/jpeg")}
-    return klien.post(f"{URL}/{nomor}/status", data={"ke": laporan.STATUS_SELESAI, "catatan": ""}, files=berkas)
+    return klien.post(f"{URL}/{nomor}/status", data={"ke": laporan.STATUS_TINDAK_LANJUT, "catatan": ""}, files=berkas)
 
 
 def _hasil_ai_publik(klien, nomor: str) -> dict:
@@ -111,7 +111,7 @@ def test_foto_dinilai_baik_tersimpan_dan_tampil_publik(petugas_jp, klien, panggi
     r = _selesai(petugas_jp, lap.nomor)
 
     assert r.status_code == 200, r.text
-    assert r.json()["status"] == laporan.STATUS_SELESAI
+    assert r.json()["status"] == laporan.STATUS_TINDAK_LANJUT
     verifikasi = r.json()["verifikasi_foto"]
     assert verifikasi["kelas"] == KELAS_BAIK and verifikasi["perlu_ditinjau"] is False
     assert len(dipanggil) == 1
@@ -126,7 +126,7 @@ def test_foto_tidak_dinilai_baik_tetap_selesai_tetapi_perlu_ditinjau(petugas_jp,
     r = _selesai(petugas_jp, lap.nomor)
 
     assert r.status_code == 200, r.text
-    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_SELESAI
+    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_TINDAK_LANJUT
     assert r.json()["verifikasi_foto"]["perlu_ditinjau"] is True
     assert _hasil_ai_publik(klien, lap.nomor)["perlu_ditinjau"] is True
 
@@ -157,7 +157,7 @@ def test_galat_ai_tidak_menggagalkan_selesai(petugas_jp, panggilan_ai):
     r = _selesai(petugas_jp, lap.nomor)
 
     assert r.status_code == 200, r.text
-    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_SELESAI
+    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_TINDAK_LANJUT
     verifikasi = r.json()["verifikasi_foto"]
     assert verifikasi["perlu_ditinjau"] is True
     assert verifikasi["alasan"] == layanan.ALASAN_AI_GAGAL

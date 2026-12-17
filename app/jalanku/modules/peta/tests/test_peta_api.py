@@ -52,10 +52,12 @@ def _buat(
             simulasi=simulasi,
         )
     )
-    if status in (laporan.STATUS_SEDANG, laporan.STATUS_SELESAI):
+    if status in (laporan.STATUS_SEDANG, laporan.STATUS_TINDAK_LANJUT, laporan.STATUS_SELESAI):
         laporan.ubah_status(lap.nomor, laporan.STATUS_SEDANG, laporan.PELAKU_PETUGAS)
+    if status in (laporan.STATUS_TINDAK_LANJUT, laporan.STATUS_SELESAI):
+        laporan.ubah_status(lap.nomor, laporan.STATUS_TINDAK_LANJUT, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
     if status == laporan.STATUS_SELESAI:
-        laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
+        laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN)
     return laporan.ambil_laporan(lap.nomor)
 
 
@@ -65,14 +67,15 @@ def _nomor(klien, url: str) -> set[str]:
     return {t["nomor"] for t in r.json()}
 
 
-def test_peta_aktif_hanya_belum_dan_sedang_dikerjakan(klien):
+def test_peta_aktif_hanya_belum_sedang_dan_tindak_lanjut(klien):
     belum = _buat(laporan.STATUS_BELUM)
     sedang = _buat(laporan.STATUS_SEDANG)
+    tindak = _buat(laporan.STATUS_TINDAK_LANJUT)  # CR #120: belum selesai sampai divalidasi Admin
     _buat(laporan.STATUS_MENUNGGU)
     _buat(laporan.STATUS_DITOLAK)
     _buat(laporan.STATUS_SELESAI)
-    assert _nomor(klien, "/api/peta") == {belum.nomor, sedang.nomor}
-    assert _nomor(klien, "/api/peta?mode=aktif") == {belum.nomor, sedang.nomor}
+    assert _nomor(klien, "/api/peta") == {belum.nomor, sedang.nomor, tindak.nomor}
+    assert _nomor(klien, "/api/peta?mode=aktif") == {belum.nomor, sedang.nomor, tindak.nomor}
 
 
 def test_peta_riwayat_hanya_selesai(klien):
@@ -84,7 +87,9 @@ def test_peta_riwayat_hanya_selesai(klien):
 def test_laporan_selesai_pindah_dari_aktif_ke_riwayat(klien):
     lap = _buat(laporan.STATUS_SEDANG)
     assert lap.nomor in _nomor(klien, "/api/peta")
-    laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
+    laporan.ubah_status(lap.nomor, laporan.STATUS_TINDAK_LANJUT, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
+    assert lap.nomor in _nomor(klien, "/api/peta"), "tindak lanjut belum divalidasi: masih aktif"
+    laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN)
     assert lap.nomor not in _nomor(klien, "/api/peta")
     assert lap.nomor in _nomor(klien, "/api/peta?mode=riwayat")
 

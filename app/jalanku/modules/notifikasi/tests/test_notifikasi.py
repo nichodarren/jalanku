@@ -57,22 +57,40 @@ def test_pelapor_dan_pendukung_dapat_kabar_saat_dikerjakan():
     assert N.daftar_kabar(50) == []  # petugas bukan pelapor/pendukung
 
 
+def _ke(nomor: str, tahap: str) -> None:
+    """Bawa laporan BELUM ke ``tahap`` lewat jalur sah CR #120."""
+    L.ubah_status(nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
+    if tahap == "sedang":
+        return
+    L.ubah_status(nomor, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    if tahap == "tindak_lanjut":
+        return
+    if tahap == "dikembalikan":
+        L.ubah_status(nomor, L.STATUS_SEDANG, L.PELAKU_ADMIN, pengguna_id=9, catatan="Foto kurang jelas")
+        return
+    L.ubah_status(nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN, pengguna_id=9)
+    if tahap == "dibuka_ulang":
+        L.ubah_status(nomor, L.STATUS_SEDANG, L.PELAKU_PELAPOR, pengguna_id=1, catatan="Masih berlubang")
+
+
 @pytest.mark.parametrize(
-    "ke,kata",
+    "tahap,kata",
     [
-        (L.STATUS_SEDANG, "sedang dikerjakan"),
-        (L.STATUS_SELESAI, "sudah diperbaiki"),
+        ("sedang", "sedang dikerjakan"),
+        ("tindak_lanjut", "sedang memvalidasinya"),
+        ("dikembalikan", "dikembalikan ke petugas"),
+        ("selesai", "sudah diperbaiki"),
+        ("dibuka_ulang", "dibuka ulang"),
     ],
 )
-def test_pesan_sesuai_status(ke, kata):
+def test_pesan_sesuai_status(tahap, kata):
     lap = _buat()
-    if ke == L.STATUS_SELESAI:
-        L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
-        L.ubah_status(lap.nomor, ke, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
-    else:
-        L.ubah_status(lap.nomor, ke, L.PELAKU_PETUGAS, pengguna_id=50)
-    assert kata in _pesan(1)[0]
-    assert lap.nomor in _pesan(1)[0]
+    L.tambah_dukungan(lap.id, 2)
+    _ke(lap.nomor, tahap)
+    # Pelaku tidak dikabari tindakannya sendiri: buka ulang dilakukan pelapor, jadi yang dikabari pendukungnya.
+    penerima = 2 if tahap == "dibuka_ulang" else 1
+    assert kata in _pesan(penerima)[0]
+    assert lap.nomor in _pesan(penerima)[0]
 
 
 def test_verifikasi_dan_penolakan_admin_dikabarkan_ke_pelapor():
@@ -119,7 +137,7 @@ def test_tidak_ada_kabar_bila_dimatikan_dan_kembali_saat_dinyalakan():
     assert _pesan(1) == []
     N.atur_aktif(1, True)
     selesaikan(lap.nomor, petugas_id=50)
-    assert len(_pesan(1)) == 1
+    assert len(_pesan(1)) == 2  # tindak lanjut + selesai (CR #120)
 
 
 def test_pengaturan_bawaan_aktif():
@@ -143,11 +161,15 @@ def test_daftar_terbaru_dulu_dan_tandai_dibaca_hanya_milik_sendiri():
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
     selesaikan(lap.nomor, petugas_id=50)
     kabar = N.daftar_kabar(1)
-    assert ["sudah diperbaiki" in kabar[0].pesan, "sedang dikerjakan" in kabar[1].pesan] == [True, True]
+    assert ["sudah diperbaiki" in kabar[0].pesan, "memvalidasi" in kabar[1].pesan, "sedang dikerjakan" in kabar[2].pesan] == [
+        True,
+        True,
+        True,
+    ]
     assert N.tandai_dibaca(2, kabar[0].id) is None  # bukan milik pengguna 2
     assert N.daftar_kabar(1)[0].dibaca is False
     assert N.tandai_dibaca(1, kabar[0].id).dibaca is True
-    assert [k.dibaca for k in N.daftar_kabar(1)] == [True, False]
+    assert [k.dibaca for k in N.daftar_kabar(1)] == [True, False, False]
 
 
 def test_akun_dihapus_kabar_dan_pengaturannya_ikut_dihapus():

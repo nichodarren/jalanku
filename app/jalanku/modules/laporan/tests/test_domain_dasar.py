@@ -108,11 +108,12 @@ def test_hasil_ai_foto_sesudah_tampil_publik(klien):
     laporan.ubah_status(lap.nomor, laporan.STATUS_SEDANG, laporan.PELAKU_PETUGAS)
     laporan.ubah_status(
         lap.nomor,
-        laporan.STATUS_SELESAI,
+        laporan.STATUS_TINDAK_LANJUT,
         laporan.PELAKU_PETUGAS,
         foto_sesudah=foto_bytes(warna=(200, 200, 200)),
         hasil_ai_sesudah={"kelas": "baik", "keputusan": "terima", "alasan": "Jalan tampak sudah baik"},
     )
+    laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN)
     foto = klien.get(f"/api/laporan/{lap.nomor}").json()["foto"]
     bukti = [f for f in foto if f["jenis"] == "bukti"][0]
     sesudah = [f for f in foto if f["jenis"] == "sesudah"][0]

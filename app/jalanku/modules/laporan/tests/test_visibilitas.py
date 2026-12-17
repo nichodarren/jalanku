@@ -17,7 +17,7 @@ from jalanku.core.kejadian import terbitkan
 from jalanku.modules import laporan as L
 from jalanku.modules.akun import AkunDihapus
 
-PUBLIK = [L.STATUS_BELUM, L.STATUS_SEDANG, L.STATUS_SELESAI, L.STATUS_DIGABUNG]
+PUBLIK = [L.STATUS_BELUM, L.STATUS_SEDANG, L.STATUS_TINDAK_LANJUT, L.STATUS_SELESAI, L.STATUS_DIGABUNG]
 PRIVAT = [L.STATUS_MENUNGGU, L.STATUS_DITOLAK]
 HASIL_AI_BUKTI = {"kelas": "rusak", "confidence": 0.93, "keputusan": "terima"}
 HASIL_AI_SESUDAH = {"kelas": "baik", "keputusan": "terima", "alasan": "Jalan tampak sudah baik"}
@@ -57,14 +57,17 @@ def _dalam_status(status: str, pelapor_id: int | None) -> L.Laporan:
         return _buat(pelapor_id, "terverifikasi")
     if status == L.STATUS_SEDANG:
         return L.ubah_status(_buat(pelapor_id, "terverifikasi").nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS)
-    if status == L.STATUS_SELESAI:
+    if status == L.STATUS_TINDAK_LANJUT:
         return L.ubah_status(
             _buat(pelapor_id, "terverifikasi").nomor,
-            L.STATUS_SELESAI,
+            L.STATUS_TINDAK_LANJUT,
             L.PELAKU_PETUGAS,
             foto_sesudah=_foto((200, 200, 200)),
             hasil_ai_sesudah=HASIL_AI_SESUDAH,
         )
+    if status == L.STATUS_SELESAI:
+        nomor = _dalam_status(L.STATUS_TINDAK_LANJUT, pelapor_id).nomor
+        return L.ubah_status(nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN)
     if status == L.STATUS_DIGABUNG:
         induk = _buat(None, "terverifikasi")
         return L.ubah_status(_buat(pelapor_id).nomor, L.STATUS_DIGABUNG, L.PELAKU_ADMIN, induk_nomor=induk.nomor)
