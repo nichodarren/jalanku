@@ -235,7 +235,7 @@ def antrean_tindak_lanjut() -> list[dict]:
     (US-31) ikut ditampilkan sebagai bantuan, bukan keputusan.
     """
     hasil: list[dict] = []
-    for lap in sorted(cari_laporan(status=STATUS_TINDAK_LANJUT), key=lambda l: (l.tindak_lanjut_pada or "", l.id)):
+    for lap in sorted(cari_laporan(status=STATUS_TINDAK_LANJUT), key=lambda x: (x.tindak_lanjut_pada or "", x.id)):
         foto = daftar_foto(lap.id)
         sesudah = [{"url": f"/api/foto/{f.id}", "hasil_ai": f.hasil_ai} for f in foto if f.jenis == "sesudah"]
         kirim = [e for e in timeline(lap.id) if e.ke_status == STATUS_TINDAK_LANJUT]
@@ -267,7 +267,11 @@ def validasi_tindak_lanjut(nomor: str, keputusan: str, alasan: str, pengguna_id:
     alasan_bersih = alasan.strip()
     if keputusan == VALIDASI_TERIMA:
         hasil = ubah_status(
-            nomor, STATUS_SELESAI, PELAKU_ADMIN, pengguna_id=pengguna_id, catatan=alasan_bersih or "Tindak lanjut divalidasi"
+            nomor,
+            STATUS_SELESAI,
+            PELAKU_ADMIN,
+            pengguna_id=pengguna_id,
+            catatan=alasan_bersih or "Tindak lanjut divalidasi",
         )
     else:
         if len(alasan_bersih) < MIN_ALASAN:

@@ -124,7 +124,10 @@ def buat_contoh_data(jumlah: int = 30, benih: int = 7) -> list[str]:
                 )
                 if i % 3:
                     laporan.ubah_status(
-                        lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN, catatan="Tindak lanjut divalidasi (SIMULASI)"
+                        lap.nomor,
+                        laporan.STATUS_SELESAI,
+                        laporan.PELAKU_ADMIN,
+                        catatan="Tindak lanjut divalidasi (SIMULASI)",
                     )
         nomor.append(lap.nomor)
     return nomor

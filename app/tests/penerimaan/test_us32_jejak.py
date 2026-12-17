@@ -21,10 +21,10 @@ from jalanku.modules import laporan as L
 
 JS_DETAIL = Path(__file__).resolve().parents[2] / "jalanku" / "web" / "modules" / "laporan" / "index.js"
 
-# Pemalsuan yang paling mungkin terhadap klaim perbaikan, langsung di basis data (di luar aplikasi).
+# Pemalsuan yang paling mungkin terhadap klaim perbaikan petugas (entri tindak lanjut, CR #120), langsung di DB.
 PEMALSUAN = {
-    "waktu": "UPDATE laporan_timeline SET waktu = ? WHERE laporan_id = ? AND ke_status = 'selesai'",
-    "catatan": "UPDATE laporan_timeline SET catatan = ? WHERE laporan_id = ? AND ke_status = 'selesai'",
+    "waktu": "UPDATE laporan_timeline SET waktu = ? WHERE laporan_id = ? AND ke_status = 'tindak_lanjut'",
+    "catatan": "UPDATE laporan_timeline SET catatan = ? WHERE laporan_id = ? AND ke_status = 'tindak_lanjut'",
 }
 
 
@@ -46,14 +46,15 @@ def _laporan_selesai() -> L.Laporan:
         )
     )
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
-    return L.ubah_status(
+    L.ubah_status(
         lap.nomor,
-        L.STATUS_SELESAI,
+        L.STATUS_TINDAK_LANJUT,
         L.PELAKU_PETUGAS,
         pengguna_id=50,
         catatan="Tambal sulam 2 x 3 m",
         foto_sesudah=foto_bytes(warna=(30, 30, 30)),
     )
+    return L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN, pengguna_id=9)  # validasi Admin (CR #120)
 
 
 def _sql(perintah: str, *param) -> None:

@@ -41,7 +41,12 @@ def _sedang() -> L.Laporan:
 def _tindak_lanjut() -> L.Laporan:
     lap = _sedang()
     return L.ubah_status(
-        lap.nomor, L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS, pengguna_id=50, catatan="Ditambal", foto_sesudah=foto_bytes()
+        lap.nomor,
+        L.STATUS_TINDAK_LANJUT,
+        L.PELAKU_PETUGAS,
+        pengguna_id=50,
+        catatan="Ditambal",
+        foto_sesudah=foto_bytes(),
     )
 
 

@@ -112,7 +112,12 @@ def test_jejak_utuh_untuk_riwayat_normal(klien):
     j = r.json()
     assert j["nomor"] == lap.nomor
     assert j["utuh"] is True
-    assert [e["ke_status"] for e in j["entri"]] == [L.STATUS_BELUM, L.STATUS_SEDANG, L.STATUS_TINDAK_LANJUT, L.STATUS_SELESAI]
+    assert [e["ke_status"] for e in j["entri"]] == [
+        L.STATUS_BELUM,
+        L.STATUS_SEDANG,
+        L.STATUS_TINDAK_LANJUT,
+        L.STATUS_SELESAI,
+    ]
     assert [e["hash"] for e in j["entri"]] == [b["hash"] for b in _baris(lap.id)]
     assert set(j["entri"][0]) == {"ke_status", "pelaku", "waktu", "hash"}  # tanpa pengguna_id / catatan
 

@@ -2,7 +2,7 @@
 
 Otorisasi wilayah (NFR-SEC-01) dicek di server dengan ``wilayah.boleh_menangani`` sebelum
 ``laporan.ubah_status(..., pelaku=PELAKU_PETUGAS)``.
-Saat Tindak Lanjut (CR #120), foto sesudah diperiksa ``ai.periksa_foto`` dan hasilnya (dengan ``perlu_ditinjau``) dikirim
+Saat Tindak Lanjut (CR #120), foto sesudah diperiksa ``ai.periksa_foto``; hasilnya (dengan ``perlu_ditinjau``) dikirim
 lewat ``hasil_ai_sesudah`` serta dikembalikan sebagai ``verifikasi_foto`` (US-31).
 ``urut=prioritas`` mengurutkan dengan skor BR-05 (US-20).
 """

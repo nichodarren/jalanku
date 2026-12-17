@@ -161,7 +161,11 @@ def test_daftar_terbaru_dulu_dan_tandai_dibaca_hanya_milik_sendiri():
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
     selesaikan(lap.nomor, petugas_id=50)
     kabar = N.daftar_kabar(1)
-    assert ["sudah diperbaiki" in kabar[0].pesan, "memvalidasi" in kabar[1].pesan, "sedang dikerjakan" in kabar[2].pesan] == [
+    assert [
+        "sudah diperbaiki" in kabar[0].pesan,
+        "memvalidasi" in kabar[1].pesan,
+        "sedang dikerjakan" in kabar[2].pesan,
+    ] == [
         True,
         True,
         True,

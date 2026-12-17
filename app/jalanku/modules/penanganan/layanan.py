@@ -143,7 +143,7 @@ def _verifikasi_foto_sesudah(foto: bytes) -> dict:
 
 
 def ubah_status_petugas(pengguna: Pengguna, nomor: str, ke: str, catatan: str = "", foto: bytes | None = None) -> dict:
-    """US-19: petugas menandai Sedang Dikerjakan / mengirim Tindak Lanjut (CR #120). US-31: foto tindak lanjut diperiksa AI.
+    """US-19: petugas menandai Sedang dikerjakan / mengirim Tindak Lanjut (CR #120). US-31: fotonya diperiksa AI.
 
     Urutan cek: tujuan sah, laporan ada (404), wilayah (403), foto wajib saat Tindak Lanjut (400), baru AI.
     Wilayah dicek sebelum foto supaya petugas wilayah lain tidak mendapat petunjuk apa pun, dan

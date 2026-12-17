@@ -7,7 +7,9 @@ from dataclasses import dataclass, field
 STATUS_MENUNGGU = "menunggu_verifikasi"
 STATUS_BELUM = "belum_dikerjakan"
 STATUS_SEDANG = "sedang_dikerjakan"
-STATUS_TINDAK_LANJUT = "tindak_lanjut"  # CR #120: petugas mengirim bukti, menunggu validasi Admin (JakLapor: Tindak Lanjut)
+STATUS_TINDAK_LANJUT = (
+    "tindak_lanjut"  # CR #120: petugas mengirim bukti, menunggu validasi Admin (JakLapor: Tindak Lanjut)
+)
 STATUS_SELESAI = "selesai"
 STATUS_DITOLAK = "ditolak"
 STATUS_DIGABUNG = "digabung"

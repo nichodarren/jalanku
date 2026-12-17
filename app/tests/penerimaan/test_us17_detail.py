@@ -32,14 +32,15 @@ def _laporan_selesai(pelapor_id: int, *, simulasi: bool = False) -> L.Laporan:
         )
     )
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=900)
-    return L.ubah_status(
+    L.ubah_status(
         lap.nomor,
-        L.STATUS_SELESAI,
+        L.STATUS_TINDAK_LANJUT,
         L.PELAKU_PETUGAS,
         pengguna_id=900,
         catatan="Tambal sulam 2 x 3 m",
         foto_sesudah=foto_bytes(warna=(30, 30, 30)),
     )
+    return L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN, pengguna_id=9)  # validasi Admin (CR #120)
 
 
 def _id_pelapor(buat_klien) -> int:
@@ -83,9 +84,10 @@ def test_us17_timeline_menyebut_pelaku_setiap_langkah(buat_klien, klien):
     assert langkah == [
         (L.STATUS_BELUM, L.PELAKU_AI),
         (L.STATUS_SEDANG, L.PELAKU_PETUGAS),
-        (L.STATUS_SELESAI, L.PELAKU_PETUGAS),
+        (L.STATUS_TINDAK_LANJUT, L.PELAKU_PETUGAS),
+        (L.STATUS_SELESAI, L.PELAKU_ADMIN),
     ]
-    assert d["timeline"][-1]["catatan"] == "Tambal sulam 2 x 3 m"
+    assert d["timeline"][-2]["catatan"] == "Tambal sulam 2 x 3 m"  # klaim petugas di entri tindak lanjut
     assert d["diperiksa_oleh"] == L.PELAKU_AI
 
 

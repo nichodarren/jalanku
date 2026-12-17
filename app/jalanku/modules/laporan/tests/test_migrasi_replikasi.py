@@ -92,7 +92,9 @@ def test_data_lama_utuh_setelah_migrasi(db_lama):
 def test_check_baru_berlaku(db_lama):
     db.jalankan_migrasi()
     with db.transaksi() as kon:
-        kon.execute("UPDATE laporan SET status = 'tindak_lanjut', keterangan = ? WHERE id = ?", ("x" * 2000, db_lama.id))
+        kon.execute(
+            "UPDATE laporan SET status = 'tindak_lanjut', keterangan = ? WHERE id = ?", ("x" * 2000, db_lama.id)
+        )
         for perintah, nilai in (
             ("UPDATE laporan SET status = ? WHERE id = ?", "bukan_status"),
             ("UPDATE laporan SET visibilitas = ? WHERE id = ?", "rahasia"),
