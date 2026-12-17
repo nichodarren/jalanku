@@ -7,6 +7,15 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 
 ## [Unreleased]
 
+### Added
+- JakLapor replication, part 1 (CR #120): new `tindak_lanjut` (follow-up) status. Officers submit a follow-up with an after-repair photo and an optional comment instead of closing reports themselves; Admin validates it (accept → done, or return to in progress with a reason) from a new "Tindak lanjut" segment on `#/admin` (`GET /api/admin/tindak-lanjut`, `POST /api/admin/laporan/{nomor}/validasi`).
+- Officers can set an estimated completion date (`POST /api/petugas/laporan/{nomor}/estimasi`); it appears as an "Estimasi selesai" entry in the report timeline.
+- Reporters can reopen a done report (done → in progress, with a reason); the UI follows with citizen ratings.
+- Migrations can opt out of foreign-key enforcement with a `-- fk: off` first line, so a table can be rebuilt without cascading deletes; the runner checks `PRAGMA foreign_key_check` before committing.
+
+### Changed
+- The progress tracker has six steps (Dikirim, Diperiksa, Diteruskan, Proses, Tindak lanjut, Selesai); after-repair photo checks (BR-08, US-31) now happen at the follow-up step; notifications cover follow-up, return and reopen.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

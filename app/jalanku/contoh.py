@@ -112,12 +112,22 @@ def buat_contoh_data(jumlah: int = 30, benih: int = 7) -> list[str]:
         if lap.status == laporan.STATUS_BELUM and acak.random() < 0.4:
             lap = laporan.ubah_status(lap.nomor, laporan.STATUS_SEDANG, laporan.PELAKU_PETUGAS, pengguna_id=petugas.id)
             if acak.random() < 0.5:
+                # CR #120: petugas mengirim tindak lanjut, Admin memvalidasi. Sebagian dibiarkan menunggu validasi
+                # supaya antrean Admin punya contoh (tanpa mengubah urutan bilangan acak data contoh lama).
                 laporan.ubah_status(
                     lap.nomor,
-                    laporan.STATUS_SELESAI,
+                    laporan.STATUS_TINDAK_LANJUT,
                     laporan.PELAKU_PETUGAS,
                     pengguna_id=petugas.id,
+                    catatan="Lubang ditambal (SIMULASI)",
                     foto_sesudah=_foto_simulasi("sesudah perbaikan", sesudah=True, benih=i),
                 )
+                if i % 3:
+                    laporan.ubah_status(
+                        lap.nomor,
+                        laporan.STATUS_SELESAI,
+                        laporan.PELAKU_ADMIN,
+                        catatan="Tindak lanjut divalidasi (SIMULASI)",
+                    )
         nomor.append(lap.nomor)
     return nomor

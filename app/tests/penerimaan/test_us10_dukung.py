@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.modules import laporan as L
 
 
@@ -48,7 +48,7 @@ def test_us10_laporan_selesai_dukungan_tidak_bertambah(buat_klien):
     """Given laporan sudah selesai, When warga mencoba mendukung, Then dukungan tidak bertambah."""
     lap = _laporan_simulasi()
     assert _dukung(buat_klien("pelapor", email="awal@uji.test"), lap).status_code == 200
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=900, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor, petugas_id=900)
 
     r = _dukung(buat_klien("pelapor", email="telat@uji.test"), lap)
 

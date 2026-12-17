@@ -112,3 +112,15 @@ def test_css_memakai_token_warna():
     css = _baca("laporan.css")
     assert "var(--warna-" in css
     assert "#" not in re.sub(r"/\*.*?\*/", "", css, flags=re.S).replace("#fff", ""), "pakai token warna, bukan hex"
+
+
+def test_entri_estimasi_ditampilkan_sebagai_estimasi_dan_awalan_sama_dengan_backend():
+    """CR #120: entri riwayat estimasi (dari = ke, catatan berawalan AWALAN_ESTIMASI) punya tampilan sendiri."""
+    from jalanku.modules.laporan import AWALAN_ESTIMASI
+
+    kode = _baca("index.js")
+    assert "t.dari_status === t.ke_status" in kode
+    assert "startsWith(AWALAN_ESTIMASI)" in kode
+    assert "status-estimasi" in kode
+    konstanta = (FOLDER.parents[1] / "shared" / "konstanta.js").read_text(encoding="utf-8")
+    assert f'export const AWALAN_ESTIMASI = "{AWALAN_ESTIMASI}";' in konstanta

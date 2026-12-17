@@ -15,13 +15,14 @@ from jalanku.modules.laporan import (
     STATUS_BELUM,
     STATUS_SEDANG,
     STATUS_SELESAI,
+    STATUS_TINDAK_LANJUT,
     Laporan,
     cari_laporan,
     jumlah_dukungan_massal,
 )
 
 STATUS_PER_MODE: dict[str, tuple[str, ...]] = {
-    "aktif": (STATUS_BELUM, STATUS_SEDANG),
+    "aktif": (STATUS_BELUM, STATUS_SEDANG, STATUS_TINDAK_LANJUT),  # CR #120: tindak lanjut belum selesai
     "riwayat": (STATUS_SELESAI,),
 }
 MAKS_NILAI_FILTER = 10

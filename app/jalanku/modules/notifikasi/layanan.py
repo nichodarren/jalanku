@@ -21,6 +21,7 @@ from jalanku.modules.laporan import (
     STATUS_MENUNGGU,
     STATUS_SEDANG,
     STATUS_SELESAI,
+    STATUS_TINDAK_LANJUT,
     StatusBerubah,
     pendukung,
 )
@@ -38,6 +39,13 @@ PESAN = {
     STATUS_DITOLAK: "Laporan {nomor} ditolak. Lihat alasannya di halaman laporan.",
     STATUS_DIGABUNG: "Laporan {nomor} digabung ke laporan lain tentang kerusakan yang sama.",
     STATUS_MENUNGGU: "Laporan {nomor} sedang ditinjau ulang oleh Admin JalanKu.",
+    STATUS_TINDAK_LANJUT: "Petugas sudah menindaklanjuti laporan {nomor}. Admin JalanKu sedang memvalidasinya.",
+}
+
+# CR #120: kembali ke Sedang dikerjakan punya arti berbeda menurut asalnya.
+PESAN_KEMBALI = {
+    STATUS_TINDAK_LANJUT: "Tindak lanjut laporan {nomor} dikembalikan ke petugas untuk diperbaiki.",
+    STATUS_SELESAI: "Laporan {nomor} dibuka ulang karena jalannya belum beres.",
 }
 
 
@@ -115,7 +123,10 @@ def _saat_status_berubah(kejadian: StatusBerubah) -> None:
     penerima = {pid for pid in penerima if aktif(pid)}
     if not penerima:
         return
-    pesan = PESAN.get(kejadian.ke_status, "Status laporan {nomor} berubah.").format(nomor=kejadian.nomor)
+    templat = PESAN.get(kejadian.ke_status, "Status laporan {nomor} berubah.")
+    if kejadian.ke_status == STATUS_SEDANG:
+        templat = PESAN_KEMBALI.get(kejadian.dari_status, templat)
+    pesan = templat.format(nomor=kejadian.nomor)
     waktu = sekarang()
     with transaksi() as kon:
         kon.executemany(

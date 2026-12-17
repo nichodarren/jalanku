@@ -55,8 +55,17 @@ def daftar_migrasi() -> list[tuple[str, Path]]:
     return hasil
 
 
+#: Baris pertama migrasi yang membangun ulang tabel (prosedur 12 langkah SQLite untuk mengubah CHECK/kolom).
+#: Foreign key dimatikan selama migrasi itu, karena DROP tabel induk dengan FK aktif menghapus berantai baris anak
+#: (ON DELETE CASCADE); integritas diperiksa dengan ``PRAGMA foreign_key_check`` sebelum COMMIT.
+PENANDA_FK_OFF = "-- fk: off"
+
+
 def jalankan_migrasi() -> list[str]:
-    """Terapkan migrasi yang belum pernah dijalankan. Mengembalikan ID yang baru diterapkan."""
+    """Terapkan migrasi yang belum pernah dijalankan. Mengembalikan ID yang baru diterapkan.
+
+    Tiap migrasi + catatannya di ``_migrasi`` berada dalam SATU transaksi: gagal di tengah = tidak ada yang berubah.
+    """
     kon = koneksi()
     try:
         kon.execute("PRAGMA journal_mode = WAL")
@@ -66,9 +75,24 @@ def jalankan_migrasi() -> list[str]:
         for id_migrasi, berkas in daftar_migrasi():
             if id_migrasi in sudah:
                 continue
-            kon.executescript("BEGIN;\n" + berkas.read_text(encoding="utf-8") + "\nCOMMIT;")
-            kon.execute("INSERT INTO _migrasi (id, diterapkan_pada) VALUES (?, ?)", (id_migrasi, sekarang()))
-            kon.commit()
+            isi = berkas.read_text(encoding="utf-8")
+            fk_off = isi.lstrip().startswith(PENANDA_FK_OFF)
+            if fk_off:
+                kon.execute("PRAGMA foreign_keys = OFF")  # hanya berlaku di luar transaksi
+            try:
+                kon.executescript("BEGIN;\n" + isi)  # transaksi tetap terbuka sampai commit di bawah
+                if fk_off and (salah := kon.execute("PRAGMA foreign_key_check").fetchall()):
+                    raise sqlite3.IntegrityError(
+                        f"Migrasi {id_migrasi} melanggar foreign key: {[tuple(b) for b in salah[:5]]}"
+                    )
+                kon.execute("INSERT INTO _migrasi (id, diterapkan_pada) VALUES (?, ?)", (id_migrasi, sekarang()))
+                kon.commit()
+            except BaseException:
+                kon.rollback()
+                raise
+            finally:
+                if fk_off:
+                    kon.execute("PRAGMA foreign_keys = ON")
             baru.append(id_migrasi)
         return baru
     finally:

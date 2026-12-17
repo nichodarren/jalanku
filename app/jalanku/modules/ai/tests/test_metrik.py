@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from conftest import foto_bytes
+from conftest import foto_bytes, selesaikan
 from jalanku.core import hapus_berkas
 from jalanku.core.waktu import atur_waktu
 from jalanku.modules import laporan as L
@@ -189,7 +189,7 @@ def test_ekspor_tanpa_foto_sesudah_dan_laporan_contoh(admin):
     lap = _laporan()
     _nilai(lap, "rusak")
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS)
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor)
     _nilai(_laporan(simulasi=True), "rusak")
 
     _, baris = _arsip(admin.get(EKSPOR))

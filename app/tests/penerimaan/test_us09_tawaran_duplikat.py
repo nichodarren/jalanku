@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.core import jarak_meter
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
@@ -64,7 +64,7 @@ def test_us09_laporan_selesai_tidak_ditawarkan(klien):
     """Given laporan terdekat sudah selesai, When lokasi diperiksa, Then laporan itu tidak ditawarkan."""
     lap = _laporan_simulasi()
     assert _ditawarkan(klien, MONAS) == [lap.nomor]
-    L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=900, foto_sesudah=foto_bytes())
+    selesaikan(lap.nomor, petugas_id=900)
 
     assert _ditawarkan(klien, MONAS) == []
 

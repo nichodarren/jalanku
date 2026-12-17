@@ -47,8 +47,9 @@ def _buat(titik: str, kota: str, instansi_id: str, status: str = laporan.STATUS_
     )
     if status in (laporan.STATUS_SEDANG, laporan.STATUS_SELESAI):
         laporan.ubah_status(lap.nomor, laporan.STATUS_SEDANG, laporan.PELAKU_PETUGAS)
-    if status == laporan.STATUS_SELESAI:
-        laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
+    if status == laporan.STATUS_SELESAI:  # CR #120: tindak lanjut petugas lalu validasi Admin
+        laporan.ubah_status(lap.nomor, laporan.STATUS_TINDAK_LANJUT, laporan.PELAKU_PETUGAS, foto_sesudah=_jpeg())
+        laporan.ubah_status(lap.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN)
     return laporan.ambil_laporan(lap.nomor)
 
 
@@ -159,14 +160,14 @@ def test_petugas_wilayah_lain_ditolak_dan_status_tetap(petugas_js, monas):
 
 def test_wilayah_dicek_sebelum_foto(petugas_js, monas):
     # Petugas wilayah lain tidak boleh mendapat petunjuk apa pun dari validasi foto.
-    assert _ubah(petugas_js, monas.nomor, laporan.STATUS_SELESAI).status_code == 403
+    assert _ubah(petugas_js, monas.nomor, laporan.STATUS_TINDAK_LANJUT).status_code == 403
 
 
 def test_selesai_tanpa_foto_ditolak_dan_status_tetap(petugas_jp):
     """When petugas SUDIN_JP menandai laporan di Monas selesai tanpa foto,
     then status tidak berubah dan muncul "Lampirkan foto setelah perbaikan"."""
     lap = _buat("monas", "Jakarta Pusat", "SUDIN_JP", laporan.STATUS_SEDANG)
-    r = _ubah(petugas_jp, lap.nomor, laporan.STATUS_SELESAI)
+    r = _ubah(petugas_jp, lap.nomor, laporan.STATUS_TINDAK_LANJUT)
     assert r.status_code == 400
     assert "Lampirkan foto setelah perbaikan" in r.json()["detail"]
     assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_SEDANG
@@ -178,9 +179,11 @@ def test_alur_lengkap_sampai_pindah_ke_peta_riwayat(petugas_jp, klien, monas):
     assert r.status_code == 200, r.text
     assert r.json() == {"nomor": monas.nomor, "status": laporan.STATUS_SEDANG, "verifikasi_foto": None}
 
-    r = _ubah(petugas_jp, monas.nomor, laporan.STATUS_SELESAI, foto=_jpeg((40, 40, 40)))
+    r = _ubah(petugas_jp, monas.nomor, laporan.STATUS_TINDAK_LANJUT, foto=_jpeg((40, 40, 40)))
     assert r.status_code == 200, r.text
-    assert r.json()["status"] == laporan.STATUS_SELESAI
+    assert r.json()["status"] == laporan.STATUS_TINDAK_LANJUT
+    assert monas.nomor in {t["nomor"] for t in klien.get("/api/peta").json()}, "belum divalidasi: masih aktif"
+    laporan.ubah_status(monas.nomor, laporan.STATUS_SELESAI, laporan.PELAKU_ADMIN)  # validasi Admin (moderasi)
 
     jenis = [f.jenis for f in laporan.daftar_foto(laporan.ambil_laporan(monas.nomor).id)]
     assert jenis.count("sesudah") == 1
@@ -189,11 +192,17 @@ def test_alur_lengkap_sampai_pindah_ke_peta_riwayat(petugas_jp, klien, monas):
     assert monas.nomor not in aktif and monas.nomor in riwayat
 
 
-def test_belum_dikerjakan_boleh_langsung_selesai_dengan_foto(petugas_jp, monas):
-    # BR-03: belum_dikerjakan -> selesai oleh petugas wilayahnya, wajib foto.
-    r = _ubah(petugas_jp, monas.nomor, laporan.STATUS_SELESAI, foto=_jpeg())
+def test_belum_dikerjakan_boleh_langsung_tindak_lanjut_dengan_foto(petugas_jp, monas):
+    # BR-03 (CR #120): belum_dikerjakan -> tindak_lanjut oleh petugas wilayahnya, wajib foto.
+    r = _ubah(petugas_jp, monas.nomor, laporan.STATUS_TINDAK_LANJUT, foto=_jpeg())
     assert r.status_code == 200, r.text
-    assert laporan.ambil_laporan(monas.nomor).status == laporan.STATUS_SELESAI
+    assert laporan.ambil_laporan(monas.nomor).status == laporan.STATUS_TINDAK_LANJUT
+
+
+def test_petugas_tidak_bisa_menandai_selesai_sendiri(petugas_jp, monas):
+    r = _ubah(petugas_jp, monas.nomor, laporan.STATUS_SELESAI, foto=_jpeg())
+    assert r.status_code == 400  # bukan tujuan petugas; Selesai lewat validasi Admin
+    assert laporan.ambil_laporan(monas.nomor).status == laporan.STATUS_BELUM
 
 
 def test_laporan_selesai_tidak_bisa_dibuka_lagi(petugas_jp):
@@ -213,7 +222,7 @@ def test_laporan_tidak_ada_404(petugas_jp):
 
 def test_foto_bukan_gambar_ditolak(petugas_jp):
     lap = _buat("monas", "Jakarta Pusat", "SUDIN_JP", laporan.STATUS_SEDANG)
-    r = _ubah(petugas_jp, lap.nomor, laporan.STATUS_SELESAI, foto=b"%PDF-1.4 bukan foto")
+    r = _ubah(petugas_jp, lap.nomor, laporan.STATUS_TINDAK_LANJUT, foto=b"%PDF-1.4 bukan foto")
     assert r.status_code == 400
     assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_SEDANG
 
@@ -222,5 +231,5 @@ def test_foto_selesai_boleh_tidak_wajib_lewat_konfigurasi(monkeypatch, petugas_j
     monkeypatch.setenv("JALANKU_WAJIB_FOTO_SELESAI", "0")
     muat_ulang_pengaturan()
     lap = _buat("monas", "Jakarta Pusat", "SUDIN_JP", laporan.STATUS_SEDANG)
-    assert _ubah(petugas_jp, lap.nomor, laporan.STATUS_SELESAI).status_code == 200
-    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_SELESAI
+    assert _ubah(petugas_jp, lap.nomor, laporan.STATUS_TINDAK_LANJUT).status_code == 200
+    assert laporan.ambil_laporan(lap.nomor).status == laporan.STATUS_TINDAK_LANJUT

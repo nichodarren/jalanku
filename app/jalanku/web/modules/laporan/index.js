@@ -9,13 +9,14 @@
 // strip tiga kolom, dan penjelasan (dukungan, riwayat terverifikasi) hanya muncul lewat tombol (i).
 
 import { api } from "/shared/api.js";
-import { LABEL_PELAKU, LABEL_STATUS, LABEL_TINGKAT, TAMPILAN_STATUS } from "/shared/konstanta.js";
+import { AWALAN_ESTIMASI, LABEL_PELAKU, LABEL_STATUS, LABEL_TINGKAT, TAMPILAN_STATUS } from "/shared/konstanta.js";
 import { buatPeta, penandaTitik } from "/shared/peta-dasar.js";
 import {
   angka,
   bukaLembar,
   catatan,
   el,
+  formatTanggal,
   formatWaktu,
   getar,
   ikon,
@@ -356,6 +357,22 @@ function catatBukaStatus(nomor) {
 /** Riwayat status yang sudah terjadi: kapan dan oleh siapa. Tahap yang akan datang sudah tampil di pelacak. */
 function bagianTimeline(d, jejak) {
   const lewat = d.timeline.map((t, i) => {
+    // CR #120 (JakLapor: Estimasi): entri tanggal target petugas, status tidak berubah.
+    if (t.dari_status === t.ke_status && t.catatan?.startsWith(AWALAN_ESTIMASI)) {
+      const [tanggal, ...sisa] = t.catatan.slice(AWALAN_ESTIMASI.length).split(". ");
+      return el(
+        "li",
+        { class: "status-estimasi", "data-nada": "dikerjakan" },
+        el("span", { class: "lini-titik", "aria-hidden": "true" }, ikon("calendar")),
+        el(
+          "div",
+          { class: "lini-isi" },
+          el("span", { class: "detail-langkah" }, `Estimasi selesai ${formatTanggal(tanggal)}`),
+          el("span", { class: "redup" }, `${formatWaktu(t.waktu)} · ${LABEL_PELAKU[t.pelaku] || t.pelaku}`),
+          sisa.length ? el("span", { class: "lini-catatan" }, sisa.join(". ")) : null,
+        ),
+      );
+    }
     const tampilan = TAMPILAN_STATUS[t.ke_status] || { nada: "netral", ikon: "info" };
     return el(
       "li",

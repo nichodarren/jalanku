@@ -11,6 +11,8 @@ from jalanku.modules.laporan import (
     STATUS_DITOLAK,
     STATUS_MENUNGGU,
     STATUS_SEDANG,
+    STATUS_SELESAI,
+    STATUS_TINDAK_LANJUT,
     TINGKAT_KURANG_BAIK,
     TINGKAT_RUSAK,
     ambil_laporan,
@@ -19,6 +21,7 @@ from jalanku.modules.laporan import (
     cari_laporan,
     daftar_foto,
     jumlah_dukungan,
+    timeline,
     ubah_status,
     ubah_tingkat,
 )
@@ -28,6 +31,8 @@ TINGKAT_SAH = {TINGKAT_KURANG_BAIK, TINGKAT_RUSAK}
 MIN_ALASAN = 5  # samakan dengan syarat BR-03 di laporan.ubah_status
 STATUS_BISA_DITERUSKAN = (STATUS_BELUM, STATUS_SEDANG)
 LABEL_TINGKAT = {TINGKAT_KURANG_BAIK: "Kurang Baik", TINGKAT_RUSAK: "Rusak"}
+VALIDASI_TERIMA = "terima"
+VALIDASI_KEMBALIKAN = "kembalikan"
 
 
 def antrean() -> list[dict]:
@@ -217,4 +222,59 @@ def koreksi(nomor: str, tingkat: str, alasan: str, pengguna_id: int) -> dict:
     except BaseException:
         _batalkan_koreksi(koreksi_id)
         raise
+    return {"nomor": hasil.nomor, "status": hasil.status, "tingkat": hasil.tingkat}
+
+
+# --- Validasi tindak lanjut (CR #120, replikasi JakLapor: Tindak Lanjut -> Validasi -> Selesai) --------------
+
+
+def antrean_tindak_lanjut() -> list[dict]:
+    """Laporan yang tindak lanjutnya menunggu validasi Admin, terlama dulu, dengan foto sebelum/sesudah.
+
+    Di JAKI validasi dilakukan Biro Pemerintahan; di JalanKu oleh Admin. Hasil pemeriksaan AI atas foto sesudah
+    (US-31) ikut ditampilkan sebagai bantuan, bukan keputusan.
+    """
+    hasil: list[dict] = []
+    for lap in sorted(cari_laporan(status=STATUS_TINDAK_LANJUT), key=lambda x: (x.tindak_lanjut_pada or "", x.id)):
+        foto = daftar_foto(lap.id)
+        sesudah = [{"url": f"/api/foto/{f.id}", "hasil_ai": f.hasil_ai} for f in foto if f.jenis == "sesudah"]
+        kirim = [e for e in timeline(lap.id) if e.ke_status == STATUS_TINDAK_LANJUT]
+        instansi = ambil_instansi(lap.instansi_id)
+        hasil.append(
+            {
+                "nomor": lap.nomor,
+                "kota": lap.kota,
+                "kecamatan": lap.kecamatan,
+                "tingkat": lap.tingkat,
+                "instansi_nama": instansi.nama if instansi else lap.instansi_id,
+                "tindak_lanjut_pada": lap.tindak_lanjut_pada,
+                "catatan_petugas": kirim[-1].catatan if kirim else "",
+                "foto_sebelum": [{"url": f"/api/foto/{f.id}", "hasil_ai": None} for f in foto if f.jenis == "bukti"],
+                "foto_sesudah": sesudah,
+                "perlu_ditinjau": any((f["hasil_ai"] or {}).get("perlu_ditinjau") for f in sesudah),
+            }
+        )
+    return hasil
+
+
+def validasi_tindak_lanjut(nomor: str, keputusan: str, alasan: str, pengguna_id: int) -> dict:
+    """Terima → Selesai; kembalikan → Sedang dikerjakan dengan alasan (dibaca petugas dan pelapor)."""
+    if keputusan not in (VALIDASI_TERIMA, VALIDASI_KEMBALIKAN):
+        raise TidakValid("Keputusan validasi harus terima atau kembalikan.")
+    lap = ambil_laporan(nomor)
+    if lap.status != STATUS_TINDAK_LANJUT:
+        raise Konflik("Hanya laporan berstatus tindak lanjut yang bisa divalidasi.")
+    alasan_bersih = alasan.strip()
+    if keputusan == VALIDASI_TERIMA:
+        hasil = ubah_status(
+            nomor,
+            STATUS_SELESAI,
+            PELAKU_ADMIN,
+            pengguna_id=pengguna_id,
+            catatan=alasan_bersih or "Tindak lanjut divalidasi",
+        )
+    else:
+        if len(alasan_bersih) < MIN_ALASAN:
+            raise TidakValid(f"Tulis alasan pengembalian (minimal {MIN_ALASAN} karakter).")
+        hasil = ubah_status(nomor, STATUS_SEDANG, PELAKU_ADMIN, pengguna_id=pengguna_id, catatan=alasan_bersih)
     return {"nomor": hasil.nomor, "status": hasil.status, "tingkat": hasil.tingkat}

@@ -257,6 +257,10 @@
     }
   },
   "laporan": {
+    "AWALAN_ESTIMASI": {
+      "jenis": "konstanta",
+      "nilai": "'Estimasi selesai: '"
+    },
     "EntriTimeline": {
       "field": [
         "dari_status: str | None",
@@ -302,7 +306,13 @@
         "dibuat_pada: str",
         "diverifikasi_pada: str | None",
         "mulai_dikerjakan_pada: str | None",
-        "selesai_pada: str | None"
+        "selesai_pada: str | None",
+        "tindak_lanjut_pada: str | None",
+        "estimasi_selesai: str | None",
+        "alamat: str | None",
+        "detail_alamat: str",
+        "visibilitas: str",
+        "pernyataan_pada: str | None"
       ],
       "jenis": "dataclass"
     },
@@ -357,7 +367,7 @@
     },
     "STATUS_AKTIF": {
       "jenis": "konstanta",
-      "nilai": "('menunggu_verifikasi', 'belum_dikerjakan', 'sedang_dikerjakan')"
+      "nilai": "('menunggu_verifikasi', 'belum_dikerjakan', 'sedang_dikerjakan', 'tindak_lanjut')"
     },
     "STATUS_BELUM": {
       "jenis": "konstanta",
@@ -377,7 +387,7 @@
     },
     "STATUS_PUBLIK": {
       "jenis": "konstanta",
-      "nilai": "('belum_dikerjakan', 'sedang_dikerjakan', 'selesai', 'digabung')"
+      "nilai": "('belum_dikerjakan', 'sedang_dikerjakan', 'tindak_lanjut', 'selesai', 'digabung')"
     },
     "STATUS_SEDANG": {
       "jenis": "konstanta",
@@ -386,6 +396,10 @@
     "STATUS_SELESAI": {
       "jenis": "konstanta",
       "nilai": "'selesai'"
+    },
+    "STATUS_TINDAK_LANJUT": {
+      "jenis": "konstanta",
+      "nilai": "'tindak_lanjut'"
     },
     "StatusBerubah": {
       "field": [
@@ -417,6 +431,10 @@
     "ambil_untuk_penonton": {
       "jenis": "fungsi",
       "tanda_tangan": "(nomor: 'str', penonton: 'Pengguna | None') -> 'Laporan'"
+    },
+    "atur_estimasi": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(nomor: 'str', tanggal: 'str', pengguna_id: 'int', catatan: 'str' = '') -> 'Laporan'"
     },
     "boleh_dilihat": {
       "jenis": "fungsi",

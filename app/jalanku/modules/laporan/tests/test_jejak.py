@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.core import koneksi
 from jalanku.modules import laporan as L
 from jalanku.modules.laporan.layanan import _hash_entri
@@ -38,7 +38,7 @@ def _buat(keputusan: str = "terverifikasi", pelapor_id: int | None = 1) -> L.Lap
 def _selesai() -> L.Laporan:
     lap = _buat()
     L.ubah_status(lap.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50, catatan="Mulai | tambal")
-    return L.ubah_status(lap.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    return selesaikan(lap.nomor, petugas_id=50)
 
 
 def _baris(laporan_id: int) -> list[dict]:
@@ -65,9 +65,9 @@ def _sql(perintah: str, *param) -> None:
 def test_setiap_entri_punya_hash_sha256():
     lap = _selesai()
     hashes = [b["hash"] for b in _baris(lap.id)]
-    assert len(hashes) == 3
+    assert len(hashes) == 4  # belum, sedang, tindak lanjut, selesai (CR #120)
     assert all(isinstance(h, str) and len(h) == 64 and int(h, 16) >= 0 for h in hashes)
-    assert len(set(hashes)) == 3
+    assert len(set(hashes)) == 4
 
 
 def test_entri_pertama_memakai_string_kosong_lalu_berantai():
@@ -112,7 +112,12 @@ def test_jejak_utuh_untuk_riwayat_normal(klien):
     j = r.json()
     assert j["nomor"] == lap.nomor
     assert j["utuh"] is True
-    assert [e["ke_status"] for e in j["entri"]] == [L.STATUS_BELUM, L.STATUS_SEDANG, L.STATUS_SELESAI]
+    assert [e["ke_status"] for e in j["entri"]] == [
+        L.STATUS_BELUM,
+        L.STATUS_SEDANG,
+        L.STATUS_TINDAK_LANJUT,
+        L.STATUS_SELESAI,
+    ]
     assert [e["hash"] for e in j["entri"]] == [b["hash"] for b in _baris(lap.id)]
     assert set(j["entri"][0]) == {"ke_status", "pelaku", "waktu", "hash"}  # tanpa pengguna_id / catatan
 

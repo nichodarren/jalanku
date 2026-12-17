@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Pemilik** | M6 (lihat CODEOWNERS) |
-| **Tanggung jawab** | Dashboard petugas per wilayah instansi, ubah status ke Sedang Dikerjakan / Selesai (foto wajib), urutan prioritas. |
+| **Tanggung jawab** | Dashboard petugas per wilayah instansi, ubah status ke Sedang Dikerjakan / Tindak lanjut (foto wajib), estimasi selesai, urutan prioritas. |
 | **Requirement** | FR-TGN-01..03, BR-05, BR-08, NFR-SEC-01 |
 | **Story** | US-18 (5), US-19 (5), US-20 (3) |
 | **Boleh bergantung pada** | core, akun, laporan, wilayah, ai |
@@ -18,6 +18,10 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 ## Status stub (baseline 19 Nov 2026)
 
 `GET /api/petugas/laporan` (termasuk `urut=prioritas`) dan `POST /api/petugas/laporan/{nomor}/status` sudah bekerja (wilayah dicek di server, foto wajib saat Selesai, foto Selesai diperiksa AI dan hasilnya ada di `verifikasi_foto`). Frontend `#/petugas`: ringkasan, filter status, pilihan urutan Terbaru/Prioritas dengan rumus bobot, peta titik wilayah, kartu laporan dengan skor prioritas, tombol Mulai dikerjakan, dan form Selesai + foto. Cari `TODO(` di folder ini.
+
+## Tindak lanjut dan estimasi (CR #120, Des 2026)
+
+Petugas tidak lagi menandai laporan Selesai sendiri. Aksi "Kirim tindak lanjut" (`POST /api/petugas/laporan/{nomor}/status` dengan `ke=tindak_lanjut`, foto wajib bila `wajib_foto_selesai`, komentar petugas opsional ≤ 200) memindahkan laporan ke `tindak_lanjut`; Admin yang memvalidasi (modul `moderasi`). Pemeriksaan AI foto perbaikan (US-31) kini berjalan di tahap ini. `POST /api/petugas/laporan/{nomor}/estimasi` (Form `tanggal` YYYY-MM-DD, hari ini s.d. +365 hari WIB, `catatan` opsional) mencatat estimasi selesai lewat `laporan.atur_estimasi`, hanya untuk laporan Belum/Sedang di wilayah petugas. Bagian di bawah yang menyebut "Selesai" oleh petugas adalah riwayat sebelum CR #120.
 
 ## Pekerjaan
 

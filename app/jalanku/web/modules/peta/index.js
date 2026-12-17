@@ -242,7 +242,7 @@ function halamanPeta(mode) {
         total: data.length,
         rusak: n((l) => l.status !== "selesai" && l.tingkat === "rusak"),
         kurang: n((l) => l.status !== "selesai" && l.tingkat !== "rusak"),
-        sedang: n((l) => l.status === "sedang_dikerjakan"),
+        sedang: n((l) => l.status === "sedang_dikerjakan" || l.status === "tindak_lanjut"),
       };
     }
 

@@ -7,12 +7,19 @@ from dataclasses import dataclass, field
 STATUS_MENUNGGU = "menunggu_verifikasi"
 STATUS_BELUM = "belum_dikerjakan"
 STATUS_SEDANG = "sedang_dikerjakan"
+STATUS_TINDAK_LANJUT = (
+    "tindak_lanjut"  # CR #120: petugas mengirim bukti, menunggu validasi Admin (JakLapor: Tindak Lanjut)
+)
 STATUS_SELESAI = "selesai"
 STATUS_DITOLAK = "ditolak"
 STATUS_DIGABUNG = "digabung"
 
-STATUS_AKTIF = (STATUS_MENUNGGU, STATUS_BELUM, STATUS_SEDANG)  # dipakai BR-02 (duplikat)
-STATUS_PUBLIK = (STATUS_BELUM, STATUS_SEDANG, STATUS_SELESAI, STATUS_DIGABUNG)  # BR-06
+STATUS_AKTIF = (STATUS_MENUNGGU, STATUS_BELUM, STATUS_SEDANG, STATUS_TINDAK_LANJUT)  # dipakai BR-02 (duplikat)
+STATUS_PUBLIK = (STATUS_BELUM, STATUS_SEDANG, STATUS_TINDAK_LANJUT, STATUS_SELESAI, STATUS_DIGABUNG)  # BR-06
+
+#: Awalan catatan riwayat untuk estimasi penyelesaian dari petugas (JakLapor: status Estimasi). Format: "Estimasi
+#: selesai: YYYY-MM-DD", diikuti catatan petugas bila ada. Status laporan tidak berubah.
+AWALAN_ESTIMASI = "Estimasi selesai: "
 
 TINGKAT_KURANG_BAIK = "kurang_baik"
 TINGKAT_RUSAK = "rusak"
@@ -51,6 +58,13 @@ class Laporan:
     diverifikasi_pada: str | None
     mulai_dikerjakan_pada: str | None
     selesai_pada: str | None
+    # CR #120 (replikasi JakLapor)
+    tindak_lanjut_pada: str | None = None
+    estimasi_selesai: str | None = None  # YYYY-MM-DD
+    alamat: str | None = None
+    detail_alamat: str = ""
+    visibilitas: str = "publik"  # "publik" | "privat"
+    pernyataan_pada: str | None = None
 
 
 @dataclass(frozen=True)

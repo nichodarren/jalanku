@@ -94,8 +94,15 @@ export function keadaanKosong({ ikon: namaIkon = "inbox", ilustrasi: namaIlustra
 // --- Pengganti paragraf penjelasan: pelacak status & info yang muncul hanya saat diminta ---------------
 
 /** Langkah laporan, sama di Beranda, detail, dan Laporan Saya. */
-const LANGKAH = ["Dikirim", "Diperiksa", "Diteruskan", "Dikerjakan", "Selesai"];
-const INDEKS_STATUS = { menunggu_verifikasi: 1, belum_dikerjakan: 2, sedang_dikerjakan: 3, selesai: 4 };
+// Tahap mengikuti JakLapor (CR #120): Tindak lanjut = bukti petugas menunggu validasi Admin sebelum Selesai.
+const LANGKAH = ["Dikirim", "Diperiksa", "Diteruskan", "Proses", "Tindak lanjut", "Selesai"]; // "Proses" = istilah JAKI
+const INDEKS_STATUS = {
+  menunggu_verifikasi: 1,
+  belum_dikerjakan: 2,
+  sedang_dikerjakan: 3,
+  tindak_lanjut: 4,
+  selesai: 5,
+};
 
 /**
  * Pelacak status: lima langkah sebagai jalur bermarka. Langkah kini bertanda aria-current="step"; langkah yang

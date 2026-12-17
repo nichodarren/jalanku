@@ -26,6 +26,12 @@ Sudah aktif: antrean, verifikasi, tolak, gabung (US-12), banding (US-13), paket 
 - [x] US-14: paket penerusan tanpa identitas (test eksplisit: email & nama pelapor tidak muncul)
 - [x] US-21: koreksi → `laporan.ubah_tingkat` + baris `moderasi_koreksi`
 
+## Validasi tindak lanjut (CR #120, Des 2026)
+
+- `GET /api/admin/tindak-lanjut`: laporan berstatus `tindak_lanjut`, terlama dulu, dengan foto sebelum/sesudah (+ hasil AI), komentar petugas, nama instansi, dan `perlu_ditinjau`.
+- `POST /api/admin/laporan/{nomor}/validasi` `{keputusan: "terima" | "kembalikan", alasan}`: terima → `selesai`; kembalikan → `sedang_dikerjakan` dengan alasan ≥ 5 karakter. Laporan yang bukan `tindak_lanjut` → 409.
+- Frontend `#/admin`: segmen "Verifikasi | Tindak lanjut" (`web/modules/moderasi/validasi.js`).
+
 ## Cara kerja di modul ini
 
 ```bash

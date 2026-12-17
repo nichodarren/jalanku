@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import TITIK, foto_bytes
+from conftest import TITIK, foto_bytes, selesaikan
 from jalanku.core import Konflik, koneksi
 from jalanku.core.waktu import atur_waktu
 from jalanku.modules import laporan as L
@@ -136,7 +136,7 @@ def test_gabung_gagal_tidak_mengubah_dukungan():
     a, b = _buat(PELAPOR_A), _buat(PELAPOR_B)
     L.tambah_dukungan(b.id, WARGA_2)
     L.ubah_status(a.nomor, L.STATUS_SEDANG, L.PELAKU_PETUGAS, pengguna_id=50)
-    L.ubah_status(a.nomor, L.STATUS_SELESAI, L.PELAKU_PETUGAS, pengguna_id=50, foto_sesudah=foto_bytes())
+    selesaikan(a.nomor, petugas_id=50)
     with pytest.raises(Konflik):
         _gabung(b, a)  # induk sudah selesai
     assert L.pendukung(b.id) == [WARGA_2]

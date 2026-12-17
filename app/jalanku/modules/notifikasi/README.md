@@ -24,6 +24,8 @@ US-25 selesai (21 Nov 2026):
 - **Privasi:** `AkunDihapus` → kabar & pengaturan pengguna itu dihapus.
 - **Frontend:** `#/kabar` (daftar, penanda belum dibaca, klik = buka detail + tandai dibaca, sakelar notifikasi).
 
+Tambahan CR #120: kabar saat laporan masuk `tindak_lanjut` ("sedang memvalidasinya"), saat tindak lanjut dikembalikan ke petugas, dan saat laporan Selesai dibuka ulang.
+
 ## Pekerjaan
 
 - [x] US-25: buat kabar untuk pelapor + `laporan.pendukung()` yang pengaturannya aktif; endpoint daftar, dibaca, pengaturan

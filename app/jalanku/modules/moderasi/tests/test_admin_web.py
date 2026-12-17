@@ -20,20 +20,22 @@ def _baca(nama: str) -> str:
     return (FOLDER / nama).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("nama", ["index.js", "moderasi.css"])
+@pytest.mark.parametrize("nama", ["index.js", "validasi.js", "moderasi.css"])
 def test_aset_tersaji(klien, nama):
     r = klien.get(f"/modules/moderasi/{nama}")
     assert r.status_code == 200
     assert r.text == _baca(nama)
 
 
-def test_js_tanpa_innerhtml_style_inline_dan_impor_modul_lain():
-    kode = _baca("index.js")
+@pytest.mark.parametrize("nama", ["index.js", "validasi.js"])
+def test_js_tanpa_innerhtml_style_inline_dan_impor_modul_lain(nama):
+    kode = _baca(nama)
     for terlarang in ("innerHTML", "outerHTML", "insertAdjacentHTML", 'setAttribute("style"'):
         assert terlarang not in kode
     assert not re.search(r"""["'{,\s]style["']?\s*[:=]""", kode)
     impor = re.findall(r'from\s+"([^"]+)"', kode)
-    assert impor and all(i.startswith("/shared/") for i in impor), impor
+    # Hanya /shared/ atau berkas di folder modul ini sendiri ("./x.js"); modul lain lewat API, bukan impor.
+    assert impor and all(i.startswith("/shared/") or (i.startswith("./") and "/" not in i[2:]) for i in impor), impor
 
 
 def test_jalur_rute_tetap_dan_hanya_admin():

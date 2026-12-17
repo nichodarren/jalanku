@@ -35,6 +35,21 @@ def foto_bytes(w: int = 800, h: int = 600, fmt: str = "JPEG", exif: bytes | None
     return buf.getvalue()
 
 
+def selesaikan(nomor: str, *, petugas_id: int = 50, admin_id: int = 9, foto: bytes | None = None, catatan: str = ""):
+    """Bawa laporan ke Selesai lewat jalur sah CR #120: tindak lanjut petugas (foto wajib) lalu validasi Admin."""
+    from jalanku.modules import laporan as L
+
+    L.ubah_status(
+        nomor,
+        L.STATUS_TINDAK_LANJUT,
+        L.PELAKU_PETUGAS,
+        pengguna_id=petugas_id,
+        catatan=catatan,
+        foto_sesudah=foto if foto is not None else foto_bytes(),
+    )
+    return L.ubah_status(nomor, L.STATUS_SELESAI, L.PELAKU_ADMIN, pengguna_id=admin_id)
+
+
 @pytest.fixture(autouse=True)
 def lingkungan(tmp_path, monkeypatch):
     monkeypatch.setenv("JALANKU_MODE", "test")

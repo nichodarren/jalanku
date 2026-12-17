@@ -4,7 +4,9 @@
 // agar nyaman di 360 px, skor prioritas dan bobot BR-05 terlihat, warna lewat kelas CSS (CSP style-src 'self'),
 // dan hanya impor dari /shared/.
 // Desain ulang 15 Des 2026: petak status yang sekaligus filter (pola daftar pintar Pengingat iOS), segmen urutan,
-// peta dengan penanda yang bisa difokus keyboard, dan form "Tandai selesai" di lembar bawah.
+// peta dengan penanda yang bisa difokus keyboard, dan form "Kirim tindak lanjut" di lembar bawah.
+// CR #120 (replikasi JakLapor): petugas mengirim Tindak Lanjut (foto + komentar) yang divalidasi Admin, bukan menandai
+// Selesai sendiri; petugas juga bisa menetapkan Estimasi tanggal selesai.
 
 import { api } from "/shared/api.js";
 import { LABEL_STATUS, TAMPILAN_STATUS } from "/shared/konstanta.js";
@@ -32,6 +34,7 @@ const FILTER_STATUS = [
   ["", "Semua", "list"],
   ["belum_dikerjakan", "Belum dikerjakan", "clock"],
   ["sedang_dikerjakan", "Sedang dikerjakan", "wrench"],
+  ["tindak_lanjut", "Tindak lanjut", "send"],
   ["selesai", "Selesai", "circle-check"],
 ];
 const PILIHAN_URUT = [
@@ -46,6 +49,7 @@ const TEKS_BOBOT =
 function nadaTitik(lap) {
   if (lap.status === "selesai") return ["selesai", "check"];
   if (lap.status === "sedang_dikerjakan") return ["dikerjakan", "wrench"];
+  if (lap.status === "tindak_lanjut") return ["dikerjakan", "send"];
   return lap.tingkat === "rusak" ? ["rusak", "seru"] : ["kurang-baik", "minus"];
 }
 
@@ -53,7 +57,7 @@ function nadaTitik(lap) {
 function teksVerifikasi(verifikasi) {
   if (!verifikasi) return "";
   return verifikasi.perlu_ditinjau
-    ? "AI JalanKu belum bisa memastikan jalan sudah baik, jadi foto akan ditinjau Admin."
+    ? "AI JalanKu belum bisa memastikan jalan sudah baik; Admin akan memeriksanya lebih teliti."
     : "AI JalanKu: jalan tampak sudah baik.";
 }
 
@@ -65,34 +69,83 @@ async function kirimStatus(nomor, ke, { catatan: isiCatatan = "", foto = null } 
   return api.post(`/api/petugas/laporan/${encodeURIComponent(nomor)}/status`, fd);
 }
 
-/** Lembar "Tandai selesai": foto setelah perbaikan (wajib, BR-03) + catatan opsional. */
-function bukaFormSelesai(lap, setelahBerhasil) {
+/** Lembar "Kirim tindak lanjut": foto setelah perbaikan (wajib, BR-08) + komentar petugas opsional. */
+function bukaFormTindakLanjut(lap, setelahBerhasil) {
   const id = `foto-${lap.nomor}`;
   const pesan = el("div", { role: "alert" });
   const inputFoto = el("input", { id, type: "file", name: "foto", accept: "image/*", capture: "environment" });
   const inputCatatan = el("textarea", { id: `catatan-${lap.nomor}`, name: "catatan", rows: "2", maxlength: "200" });
-  const tombol = el("button", { type: "submit", class: "utama besar penuh" }, ikon("circle-check"), "Kirim, tandai selesai");
+  const tombol = el("button", { type: "submit", class: "utama besar penuh" }, ikon("send"), "Kirim tindak lanjut");
   const form = el(
     "form",
     { class: "tumpuk" },
     el("p", { class: "redup" }, `${lap.nomor} · ${teksLokasi(lap)}`),
     el("div", { class: "isian" }, el("label", { for: id }, "Foto setelah perbaikan"), inputFoto, el("p", { class: "bantuan" }, "Foto ini tampil publik sebagai bukti perbaikan.")),
-    el("div", { class: "isian" }, el("label", { for: `catatan-${lap.nomor}` }, "Catatan (opsional, maks. 200 karakter)"), inputCatatan),
+    el("div", { class: "isian" }, el("label", { for: `catatan-${lap.nomor}` }, "Komentar petugas (opsional, maks. 200 karakter)"), inputCatatan),
     pesan,
     tombol,
   );
-  const lembar = bukaLembar({ judul: "Tandai selesai", isi: [form] });
+  const lembar = bukaLembar({ judul: "Kirim tindak lanjut", isi: [form] });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     kosongkan(pesan);
     const pulihkan = tandaiSibuk(tombol, "Mengirim…");
     try {
-      const hasil = await kirimStatus(lap.nomor, "selesai", { catatan: inputCatatan.value, foto: inputFoto.files[0] || null });
+      const hasil = await kirimStatus(lap.nomor, "tindak_lanjut", { catatan: inputCatatan.value, foto: inputFoto.files[0] || null });
       lembar.tutup();
       const verifikasi = hasil?.verifikasi_foto;
-      umumkan(`${lap.nomor} ditandai selesai dan pindah ke peta riwayat. ${teksVerifikasi(verifikasi)}`.trim(), {
+      umumkan(`Tindak lanjut ${lap.nomor} terkirim dan menunggu validasi Admin. ${teksVerifikasi(verifikasi)}`.trim(), {
         nada: verifikasi?.perlu_ditinjau ? "info" : "sukses",
       });
+      setelahBerhasil();
+    } catch (galat) {
+      pulihkan();
+      pesan.append(catatan("galat", el("p", {}, galat.message)));
+    }
+  });
+}
+
+/** Tanggal WIB hari ini ditambah ``hari`` dalam format YYYY-MM-DD (untuk batas input tanggal). */
+function tanggalWib(hari = 0) {
+  return new Date(Date.now() + (7 * 60 + hari * 24 * 60) * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** Lembar "Estimasi": tanggal target selesai (JakLapor: status Estimasi) + catatan opsional. */
+function bukaFormEstimasi(lap, setelahBerhasil) {
+  const id = `estimasi-${lap.nomor}`;
+  const pesan = el("div", { role: "alert" });
+  const inputTanggal = el("input", {
+    id,
+    type: "date",
+    name: "tanggal",
+    required: true,
+    min: tanggalWib(0),
+    max: tanggalWib(365),
+    value: lap.estimasi_selesai || tanggalWib(7),
+  });
+  const inputCatatan = el("textarea", { id: `${id}-catatan`, name: "catatan", rows: "2", maxlength: "200" });
+  const tombol = el("button", { type: "submit", class: "utama besar penuh" }, ikon("calendar"), "Simpan estimasi");
+  const form = el(
+    "form",
+    { class: "tumpuk" },
+    el("p", { class: "redup" }, `${lap.nomor} · ${teksLokasi(lap)}`),
+    el("div", { class: "isian" }, el("label", { for: id }, "Perkiraan selesai"), inputTanggal),
+    el("div", { class: "isian" }, el("label", { for: `${id}-catatan` }, "Catatan (opsional)"), inputCatatan),
+    pesan,
+    tombol,
+  );
+  const lembar = bukaLembar({ judul: "Estimasi selesai", isi: [form] });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    kosongkan(pesan);
+    const pulihkan = tandaiSibuk(tombol, "Menyimpan…");
+    try {
+      const fd = new FormData();
+      fd.append("tanggal", inputTanggal.value);
+      fd.append("catatan", inputCatatan.value);
+      await api.post(`/api/petugas/laporan/${encodeURIComponent(lap.nomor)}/estimasi`, fd);
+      lembar.tutup();
+      umumkan(`Estimasi ${lap.nomor}: selesai ${formatTanggal(inputTanggal.value)}.`, { nada: "sukses" });
       setelahBerhasil();
     } catch (galat) {
       pulihkan();
@@ -121,6 +174,9 @@ function kartuLaporan(lap, muatUlang) {
       { class: "redup" },
       `${lap.jumlah_dukungan ? `${angka(lap.jumlah_dukungan)} warga mendukung · ` : ""}${formatTanggal(lap.diverifikasi_pada)}`,
     ),
+    lap.estimasi_selesai && lap.status !== "selesai"
+      ? el("p", { class: "kartu-petugas-estimasi" }, ikon("calendar", { kelas: "kecil" }), `Estimasi selesai ${formatTanggal(lap.estimasi_selesai)}`)
+      : null,
     aksi,
   );
 
@@ -148,8 +204,14 @@ function kartuLaporan(lap, muatUlang) {
       ),
     );
   }
-  if (lap.status !== "selesai") {
-    aksi.append(el("button", { type: "button", class: "lembut", onclick: () => bukaFormSelesai(lap, muatUlang) }, ikon("camera"), "Tandai selesai"));
+  if (lap.status === "belum_dikerjakan" || lap.status === "sedang_dikerjakan") {
+    aksi.append(
+      el("button", { type: "button", class: "lembut", onclick: () => bukaFormTindakLanjut(lap, muatUlang) }, ikon("send"), "Kirim tindak lanjut"),
+      el("button", { type: "button", class: "polos", onclick: () => bukaFormEstimasi(lap, muatUlang) }, ikon("calendar"), "Estimasi"),
+    );
+  }
+  if (lap.status === "tindak_lanjut") {
+    aksi.append(el("p", { class: "redup" }, ikon("hourglass", { kelas: "kecil" }), " Menunggu validasi Admin"));
   }
   return kartu;
 }

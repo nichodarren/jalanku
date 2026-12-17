@@ -56,3 +56,21 @@ class PaketKeluaran(BaseModel):
     kanal_nama: str
     kanal_url: str
     teks: str = Field(description="Ringkasan siap salin, TANPA identitas pelapor (NFR-PRI-01)")
+
+
+class ItemTindakLanjutKeluaran(BaseModel):
+    nomor: str
+    kota: str | None
+    kecamatan: str | None
+    tingkat: str | None
+    instansi_nama: str
+    tindak_lanjut_pada: str | None
+    catatan_petugas: str
+    foto_sebelum: list[FotoAntrean]
+    foto_sesudah: list[FotoAntrean]
+    perlu_ditinjau: bool = Field(description="US-31: AI ragu atas foto sesudah; periksa lebih teliti")
+
+
+class ValidasiMasukan(BaseModel):
+    keputusan: str = Field(description="terima | kembalikan")
+    alasan: str = Field(default="", max_length=200, description="wajib (min. 5) bila kembalikan")
