@@ -3,12 +3,15 @@
 // Pola pin tetap di tengah (seperti aplikasi transportasi daring yang akrab bagi warga Jakarta): peta
 // digeser di bawah pin; ketuk peta memindahkan titik itu ke tengah (alternatif satu ketukan untuk seretan,
 // WCAG 2.5.7); keyboard menggeser peta dengan tombol panah. Lokasi selalu ditulis ulang sebagai teks.
+// CR #120 R3 (replikasi JakLapor): sakelar "Sama dengan lokasi foto" / "Atur lokasi sendiri", alamat jalan dari
+// server (Nominatim/OSM), dan detail alamat/patokan maks. 100 karakter.
 
 import { api } from "/shared/api.js";
 import { buatPeta, kurangiGerak } from "/shared/peta-dasar.js";
 import { catatan, el, ikon, kosongkan, lencanaStatus, lencanaTingkat } from "/shared/ui.js";
 
 const ZOOM_TITIK = 18;
+export const MAKS_DETAIL_ALAMAT = 100;
 
 /**
  * `keadaan` = { foto, pin, lokasi, abaikanDuplikat, pinDipastikan }, dipakai bersama halaman induk.
@@ -26,6 +29,38 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
   const hasil = el("div", { class: "tumpuk", "aria-live": "polite" });
   const alasan = el("p", { class: "redup pl-alasan", id: "pl-alasan-lokasi" });
   const tombolLanjut = el("button", { type: "button", class: "utama besar penuh", "aria-describedby": "pl-alasan-lokasi" }, "Lanjut");
+
+  // Sakelar sumber lokasi seperti JakLapor. Radio asli di dalam .segmen (gaya label:has(input:checked)).
+  const radioFoto = el("input", { type: "radio", name: "pl-mode-lokasi", value: "foto" });
+  const radioSendiri = el("input", { type: "radio", name: "pl-mode-lokasi", value: "sendiri" });
+  const catatanTanpaGps = el("p", { class: "bantuan", hidden: true }, "Foto tidak menyimpan lokasi. Atur lokasinya di peta.");
+  const sakelar = el(
+    "div",
+    { class: "segmen pl-mode-lokasi", role: "radiogroup", "aria-label": "Sumber lokasi" },
+    el("label", {}, radioFoto, "Sama dengan lokasi foto"),
+    el("label", {}, radioSendiri, "Atur lokasi sendiri"),
+  );
+
+  const detailAlamat = el("input", {
+    id: "pl-detail-alamat",
+    type: "text",
+    maxlength: MAKS_DETAIL_ALAMAT,
+    autocomplete: "off",
+    placeholder: "Contoh: depan halte, lajur kiri",
+    "aria-describedby": "pl-detail-hitung",
+  });
+  const hitungDetail = el("p", { class: "bantuan pl-hitung", id: "pl-detail-hitung" }, `0/${MAKS_DETAIL_ALAMAT} karakter`);
+  detailAlamat.addEventListener("input", () => {
+    keadaan.detailAlamat = detailAlamat.value;
+    hitungDetail.textContent = `${detailAlamat.value.length}/${MAKS_DETAIL_ALAMAT} karakter`;
+  });
+  const isianDetail = el(
+    "div",
+    { class: "isian", hidden: true },
+    el("label", { for: "pl-detail-alamat" }, "Detail alamat atau patokan ", el("span", { class: "redup" }, "(opsional)")),
+    detailAlamat,
+    hitungDetail,
+  );
   let peta = null;
   let lingkaran = null;
   let jeda = null;
@@ -60,8 +95,31 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     lanjut();
   });
 
+  function aturMode(mode) {
+    keadaan.modeLokasi = mode;
+    radioFoto.checked = mode === "foto";
+    radioSendiri.checked = mode === "sendiri";
+  }
+
+  function lokasiFoto() {
+    return keadaan.foto.find((f) => f.gps)?.gps ?? null;
+  }
+
+  radioFoto.addEventListener("change", () => {
+    const gps = lokasiFoto();
+    if (!gps) return;
+    aturMode("foto");
+    aturPandang(gps.lat, gps.lon, "exif");
+  });
+  radioSendiri.addEventListener("change", () => {
+    aturMode("sendiri");
+    if (!keadaan.pin) pakaiGps();
+    else sumber.textContent = "Geser peta sampai pin tepat di titik kerusakan.";
+  });
+
   function taruhPin(lat, lon, asal, akurasi = null) {
     if (ditutup) return;
+    if (asal === "manual") aturMode("sendiri");
     nomorGps++;
     keadaan.pin = { lat, lon, sumber: asal, akurasi };
     keadaan.pinDipastikan = false;
@@ -91,6 +149,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     keadaan.lokasi = null;
     const ke = ++nomorPeriksa;
     perbaruiTombol();
+    isianDetail.hidden = true;
     kosongkan(hasil);
     hasil.append(el("p", { class: "pl-memeriksa" }, el("span", { class: "pemutar", "aria-hidden": "true" }), "Mengecek wilayah…"));
     jeda = setTimeout(async () => {
@@ -145,6 +204,7 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
   function gambarHasil() {
     const l = keadaan.lokasi;
     kosongkan(hasil);
+    isianDetail.hidden = !l.di_dalam;
     if (!l.di_dalam) {
       hasil.append(
         catatan(
@@ -173,9 +233,15 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
           "div",
           { class: "baris" },
           el("span", { class: "petak-ikon" }, ikon("map-pin")),
-          el("span", { class: "baris-isi" }, el("span", { class: "baris-judul" }, `Kec. ${l.kecamatan}, ${l.kota}`), el("span", { class: "baris-ket" }, `Diteruskan ke ${l.instansi.nama_pendek}`)),
+          el(
+            "span",
+            { class: "baris-isi" },
+            el("span", { class: "baris-judul" }, l.alamat || `Kec. ${l.kecamatan}, ${l.kota}`),
+            el("span", { class: "baris-ket" }, `${l.alamat ? `Kec. ${l.kecamatan}, ${l.kota} · ` : ""}Diteruskan ke ${l.instansi.nama_pendek}`),
+          ),
         ),
       ),
+      l.alamat ? el("p", { class: "bantuan pl-atribusi" }, "Alamat dari © kontributor OpenStreetMap") : null,
     );
     if (l.perlu_konfirmasi_pin) {
       const centang = el("input", { id: "pl-pasti", type: "checkbox", checked: keadaan.pinDipastikan });
@@ -278,14 +344,22 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     if (ditutup) return;
     if (!peta) siapkanPeta();
     peta.invalidateSize();
-    const dariFoto = keadaan.foto.find((f) => f.gps)?.gps;
+    const dariFoto = lokasiFoto();
+    radioFoto.disabled = !dariFoto;
+    catatanTanpaGps.hidden = Boolean(dariFoto);
     const pinKini = keadaan.pin;
-    if (pinKini?.sumber === "manual") return; // pilihan pengguna selalu menang
+    // Pilihan pengguna selalu menang: pin yang digeser, atau "Atur lokasi sendiri" yang dipilih.
+    if (pinKini && (pinKini.sumber === "manual" || keadaan.modeLokasi === "sendiri")) {
+      aturMode("sendiri");
+      return;
+    }
     if (dariFoto) {
+      aturMode("foto");
       if (pinKini?.sumber === "exif" && pinKini.lat === dariFoto.lat && pinKini.lon === dariFoto.lon) return;
       aturPandang(dariFoto.lat, dariFoto.lon, "exif");
       return;
     }
+    aturMode("sendiri");
     if (pinKini?.sumber === "gps") return;
     if (pinKini) hapusPin(); // foto sumber koordinat sudah dihapus
     pakaiGps();
@@ -295,9 +369,12 @@ export function langkahLokasi(keadaan, { kembali, lanjut, sudahDukung }) {
     "section",
     { class: "alur-langkah", hidden: true, "aria-labelledby": "pl-judul-lokasi" },
     el("h2", { id: "pl-judul-lokasi", tabindex: "-1" }, "Di mana lokasinya?"),
+    sakelar,
+    catatanTanpaGps,
     el("div", { class: "pl-peta" }, kanvas, pin, tombolGps),
     sumber,
     hasil,
+    isianDetail,
     el(
       "div",
       { class: "alur-aksi" },

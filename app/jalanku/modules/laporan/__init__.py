@@ -5,6 +5,8 @@ Mengubah nama/tanda tangan di sini memengaruhi banyak orang → wajib change req
 """
 
 from .layanan import (
+    MAKS_DETAIL_ALAMAT,
+    MAKS_KETERANGAN,
     ambil_laporan,
     ambil_untuk_penonton,
     atur_estimasi,
@@ -18,6 +20,7 @@ from .layanan import (
     pasang,
     pendukung,
     tambah_dukungan,
+    terbuka_untuk_umum,
     timeline,
     ubah_status,
     ubah_tingkat,
@@ -42,6 +45,8 @@ from .tipe import (
     TINGKAT_KURANG_BAIK,
     TINGKAT_RUSAK,
     URUTAN_TINGKAT,
+    VISIBILITAS_PRIVAT,
+    VISIBILITAS_PUBLIK,
     EntriTimeline,
     Foto,
     Laporan,
@@ -52,6 +57,8 @@ from .tipe import (
 
 __all__ = [
     "AWALAN_ESTIMASI",
+    "MAKS_DETAIL_ALAMAT",
+    "MAKS_KETERANGAN",
     "PELAKU_ADMIN",
     "PELAKU_AI",
     "PELAKU_PELAPOR",
@@ -69,6 +76,8 @@ __all__ = [
     "TINGKAT_KURANG_BAIK",
     "TINGKAT_RUSAK",
     "URUTAN_TINGKAT",
+    "VISIBILITAS_PRIVAT",
+    "VISIBILITAS_PUBLIK",
     "EntriTimeline",
     "Foto",
     "Laporan",
@@ -89,6 +98,7 @@ __all__ = [
     "pendukung",
     "router",
     "tambah_dukungan",
+    "terbuka_untuk_umum",
     "timeline",
     "ubah_status",
     "ubah_tingkat",

@@ -39,6 +39,7 @@ class Pengaturan:
     smtp_user: str
     smtp_password: str
     email_pengirim: str
+    alamat_aktif: bool = False  # CR #120 R3: alamat jalan dari Nominatim (OSM)
 
     @property
     def produksi(self) -> bool:
@@ -71,6 +72,8 @@ def pengaturan() -> Pengaturan:
         smtp_user=os.environ.get("JALANKU_SMTP_USER", ""),
         smtp_password=os.environ.get("JALANKU_SMTP_PASSWORD", ""),
         email_pengirim=os.environ.get("JALANKU_EMAIL_PENGIRIM", "JalanKu <noreply@localhost>"),
+        # Bawaan mati di mode test supaya test tidak pernah mengakses jaringan.
+        alamat_aktif=_bool("JALANKU_ALAMAT_AKTIF", mode != "test"),
     )
 
 

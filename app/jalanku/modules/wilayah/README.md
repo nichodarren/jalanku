@@ -67,6 +67,10 @@ bila semuanya sama, jawabannya 200 dengan data lama dan `wilayah_instansi.diubah
 aplikasi id Admin beserta nama dan tautan lama dan baru, karena kanal ini dipakai di paket penerusan ke instansi.
 Hasilnya langsung tampak di `GET /api/instansi`. Test: `tests/test_instansi.py`, `tests/test_instansi_web.py`.
 
+## Alamat jalan dari koordinat (CR #120 R3, Des 2026)
+
+`alamat_dari_koordinat(lat, lon, *, tunggu=False) -> str | None` memakai reverse geocoding **Nominatim** (OpenStreetMap) sesuai kebijakan pemakaiannya: User-Agent JalanKu, **maks. 1 permintaan per detik untuk seluruh aplikasi** (kunci global), hasil di-cache di memori per titik ±11 m (4 desimal, maks. 5000 entri). `tunggu=False` (pratinjau saat pin digeser) langsung `None` bila jeda belum lewat; `tunggu=True` (saat laporan dikirim) menunggu sisa jeda. Setiap galat → `None`; alamat hanya pelengkap. Hasil ringkas: jalan (+ nomor), kelurahan, kecamatan, kota; tanpa provinsi, kode pos, negara. Sakelar `JALANKU_ALAMAT_AKTIF` (bawaan aktif, **mati di mode test** supaya test tidak mengakses jaringan). Koordinat laporan dikirim ke OSM Foundation, jadi kebijakan privasi menyebutnya. Test: `tests/test_alamat.py` (pengunduh palsu).
+
 ## Pekerjaan
 
 - [x] TS-04: siapkan batas 42 kecamatan dan verifikasi pemetaan lima kota ke Sudin.

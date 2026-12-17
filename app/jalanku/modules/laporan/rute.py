@@ -10,7 +10,6 @@ from jalanku.modules.akun import Pengguna, pengguna_opsional
 
 from . import layanan
 from .skema import DetailLaporanKeluaran, EntriJejakKeluaran, EntriTimelineKeluaran, FotoKeluaran, JejakKeluaran
-from .tipe import STATUS_PUBLIK
 
 router = APIRouter(tags=["laporan"])
 
@@ -37,6 +36,9 @@ def detail(nomor: str, penonton: Pengguna | None = Depends(pengguna_opsional)):
         selesai_pada=lap.selesai_pada,
         tindak_lanjut_pada=lap.tindak_lanjut_pada,
         estimasi_selesai=lap.estimasi_selesai,
+        alamat=lap.alamat,
+        detail_alamat=lap.detail_alamat,
+        visibilitas=lap.visibilitas,
         foto=[
             FotoKeluaran(
                 id=f.id,
@@ -67,7 +69,8 @@ def foto(foto_id: int, penonton: Pengguna | None = Depends(pengguna_opsional)):
     lap = layanan.laporan_dari_foto(f)
     if not layanan.boleh_dilihat(lap, penonton):
         raise TidakDitemukan("Foto tidak ditemukan.")
-    # Laporan publik tidak pernah kembali privat (BR-03), jadi fotonya aman di-cache bersama.
-    # Foto laporan privat tidak boleh tersimpan di cache browser/proxy mana pun.
-    cache = "public, max-age=86400" if lap.status in STATUS_PUBLIK else "private, no-store"
+    # Laporan publik tidak pernah kembali privat (BR-03; jenis Publik/Privat tidak bisa diubah setelah dikirim),
+    # jadi fotonya aman di-cache bersama. Foto laporan yang tidak terbuka untuk umum tidak boleh tersimpan
+    # di cache browser/proxy mana pun.
+    cache = "public, max-age=86400" if layanan.terbuka_untuk_umum(lap) else "private, no-store"
     return FileResponse(jalur_berkas(f.berkas), media_type="image/jpeg", headers={"Cache-Control": cache})

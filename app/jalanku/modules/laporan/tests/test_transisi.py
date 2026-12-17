@@ -264,11 +264,12 @@ def test_jumlah_foto_1_sampai_3(jumlah, boleh):
             _buat(foto=foto)
 
 
-@pytest.mark.parametrize(("panjang", "boleh"), [(0, True), (280, True), (281, False)])
-def test_keterangan_maksimal_280_karakter(panjang, boleh):
+@pytest.mark.parametrize(("panjang", "boleh"), [(0, True), (2000, True), (2001, False)])
+def test_keterangan_maksimal_2000_karakter(panjang, boleh):
+    """CR #120 R4: setara JakLapor (dulu 280). Minimal 20 karakter diatur di alur warga (modul pelaporan)."""
     teks = "a" * panjang
     if boleh:
         assert _buat(keterangan=teks).keterangan == teks  # disimpan utuh, tidak dipotong
     else:
-        with pytest.raises(TidakValid, match="280"):
+        with pytest.raises(TidakValid, match="2000"):
             _buat(keterangan=teks)

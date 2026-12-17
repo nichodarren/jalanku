@@ -21,6 +21,12 @@ STATUS_PUBLIK = (STATUS_BELUM, STATUS_SEDANG, STATUS_TINDAK_LANJUT, STATUS_SELES
 #: selesai: YYYY-MM-DD", diikuti catatan petugas bila ada. Status laporan tidak berubah.
 AWALAN_ESTIMASI = "Estimasi selesai: "
 
+#: Jenis laporan (CR #120 R5, JakLapor: Publik / Privat). Privat hanya terlihat oleh pelapor, Admin, dan petugas
+#: instansi tujuannya; tidak tampil di peta, umpan, maupun detail publik. Tetap dihitung di statistik agregat.
+VISIBILITAS_PUBLIK = "publik"
+VISIBILITAS_PRIVAT = "privat"
+VISIBILITAS = (VISIBILITAS_PUBLIK, VISIBILITAS_PRIVAT)
+
 TINGKAT_KURANG_BAIK = "kurang_baik"
 TINGKAT_RUSAK = "rusak"
 URUTAN_TINGKAT = {TINGKAT_KURANG_BAIK: 1, TINGKAT_RUSAK: 2}
@@ -104,6 +110,10 @@ class LaporanBaru:
     keterangan: str = ""
     versi_model: str | None = None
     simulasi: bool = False
+    alamat: str | None = None  # CR #120 R3: alamat jalan dari Nominatim (boleh kosong bila layanan tak tersedia)
+    detail_alamat: str = ""  # CR #120 R3: patokan dari pelapor, maks. 100 karakter
+    visibilitas: str = VISIBILITAS_PUBLIK  # CR #120 R5
+    setuju_pernyataan: bool = False  # CR #120 R6: dicatat sebagai waktu persetujuan (pernyataan_pada)
 
 
 @dataclass(frozen=True)

@@ -41,6 +41,10 @@ Laporan aktif yang publik (Belum dikerjakan, Sedang dikerjakan) menampilkan tomb
 
 Replikasi alur JakLapor (JAKI). Status baru `tindak_lanjut` (aktif dan publik). Transisi: petugas `belum_dikerjakan`/`sedang_dikerjakan` → `tindak_lanjut` (syarat foto BR-08 pindah ke sini); Admin `tindak_lanjut` → `selesai` (validasi) atau → `sedang_dikerjakan` (dikembalikan, alasan ≥ 5); pelapor `selesai` → `sedang_dikerjakan` (buka ulang, alasan ≥ 5; UI menyusul bersama penilaian warga). `atur_estimasi(nomor, tanggal, pengguna_id, catatan)` menyimpan `estimasi_selesai` dan menambah entri riwayat dengan `dari_status = ke_status` dan catatan berawalan `AWALAN_ESTIMASI`; detail laporan menampilkannya sebagai "Estimasi selesai …". Migrasi `002_replikasi_jaki.sql` membangun ulang tabel `laporan` dengan penanda `-- fk: off` (lihat `core/db.py`) supaya foto, riwayat, dan dukungan tidak ikut terhapus; kolom untuk PR replikasi berikutnya (alamat, detail alamat, visibilitas, pernyataan) sudah ikut dibuat.
 
+## Jenis laporan Publik/Privat dan isian JakLapor (CR #120 R3–R6, Des 2026)
+
+`LaporanBaru` menerima `alamat`, `detail_alamat` (≤ `MAKS_DETAIL_ALAMAT` = 100), `visibilitas` (`VISIBILITAS_PUBLIK` bawaan / `VISIBILITAS_PRIVAT`), dan `setuju_pernyataan` (disimpan sebagai `pernyataan_pada`). `MAKS_KETERANGAN` = 2000 (dulu 280); minimal 20 karakter diatur alur warga di `pelaporan`. `terbuka_untuk_umum(laporan)` = status publik **dan** jenis Publik: dipakai peta dan header cache foto. `boleh_dilihat` untuk laporan Privat: hanya pelapor, Admin, dan petugas instansi tujuannya. `cari_laporan(visibilitas=...)` untuk daftar publik. INSERT di `buat_laporan` kini mengikuti `_KOLOM` (satu sumber daftar kolom). Detail `GET /api/laporan/{nomor}` memuat `alamat`, `detail_alamat`, `visibilitas`. Test: `tests/test_isian_replikasi.py`.
+
 ## Status (24 Nov 2026)
 
 Semua story modul ini selesai dan sudah di `main`: TS-02 (#4, #5, #6), dukungan saat digabung + CR #23 (#34), US-17 (#35), US-32 (#36). Tidak ada lagi `TODO(` atau endpoint 501 di modul ini.

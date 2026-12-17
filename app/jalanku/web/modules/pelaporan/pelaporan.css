@@ -49,7 +49,8 @@
 /* Tiga ruas seperti marka putus-putus: terisi aksen saat langkahnya tercapai */
 .alur-ruas {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column; /* satu ruas per langkah, berapa pun jumlahnya (CR #120: 4 langkah) */
+  grid-auto-columns: 1fr;
   gap: 5px;
   width: min(100%, 168px);
 }
@@ -471,6 +472,130 @@
 .pl-hitung {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* --- Replikasi JakLapor (CR #120 R2–R6) --- */
+.pl-mode-lokasi {
+  width: 100%;
+}
+
+.pl-mode-lokasi > label {
+  min-width: 0;
+  padding: var(--ruang-1) var(--ruang-2);
+  justify-content: center;
+  text-align: center;
+  white-space: normal; /* dua label panjang di layar 320–360 px: boleh terlipat, jangan meluap */
+  line-height: 1.25;
+}
+
+.pl-mode-lokasi > label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl-atribusi {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.pl-panduan-kartu {
+  display: grid;
+  gap: var(--ruang-2);
+}
+
+.pl-panduan-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-2);
+}
+
+.pl-panduan-kepala .tebal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ruang-2);
+}
+
+.pl-panduan {
+  margin: 0;
+  padding-left: var(--ruang-5);
+  display: grid;
+  gap: var(--ruang-1);
+  color: var(--warna-teks-redup);
+}
+
+.pl-frasa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-2);
+}
+
+.pl-jenis {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--ruang-2);
+  min-width: 0;
+}
+
+.pl-jenis legend {
+  padding: 0;
+  margin-bottom: var(--ruang-2);
+  font-weight: 600;
+}
+
+.pl-jenis-pilihan {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  min-height: var(--sentuh-min);
+  padding: var(--ruang-3) var(--ruang-4);
+  border: 1px solid var(--warna-garis-kontrol);
+  border-radius: var(--radius);
+  background: var(--warna-permukaan);
+  cursor: pointer;
+}
+
+.pl-jenis-pilihan:has(input:checked) {
+  border-color: var(--warna-fokus);
+  box-shadow: inset 0 0 0 1px var(--warna-fokus);
+}
+
+.pl-jenis-pilihan .baris-judul {
+  font-weight: 600;
+}
+
+.pl-jenis-pilihan .baris-ket {
+  font-weight: 400;
+}
+
+.pl-jenis-pilihan input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--warna-aksen);
+}
+
+.pl-pernyataan {
+  display: grid;
+  gap: var(--ruang-2);
+}
+
+.pl-pernyataan-judul {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pl-pernyataan .centang {
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+.pl-pernyataan .centang input {
+  margin-top: 1px;
 }
 
 /* --- Layar akhir (peak-end): adegan berhasil + nomor + pelacak tahap --- */

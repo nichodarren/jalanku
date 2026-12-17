@@ -6,7 +6,7 @@ import io
 
 from PIL import Image
 
-from conftest import TITIK
+from conftest import ISIAN_LAPOR, TITIK
 from jalanku.modules.laporan import LaporanBaru, buat_laporan, ubah_status
 
 MONAS = TITIK["monas"]
@@ -21,7 +21,7 @@ def _jpeg() -> bytes:
 def _lapor(klien, geser: float = 0.0):
     r = klien.post(
         "/api/laporan",
-        data={"lat": str(MONAS[0] + geser), "lon": str(MONAS[1]), "sumber_lokasi": "manual"},
+        data={"lat": str(MONAS[0] + geser), "lon": str(MONAS[1]), "sumber_lokasi": "manual", **ISIAN_LAPOR},
         files=[("foto", ("a.jpg", _jpeg(), "image/jpeg"))],
     )
     assert r.status_code == 201, r.text

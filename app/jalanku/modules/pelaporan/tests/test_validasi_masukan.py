@@ -9,6 +9,7 @@ from jalanku.modules.pelaporan.layanan import (
     MAKS_BYTE_FOTO,
     MAKS_FOTO,
     MAKS_KETERANGAN,
+    MIN_KETERANGAN,
     SUMBER_LOKASI,
     validasi_masukan,
 )
@@ -21,7 +22,14 @@ GIF = b"GIF89a" + bytes(16)
 
 
 def _ok(**ubah):
-    argumen = {"foto": [JPEG], "lat": -6.17, "lon": 106.82, "sumber_lokasi": "manual", "keterangan": ""}
+    argumen = {
+        "foto": [JPEG],
+        "lat": -6.17,
+        "lon": 106.82,
+        "sumber_lokasi": "manual",
+        "keterangan": "Lubang dalam di lajur kiri dekat halte",
+        "setuju_pernyataan": True,
+    }
     argumen.update(ubah)
     validasi_masukan(**argumen)
 
@@ -83,7 +91,20 @@ def test_sumber_lokasi_tak_dikenal_ditolak():
         _ok(sumber_lokasi="tebakan")
 
 
-def test_keterangan_280_lolos_281_ditolak():
+def test_keterangan_2000_lolos_2001_ditolak():
+    assert MAKS_KETERANGAN == 2000
     _ok(keterangan="a" * MAKS_KETERANGAN)
-    with pytest.raises(TidakValid, match="280 karakter"):
+    with pytest.raises(TidakValid, match="2000 karakter"):
         _ok(keterangan="a" * (MAKS_KETERANGAN + 1))
+
+
+def test_keterangan_wajib_minimal_20_karakter():
+    assert MIN_KETERANGAN == 20
+    _ok(keterangan="a" * MIN_KETERANGAN)
+    with pytest.raises(TidakValid, match="minimal 20 karakter"):
+        _ok(keterangan="a" * (MIN_KETERANGAN - 1))
+
+
+def test_pernyataan_wajib():
+    with pytest.raises(TidakValid, match="pernyataan"):
+        _ok(setuju_pernyataan=False)

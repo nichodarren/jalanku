@@ -17,7 +17,7 @@ import pytest
 from PIL import Image
 from PIL.TiffImagePlugin import IFDRational
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 from jalanku.core.config import FOLDER_APP
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
@@ -98,7 +98,7 @@ def test_us04_posisi_pin_terakhir_yang_dikirim(buat_klien):
 
     r = warga.post(
         "/api/laporan",
-        data={"lat": str(lat), "lon": str(lon), "sumber_lokasi": "manual", "keterangan": "SIMULASI"},
+        data={"lat": str(lat), "lon": str(lon), "sumber_lokasi": "manual", **ISIAN_LAPOR},
         files=[("foto", ("simulasi.jpg", foto_bytes(), "image/jpeg"))],
     )
 

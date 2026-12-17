@@ -91,12 +91,35 @@ def test_lapor_sampai_terkirim(buka, foto_simulasi):
     assert "minimal 1 foto" in p.locator(".alur-langkah:not([hidden]) .galat").inner_text()
     _mulai_lapor(h, foto_simulasi)
     p.wait_for_function("() => document.body.innerText.includes('Diteruskan ke')", timeout=15000)
-    assert "Langkah 2 dari 3" in p.locator(".alur-kemajuan-teks").inner_text()
+    assert "Langkah 2 dari 4" in p.locator(".alur-kemajuan-teks").inner_text()
+    assert p.get_by_role("radio", name="Atur lokasi sendiri").is_checked(), "foto tanpa GPS: lokasi diatur sendiri"
+    p.locator("#pl-detail-alamat").fill("Depan halte (SIMULASI)")
     if p.get_by_role("button", name="Bukan, ini kerusakan lain").count():
         p.get_by_role("button", name="Bukan, ini kerusakan lain").click()
     p.locator(".alur-langkah:not([hidden]) .alur-aksi .utama").click()
-    p.locator("#pl-ket").fill("SIMULASI uji sistem")
-    p.get_by_role("button", name="Kirim laporan").click()
+
+    # Langkah 3: deskripsi wajib ≥ 20 karakter (CR #120 R4).
+    assert "Langkah 3 dari 4" in p.locator(".alur-kemajuan-teks").inner_text()
+    p.locator("#pl-ket").fill("Lubang")
+    p.locator(".alur-langkah:not([hidden]) .alur-aksi .utama").click(force=True)  # aria-disabled: tetap bisa difokus
+    assert "Langkah 3 dari 4" in p.locator(".alur-kemajuan-teks").inner_text(), "kurang dari 20 karakter tertahan"
+    p.get_by_role("button", name="Tergenang saat hujan").click()
+    p.locator("#pl-ket").fill("SIMULASI uji sistem: lubang dalam di lajur kiri")
+    p.locator(".alur-langkah:not([hidden]) .alur-aksi .utama").click()
+
+    # Langkah 4: tinjau, jenis laporan bawaan Publik, pernyataan wajib (R5, R6).
+    assert "Langkah 4 dari 4" in p.locator(".alur-kemajuan-teks").inner_text()
+    tinjau = p.locator(".alur-langkah:not([hidden])")
+    assert "Jalan rusak" in tinjau.inner_text() and "Patokan: Depan halte (SIMULASI)" in tinjau.inner_text()
+    assert p.get_by_role("radio", name=re.compile("^Publik")).is_checked()
+    kirim = p.get_by_role("button", name="Kirim laporan")
+    assert kirim.get_attribute("aria-disabled") == "true"
+    kirim.click(force=True)
+    assert "Centang pernyataan" in tinjau.inner_text()
+    assert p.locator(".alur-selesai:not([hidden])").count() == 0
+    p.get_by_label("Laporan yang saya buat benar dan dapat dipertanggungjawabkan.").check()
+    assert kirim.get_attribute("aria-disabled") == "false"
+    kirim.click()
     p.wait_for_selector(".alur-selesai:not([hidden])", timeout=30000)
     assert re.fullmatch(r"JK-\d{5}", p.locator(".pl-nomor .nomor").inner_text().strip())
     assert not h.galat, h.galat

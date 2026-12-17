@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
 
@@ -11,7 +11,7 @@ def _lapor(klien, geser: float) -> str:
     lat, lon = TITIK["monas"]
     r = klien.post(
         "/api/laporan",
-        data={"lat": str(lat + geser), "lon": str(lon), "sumber_lokasi": "manual", "keterangan": "SIMULASI"},
+        data={"lat": str(lat + geser), "lon": str(lon), "sumber_lokasi": "manual", **ISIAN_LAPOR},
         files=[("foto", ("simulasi.jpg", foto_bytes(), "image/jpeg"))],
     )
     assert r.status_code == 201, r.text

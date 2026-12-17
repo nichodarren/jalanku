@@ -5,7 +5,7 @@ Kalimat skenario sama dengan acceptance criteria di issue #74.
 
 from __future__ import annotations
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
 
@@ -13,7 +13,7 @@ from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F
 def _kirim(klien, jumlah_foto: int):
     lat, lon = TITIK["monas"]
     berkas = [("foto", (f"simulasi-{i}.jpg", foto_bytes(), "image/jpeg")) for i in range(jumlah_foto)]
-    data = {"lat": str(lat), "lon": str(lon), "sumber_lokasi": "manual", "keterangan": "SIMULASI"}
+    data = {"lat": str(lat), "lon": str(lon), "sumber_lokasi": "manual", **ISIAN_LAPOR}
     return klien.post("/api/laporan", data=data, files=berkas or None)
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
 from jalanku.modules.wilayah import KANAL_LUAR_WILAYAH, tentukan_wilayah
@@ -38,7 +38,7 @@ def test_us08_pengiriman_dicegah_dengan_arahan_sp4n_lapor(buat_klien, sumber_lok
     """Given hasil di luar cakupan / When warga mencoba melanjutkan pengiriman
     / Then alur pelaporan mencegah pengiriman dan menampilkan arahan ke SP4N-LAPOR!."""
     pelapor = buat_klien("pelapor", email=f"luar-{sumber_lokasi}@uji.test")
-    data = {"lat": str(TANGERANG[0]), "lon": str(TANGERANG[1]), "sumber_lokasi": sumber_lokasi}
+    data = {"lat": str(TANGERANG[0]), "lon": str(TANGERANG[1]), "sumber_lokasi": sumber_lokasi, **ISIAN_LAPOR}
 
     r = pelapor.post("/api/laporan", data=data, files=[("foto", ("simulasi.jpg", foto_bytes(), "image/jpeg"))])
 

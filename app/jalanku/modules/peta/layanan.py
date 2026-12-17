@@ -16,6 +16,7 @@ from jalanku.modules.laporan import (
     STATUS_SEDANG,
     STATUS_SELESAI,
     STATUS_TINDAK_LANJUT,
+    VISIBILITAS_PUBLIK,
     Laporan,
     cari_laporan,
     jumlah_dukungan_massal,
@@ -60,7 +61,8 @@ def titik_peta(mode: str = "aktif", kota: str | None = None, tingkat: str | None
     status = STATUS_PER_MODE[mode]
     terkumpul: dict[str, Laporan] = {}
     for k, t in product(_pecah(kota), _pecah(tingkat)):
-        for lap in cari_laporan(status=status, kota=k, tingkat=t, batas=BATAS_TITIK):
+        # Laporan Privat (CR #120 R5) tidak pernah tampil di peta publik.
+        for lap in cari_laporan(status=status, kota=k, tingkat=t, visibilitas=VISIBILITAS_PUBLIK, batas=BATAS_TITIK):
             terkumpul[lap.nomor] = lap
     urut = sorted(terkumpul.values(), key=lambda lap: lap.id, reverse=True)[:BATAS_TITIK]
     dukungan = jumlah_dukungan_massal([lap.id for lap in urut])

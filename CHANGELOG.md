@@ -11,9 +11,12 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - JakLapor replication, part 1 (CR #120): new `tindak_lanjut` (follow-up) status. Officers submit a follow-up with an after-repair photo and an optional comment instead of closing reports themselves; Admin validates it (accept → done, or return to in progress with a reason) from a new "Tindak lanjut" segment on `#/admin` (`GET /api/admin/tindak-lanjut`, `POST /api/admin/laporan/{nomor}/validasi`).
 - Officers can set an estimated completion date (`POST /api/petugas/laporan/{nomor}/estimasi`); it appears as an "Estimasi selesai" entry in the report timeline.
 - Reporters can reopen a done report (done → in progress, with a reason); the UI follows with citizen ratings.
+- JakLapor replication, part 2 (CR #120 R2–R6): the report flow has four steps (photo → location → details → review). The location step offers "same as photo location" / "set location myself", shows the street address from OpenStreetMap Nominatim (server-side, at most one request per second, cached), and takes an optional landmark (≤ 100 characters). The description is required (20–2000 characters) with writing tips and phrase chips. The review step shows the "Jalan" category, a Public (default) / Private choice, and a required declaration that the report is true; Send stays locked until it is ticked.
+- Private reports are visible only to the reporter, Admin, and officers of the responsible agency: they are hidden from the map, not offered as duplicates, cannot be supported by others, and their photos are never cached publicly. They still count in aggregate statistics.
 - Migrations can opt out of foreign-key enforcement with a `-- fk: off` first line, so a table can be rebuilt without cascading deletes; the runner checks `PRAGMA foreign_key_check` before committing.
 
 ### Changed
+- `POST /api/laporan` now requires `keterangan` (20–2000 characters) and `pernyataan=true`, and accepts `detail_alamat` and `visibilitas`; `POST /api/lokasi` returns `alamat`. The privacy policy mentions Nominatim and private reports.
 - The progress tracker has six steps (Dikirim, Diperiksa, Diteruskan, Proses, Tindak lanjut, Selesai); after-repair photo checks (BR-08, US-31) now happen at the follow-up step; notifications cover follow-up, return and reopen.
 
 ## [1.0.0] - 2026-12-17

@@ -39,6 +39,7 @@ class PratinjauLokasiKeluaran(BaseModel):
     perlu_konfirmasi_pin: bool = Field(description="BR-01 c: akurasi GPS > 50 m")
     kanal_luar: KanalLuar | None = Field(description="Arahan bila di luar Jakarta (FR-WIL-02)")
     duplikat: list[DuplikatKeluaran]
+    alamat: str | None = Field(default=None, description="Alamat jalan dari Nominatim/OSM (CR #120 R3)")
 
 
 class HasilKirimKeluaran(BaseModel):
@@ -66,3 +67,6 @@ class LaporanSayaKeluaran(BaseModel):
     dibuat_pada: str
     foto_url: str | None
     bisa_banding: bool
+    alamat: str | None = None
+    detail_alamat: str = ""
+    visibilitas: str = "publik"

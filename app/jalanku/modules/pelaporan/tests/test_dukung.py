@@ -6,7 +6,7 @@ import io
 
 from PIL import Image
 
-from conftest import TITIK
+from conftest import ISIAN_LAPOR, TITIK
 from jalanku.modules.laporan import LaporanBaru, buat_laporan, jumlah_dukungan
 
 MONAS = TITIK["monas"]
@@ -75,7 +75,7 @@ def test_laporan_sendiri_tidak_bisa_didukung(buat_klien):
     klien = buat_klien("pelapor")
     r = klien.post(
         "/api/laporan",
-        data={"lat": str(MONAS[0]), "lon": str(MONAS[1]), "sumber_lokasi": "manual"},
+        data={"lat": str(MONAS[0]), "lon": str(MONAS[1]), "sumber_lokasi": "manual", **ISIAN_LAPOR},
         files=[("foto", ("a.jpg", _jpeg(), "image/jpeg"))],
     )
     assert r.status_code == 201, r.text

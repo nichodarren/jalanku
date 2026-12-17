@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from conftest import TITIK, foto_bytes
+from conftest import ISIAN_LAPOR, TITIK, foto_bytes
 from jalanku.modules import laporan as L
 from jalanku.modules.pelaporan.tests.data_wilayah import data_wilayah  # noqa: F401  (fixture autouse)
 
@@ -67,7 +67,13 @@ def test_laporan_warga_sampai_selesai_melewati_semua_modul(buat_klien, klien):
     # 2. Kirim laporan (pelaporan → ai → laporan). Foto polos tidak bisa diputuskan AI, jadi ke Admin.
     r = pelapor.post(
         "/api/laporan",
-        data={"lat": str(lat), "lon": str(lon), "sumber_lokasi": "gps", "keterangan": "SIMULASI alur utama"},
+        data={
+            "lat": str(lat),
+            "lon": str(lon),
+            "sumber_lokasi": "gps",
+            **ISIAN_LAPOR,
+            "keterangan": "SIMULASI alur utama, lubang di lajur kiri",
+        },
         files=[("foto", ("simulasi.jpg", foto_bytes(), "image/jpeg"))],
     )
     assert r.status_code == 201, r.text
