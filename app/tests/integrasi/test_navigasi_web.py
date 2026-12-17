@@ -80,7 +80,8 @@ def test_halaman_kerja_staf_di_depan():
     tab = _tab_peran()
     assert tab["admin"][0] == "#/admin"
     assert tab["petugas"][0] == "#/petugas"
-    assert tab["pelapor"][:2] == ["#/beranda", "#/peta"]
+    # CR #120 R13: bar tab pelapor mengikuti JakLapor (Beranda · Aktivitas · Lapor · Notifikasi · Profil).
+    assert tab["pelapor"] == ["#/beranda", "#/saya", "#/kabar", "#/masuk"]
 
 
 def test_label_tab_pendek_dan_berikon():

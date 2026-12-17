@@ -85,3 +85,11 @@ def test_lencana_privat_di_detail_dan_laporan_saya():
         WEB / "modules" / "laporan" / "index.js"
     ).read_text(encoding="utf-8")
     assert 'lap.visibilitas === "privat" ? lencanaPrivat() : null' in _baca("saya.js")
+
+
+def test_kebijakan_privasi_menyebut_simpanan_dan_penilaian():
+    """CR #120 R12: data baru dari R9 (Simpan) dan R11 (penilaian) disebut di kebijakan privasi."""
+    kode = (WEB / "modules" / "akun" / "privasi.js").read_text(encoding="utf-8")
+    assert "laporan yang Anda simpan (hanya terlihat oleh Anda)" in kode
+    assert "Penilaian tampil di halaman detail laporan tanpa nama atau email." in kode
+    assert "Penilaian yang sudah Anda berikan tetap tampil tanpa identitas." in kode

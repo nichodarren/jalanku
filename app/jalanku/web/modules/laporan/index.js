@@ -7,6 +7,9 @@
 // lalu bukti foto, lokasi, instansi, dan riwayat status yang bisa diperiksa.
 // Desain v2 "Aspal & Marka" (17 Des 2026): pelacak tahap menggantikan paragraf status, angka ringkas dalam satu
 // strip tiga kolom, dan penjelasan (dukungan, riwayat terverifikasi) hanya muncul lewat tombol (i).
+// Replikasi JakLapor (CR #120 R10–R11): riwayat terbaru di atas (3 entri + Lihat semua), nama instansi per entri,
+// "Komentar petugas", foto tindak lanjut di entrinya, salin nomor, Simpan, serta penilaian pelapor dan
+// "Belum beres" setelah Selesai.
 
 import { api } from "/shared/api.js";
 import { AWALAN_ESTIMASI, LABEL_PELAKU, LABEL_STATUS, LABEL_TINGKAT, TAMPILAN_STATUS } from "/shared/konstanta.js";
@@ -44,7 +47,10 @@ const FMT_TAHUN = new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: 
 // Pemeriksa singkat untuk strip angka; nama lengkapnya (LABEL_PELAKU) dipakai di riwayat status.
 const PEMERIKSA_SINGKAT = { ai: "AI", admin: "Admin" };
 // Laporan yang bisa didukung dari halaman ini (publik & aktif, BR-02/BR-06).
-const BISA_DIDUKUNG = new Set(["belum_dikerjakan", "sedang_dikerjakan"]);
+const BISA_DIDUKUNG = new Set(["belum_dikerjakan", "sedang_dikerjakan", "tindak_lanjut"]);
+const RIWAYAT_RINGKAS = 3;
+const MIN_ALASAN = 5;
+const MAKS_KOMENTAR = 500;
 
 /** Teks biasa, tetapi nomor laporan (mis. "Digabung ke JK-00012") menjadi tautan. Tanpa HTML mentah. */
 function teksBertaut(teks) {
@@ -223,13 +229,49 @@ function stripFakta(d, teksJumlah) {
   );
 }
 
-function kepala(d, sesi, milikSaya) {
+function tombolSalin(nomor) {
+  const tombol = el("button", { type: "button", class: "tombol-bulat lembut kecil", "aria-label": `Salin nomor ${nomor}`, title: "Salin nomor" }, ikon("copy"));
+  tombol.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(nomor);
+      umumkan("Nomor laporan disalin");
+    } catch {
+      umumkan("Nomor belum bisa disalin di peramban ini", { nada: "galat" });
+    }
+  });
+  return tombol;
+}
+
+/** Simpan (JakLapor "Simpan"; daftar di Aktivitas → Ditandai). Hanya untuk pengguna yang masuk. */
+function tombolSimpan(nomor, sesi, ditandai) {
+  if (!sesi?.pengguna) return null;
+  const teks = el("span", {}, ditandai ? "Disimpan" : "Simpan");
+  const tombol = el("button", { type: "button", class: "lembut kecil", "aria-pressed": String(ditandai) }, ikon("bookmark"), teks);
+  tombol.addEventListener("click", async () => {
+    const simpan = tombol.getAttribute("aria-pressed") !== "true";
+    tombol.disabled = true;
+    try {
+      const url = `/api/laporan/${encodeURIComponent(nomor)}/tanda`;
+      await (simpan ? api.put(url) : api.hapus(url));
+      tombol.setAttribute("aria-pressed", String(simpan));
+      teks.textContent = simpan ? "Disimpan" : "Simpan";
+      umumkan(simpan ? "Disimpan ke Aktivitas" : "Dihapus dari simpanan");
+    } catch (galat) {
+      umumkan(galat.message, { nada: "galat" });
+    } finally {
+      tombol.disabled = false;
+    }
+  });
+  return tombol;
+}
+
+function kepala(d, sesi, milikSaya, ditandai) {
   const teksJumlah = el("strong", {}, angka(d.jumlah_dukungan));
   const status = bagianStatus(d);
   return el(
     "header",
     { class: "detail-kepala" },
-    el("p", { class: "detail-nomor nomor" }, d.nomor),
+    el("div", { class: "detail-nomor-baris" }, el("p", { class: "detail-nomor nomor" }, d.nomor), tombolSalin(d.nomor), tombolSimpan(d.nomor, sesi, ditandai)),
     el("h1", {}, judul(d)),
     // CR #120 R3: alamat jalan (Nominatim/OSM) bila ada, lalu patokan dari pelapor.
     el("p", { class: "detail-lokasi" }, ikon("map-pin", { kelas: "kecil" }), d.alamat || teksLokasi(d) || "Lokasi tidak diketahui"),
@@ -359,44 +401,201 @@ function catatBukaStatus(nomor) {
 }
 
 /** Riwayat status yang sudah terjadi: kapan dan oleh siapa. Tahap yang akan datang sudah tampil di pelacak. */
-function bagianTimeline(d, jejak) {
-  const lewat = d.timeline.map((t, i) => {
-    // CR #120 (JakLapor: Estimasi): entri tanggal target petugas, status tidak berubah.
-    if (t.dari_status === t.ke_status && t.catatan?.startsWith(AWALAN_ESTIMASI)) {
-      const [tanggal, ...sisa] = t.catatan.slice(AWALAN_ESTIMASI.length).split(". ");
-      return el(
-        "li",
-        { class: "status-estimasi", "data-nada": "dikerjakan" },
-        el("span", { class: "lini-titik", "aria-hidden": "true" }, ikon("calendar")),
-        el(
-          "div",
-          { class: "lini-isi" },
-          el("span", { class: "detail-langkah" }, `Estimasi selesai ${formatTanggal(tanggal)}`),
-          el("span", { class: "redup" }, `${formatWaktu(t.waktu)} · ${LABEL_PELAKU[t.pelaku] || t.pelaku}`),
-          sisa.length ? el("span", { class: "lini-catatan" }, sisa.join(". ")) : null,
-        ),
-      );
-    }
-    const tampilan = TAMPILAN_STATUS[t.ke_status] || { nada: "netral", ikon: "info" };
+function pelakuEntri(t, instansi) {
+  const nama = LABEL_PELAKU[t.pelaku] || t.pelaku;
+  return t.pelaku === "petugas" && instansi ? `${nama} ${instansi.nama_pendek}` : nama;
+}
+
+function entriRiwayat(t, d, instansi, terbaru) {
+  // CR #120 (JakLapor: Estimasi): entri tanggal target petugas, status tidak berubah.
+  if (t.dari_status === t.ke_status && t.catatan?.startsWith(AWALAN_ESTIMASI)) {
+    const [tanggal, ...sisa] = t.catatan.slice(AWALAN_ESTIMASI.length).split(". ");
     return el(
       "li",
-      { class: `status-${t.ke_status}${i === d.timeline.length - 1 ? " kini" : ""}`, "data-nada": tampilan.nada },
-      el("span", { class: "lini-titik", "aria-hidden": "true" }, ikon(tampilan.ikon)),
+      { class: `status-estimasi${terbaru ? " kini" : ""}`, "data-nada": "dikerjakan" },
+      el("span", { class: "lini-titik", "aria-hidden": "true" }, ikon("calendar")),
       el(
         "div",
         { class: "lini-isi" },
-        el("span", { class: "detail-langkah" }, LABEL_STATUS[t.ke_status] || t.ke_status),
-        el("span", { class: "redup" }, `${formatWaktu(t.waktu)} · ${LABEL_PELAKU[t.pelaku] || t.pelaku}`),
-        t.catatan ? el("span", { class: "lini-catatan" }, teksBertaut(t.catatan)) : null,
+        el("span", { class: "detail-langkah" }, `Estimasi selesai ${formatTanggal(tanggal)}`),
+        el("span", { class: "redup" }, `${formatWaktu(t.waktu)} · ${pelakuEntri(t, instansi)}`),
+        sisa.length ? el("span", { class: "lini-label" }, "Komentar petugas") : null,
+        sisa.length ? el("span", { class: "lini-catatan" }, sisa.join(". ")) : null,
       ),
     );
-  });
+  }
+  const tampilan = TAMPILAN_STATUS[t.ke_status] || { nada: "netral", ikon: "info" };
+  const komentarPetugas = t.pelaku === "petugas" && t.catatan;
+  // Foto tindak lanjut tampil di entrinya (JakLapor: bukti di entri Tindak Lanjut).
+  const fotoTl =
+    t.ke_status === "tindak_lanjut" ? (d.foto || []).filter((f) => f.jenis === "sesudah").map((f) => el("img", { class: "lini-foto", src: f.url, alt: "Foto tindak lanjut", loading: "lazy" })) : [];
+  return el(
+    "li",
+    { class: `status-${t.ke_status}${terbaru ? " kini" : ""}`, "data-nada": tampilan.nada },
+    el("span", { class: "lini-titik", "aria-hidden": "true" }, ikon(tampilan.ikon)),
+    el(
+      "div",
+      { class: "lini-isi" },
+      el("span", { class: "detail-langkah" }, LABEL_STATUS[t.ke_status] || t.ke_status),
+      el("span", { class: "redup" }, `${formatWaktu(t.waktu)} · ${pelakuEntri(t, instansi)}`),
+      komentarPetugas ? el("span", { class: "lini-label" }, "Komentar petugas") : null,
+      t.catatan ? el("span", { class: "lini-catatan" }, teksBertaut(t.catatan)) : null,
+      fotoTl.length ? el("span", { class: "lini-foto-deret" }, fotoTl) : null,
+    ),
+  );
+}
+
+function bagianTimeline(d, jejak, instansi) {
+  // Terbaru di atas seperti JakLapor; 3 entri dulu, sisanya lewat "Lihat semua".
+  const urut = [...d.timeline].reverse();
+  const daftar = el("ol", { class: "detail-timeline", "aria-label": "Riwayat status, terbaru di atas" });
+  function gambar(semua) {
+    kosongkan(daftar);
+    const tampil = semua ? urut : urut.slice(0, RIWAYAT_RINGKAS);
+    daftar.append(...tampil.map((t, i) => entriRiwayat(t, d, instansi, i === 0)));
+  }
+  gambar(false);
+  let tombol = null;
+  if (urut.length > RIWAYAT_RINGKAS) {
+    tombol = el("button", { type: "button", class: "polos penuh", "aria-expanded": "false" }, `Lihat semua riwayat (${urut.length})`);
+    tombol.addEventListener("click", () => {
+      const buka = tombol.getAttribute("aria-expanded") !== "true";
+      tombol.setAttribute("aria-expanded", String(buka));
+      tombol.textContent = buka ? "Tampilkan lebih sedikit" : `Lihat semua riwayat (${urut.length})`;
+      gambar(buka);
+    });
+  }
   return el(
     "section",
     { class: "bagian", "aria-labelledby": "judul-riwayat" },
     el("h2", { class: "judul-bagian", id: "judul-riwayat" }, "Riwayat status"),
-    el("div", { class: "kartu" }, jejak, el("ol", { class: "detail-timeline", "aria-label": "Riwayat status, terlama di atas" }, lewat)),
+    el("div", { class: "kartu" }, jejak, daftar, tombol),
   );
+}
+
+// --- Penilaian pelapor & "Belum beres" (CR #120 R11) ---------------------------------------------
+
+function bintangStatis(n) {
+  return el(
+    "span",
+    { class: "bintang-statis", role: "img", "aria-label": `${n} dari 5 bintang` },
+    [1, 2, 3, 4, 5].map((i) => el("span", { class: i <= n ? "isi" : "" }, ikon("star"))),
+  );
+}
+
+function bagianPenilaian(d, milikSaya) {
+  if (d.penilaian) {
+    return el(
+      "section",
+      { class: "bagian", "aria-labelledby": "judul-penilaian" },
+      el("h2", { class: "judul-bagian", id: "judul-penilaian" }, "Penilaian pelapor"),
+      el(
+        "div",
+        { class: "kartu penilaian-hasil" },
+        bintangStatis(d.penilaian.bintang),
+        d.penilaian.komentar ? el("p", {}, d.penilaian.komentar) : null,
+        el("p", { class: "redup" }, formatTanggal(d.penilaian.waktu)),
+      ),
+    );
+  }
+  if (!milikSaya || d.status !== "selesai") return null;
+
+  let nilai = 0;
+  const label = [];
+  const pilihan = [1, 2, 3, 4, 5].map((i) => {
+    const radio = el("input", { type: "radio", name: "nilai-bintang", value: String(i), class: "sr-only" });
+    const l = el("label", { class: "bintang-pilih" }, radio, ikon("star"), el("span", { class: "sr-only" }, `${i} bintang`));
+    label.push(l);
+    radio.addEventListener("change", () => {
+      nilai = i;
+      label.forEach((x, k) => x.classList.toggle("isi", k < i));
+      kirim.setAttribute("aria-disabled", "false");
+    });
+    return l;
+  });
+  const komentar = el("textarea", { id: "penilaian-komentar", rows: "3", maxlength: MAKS_KOMENTAR, placeholder: "Contoh: jalannya sudah rata dan aman dilewati." });
+  const pesan = el("div", { role: "alert" });
+  const kirim = el("button", { type: "submit", class: "utama penuh", "aria-disabled": "true" }, "Kirim penilaian");
+  const form = el(
+    "form",
+    { class: "kartu penilaian-form", novalidate: true },
+    el("fieldset", { class: "bintang-grup" }, el("legend", {}, "Seberapa puas dengan perbaikannya?"), pilihan),
+    el("div", { class: "isian" }, el("label", { for: "penilaian-komentar" }, "Komentar ", el("span", { class: "redup" }, "(opsional)")), komentar),
+    pesan,
+    kirim,
+  );
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    kosongkan(pesan);
+    if (!nilai) {
+      pesan.append(catatan("galat", el("p", {}, "Pilih 1 sampai 5 bintang dulu.")));
+      return;
+    }
+    const pulihkan = tandaiSibuk(kirim, "Mengirim…");
+    try {
+      await api.post(`/api/laporan/${encodeURIComponent(d.nomor)}/penilaian`, { bintang: nilai, komentar: komentar.value });
+      umumkan("Terima kasih atas penilaian Anda");
+      getar(12);
+      location.reload();
+    } catch (galat) {
+      pulihkan();
+      pesan.append(catatan("galat", el("p", {}, galat.message)));
+    }
+  });
+
+  const belumBeres = el("button", { type: "button", class: "polos penuh" }, ikon("rotate-ccw"), "Belum beres? Buka ulang laporan");
+  belumBeres.addEventListener("click", () => bukaUlang(d.nomor));
+
+  return el(
+    "section",
+    { class: "bagian", "aria-labelledby": "judul-penilaian" },
+    el("h2", { class: "judul-bagian", id: "judul-penilaian" }, "Nilai perbaikannya"),
+    form,
+    belumBeres,
+  );
+}
+
+function bukaUlang(nomor) {
+  const alasan = el("textarea", { id: "alasan-buka-ulang", rows: "3", maxlength: MAKS_KOMENTAR, placeholder: "Contoh: lubangnya muncul lagi setelah hujan." });
+  const pesan = el("div", { role: "alert" });
+  const kirim = el("button", { type: "button", class: "utama penuh" }, "Buka ulang laporan");
+  const lembar = bukaLembar({
+    judul: "Jalannya belum beres?",
+    isi: [
+      el("p", { class: "redup" }, "Laporan kembali ke petugas untuk dikerjakan lagi. Setelah dibuka ulang, laporan belum bisa dinilai sampai selesai lagi."),
+      el("div", { class: "isian" }, el("label", { for: "alasan-buka-ulang" }, "Alasan"), alasan),
+      pesan,
+    ],
+    aksi: [kirim],
+  });
+  kirim.addEventListener("click", async () => {
+    kosongkan(pesan);
+    if (alasan.value.trim().length < MIN_ALASAN) {
+      pesan.append(catatan("galat", el("p", {}, `Tulis alasannya, minimal ${MIN_ALASAN} karakter.`)));
+      alasan.focus();
+      return;
+    }
+    const pulihkan = tandaiSibuk(kirim, "Mengirim…");
+    try {
+      await api.post(`/api/laporan/${encodeURIComponent(nomor)}/buka-ulang`, { alasan: alasan.value.trim() });
+      umumkan("Laporan dibuka ulang dan dikembalikan ke petugas");
+      lembar.tutup();
+      setTimeout(() => location.reload(), 300); // tunggu riwayat lembar selesai dimundurkan
+    } catch (galat) {
+      pulihkan();
+      pesan.append(catatan("galat", el("p", {}, galat.message)));
+    }
+  });
+}
+
+/** Sudah ditandai pengguna ini? Pelengkap tombol Simpan; gagal → anggap belum. */
+async function sudahDitandai(nomor, sesi) {
+  if (!sesi?.pengguna) return false;
+  try {
+    return (await api.get("/api/saya/ditandai")).some((l) => l.nomor === nomor);
+  } catch {
+    return false;
+  }
 }
 
 async function ambilInstansi(id) {
@@ -429,7 +628,7 @@ async function tampilDetail(wadah, param, sesi) {
     return;
   }
   document.title = `${d.nomor} · JalanKu`;
-  const [instansi, milikSaya] = await Promise.all([ambilInstansi(d.instansi_id), milikSendiri(d.nomor, sesi)]);
+  const [instansi, milikSaya, ditandai] = await Promise.all([ambilInstansi(d.instansi_id), milikSendiri(d.nomor, sesi), sudahDitandai(d.nomor, sesi)]);
   const { bagian, peta } = bagianLokasi(d, instansi);
   const jejak = el("div", { "aria-live": "polite" });
   wadah.append(
@@ -437,10 +636,11 @@ async function tampilDetail(wadah, param, sesi) {
       "article",
       { class: "detail" },
       bagianFoto(d),
-      kepala(d, sesi, milikSaya),
+      kepala(d, sesi, milikSaya, ditandai),
+      bagianPenilaian(d, milikSaya),
       bagianKeterangan(d),
       bagian,
-      bagianTimeline(d, jejak),
+      bagianTimeline(d, jejak, instansi),
     ),
   );
   isiLencanaJejak(jejak, d.nomor);

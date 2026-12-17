@@ -117,6 +117,16 @@ class LaporanBaru:
 
 
 @dataclass(frozen=True)
+class Penilaian:
+    """Penilaian pelapor setelah Selesai (CR #120 R11). Tanpa identitas."""
+
+    laporan_id: int
+    bintang: int  # 1-5
+    komentar: str
+    waktu: str
+
+
+@dataclass(frozen=True)
 class LaporanDibuat:
     """Kejadian: laporan baru tersimpan."""
 

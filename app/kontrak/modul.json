@@ -378,6 +378,15 @@
       "jenis": "konstanta",
       "nilai": "'sistem'"
     },
+    "Penilaian": {
+      "field": [
+        "laporan_id: int",
+        "bintang: int",
+        "komentar: str",
+        "waktu: str"
+      ],
+      "jenis": "dataclass"
+    },
     "STATUS_AKTIF": {
       "jenis": "konstanta",
       "nilai": "('menunggu_verifikasi', 'belum_dikerjakan', 'sedang_dikerjakan', 'tindak_lanjut')"
@@ -449,6 +458,10 @@
       "jenis": "fungsi",
       "tanda_tangan": "(nomor: 'str') -> 'Laporan'"
     },
+    "ambil_penilaian": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(laporan_id: 'int') -> 'Penilaian | None'"
+    },
     "ambil_untuk_penonton": {
       "jenis": "fungsi",
       "tanda_tangan": "(nomor: 'str', penonton: 'Pengguna | None') -> 'Laporan'"
@@ -464,6 +477,10 @@
     "buat_laporan": {
       "jenis": "fungsi",
       "tanda_tangan": "(data: 'LaporanBaru') -> 'Laporan'"
+    },
+    "buka_ulang": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(nomor: 'str', pengguna: 'Pengguna', alasan: 'str') -> 'Laporan'"
     },
     "cari_aktif_dekat": {
       "jenis": "fungsi",
@@ -492,6 +509,10 @@
     "jumlah_dukungan_massal": {
       "jenis": "fungsi",
       "tanda_tangan": "(laporan_ids: 'list[int]') -> 'dict[int, int]'"
+    },
+    "nilai_laporan": {
+      "jenis": "fungsi",
+      "tanda_tangan": "(nomor: 'str', pengguna: 'Pengguna', bintang: 'int', komentar: 'str' = '') -> 'Penilaian'"
     },
     "pasang": {
       "jenis": "fungsi",

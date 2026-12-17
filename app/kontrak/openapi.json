@@ -172,6 +172,20 @@
         "title": "Body_ubah_status_api_petugas_laporan__nomor__status_post",
         "type": "object"
       },
+      "BukaUlangMasukan": {
+        "properties": {
+          "alasan": {
+            "maxLength": 500,
+            "title": "Alasan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "alasan"
+        ],
+        "title": "BukaUlangMasukan",
+        "type": "object"
+      },
       "DaftarMasukan": {
         "properties": {
           "email": {
@@ -323,6 +337,16 @@
           "nomor": {
             "title": "Nomor",
             "type": "string"
+          },
+          "penilaian": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PenilaianKeluaran"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "selesai_pada": {
             "anyOf": [
@@ -1836,6 +1860,50 @@
         "title": "PenggunaKeluaran",
         "type": "object"
       },
+      "PenilaianKeluaran": {
+        "properties": {
+          "bintang": {
+            "title": "Bintang",
+            "type": "integer"
+          },
+          "komentar": {
+            "title": "Komentar",
+            "type": "string"
+          },
+          "waktu": {
+            "title": "Waktu",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bintang",
+          "komentar",
+          "waktu"
+        ],
+        "title": "PenilaianKeluaran",
+        "type": "object"
+      },
+      "PenilaianMasukan": {
+        "properties": {
+          "bintang": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Bintang",
+            "type": "integer"
+          },
+          "komentar": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Komentar",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bintang"
+        ],
+        "title": "PenilaianMasukan",
+        "type": "object"
+      },
       "Pesan": {
         "properties": {
           "detail": {
@@ -2045,6 +2113,24 @@
           "instansi"
         ],
         "title": "StatistikKeluaran",
+        "type": "object"
+      },
+      "StatusKeluaran": {
+        "properties": {
+          "nomor": {
+            "title": "Nomor",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nomor",
+          "status"
+        ],
+        "title": "StatusKeluaran",
         "type": "object"
       },
       "StatusPetugasKeluaran": {
@@ -3417,6 +3503,58 @@
         ]
       }
     },
+    "/api/laporan/{nomor}/buka-ulang": {
+      "post": {
+        "operationId": "buka_ulang_api_laporan__nomor__buka_ulang_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BukaUlangMasukan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 R11 Belum beres (buka ulang)",
+        "tags": [
+          "laporan"
+        ]
+      }
+    },
     "/api/laporan/{nomor}/dukung": {
       "post": {
         "operationId": "dukung_api_laporan__nomor__dukung_post",
@@ -3496,6 +3634,58 @@
           }
         },
         "summary": "US-32 jejak audit anti-ubah (rantai hash timeline)",
+        "tags": [
+          "laporan"
+        ]
+      }
+    },
+    "/api/laporan/{nomor}/penilaian": {
+      "post": {
+        "operationId": "nilai_api_laporan__nomor__penilaian_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nomor",
+            "required": true,
+            "schema": {
+              "title": "Nomor",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenilaianMasukan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PenilaianKeluaran"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "CR #120 R11 penilaian pelapor",
         "tags": [
           "laporan"
         ]
