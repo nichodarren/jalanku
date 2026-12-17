@@ -7,6 +7,8 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
 ### Added
 - Modular-monolith foundation: `core` (config, SQLite with per-module migrations, in-process events, errors, security headers, CSRF guard, rate limiting, file storage) and ten feature modules with contract-complete stubs.
 - Locked contracts: OpenAPI and module public-interface snapshots in `app/kontrak/`, enforced by architecture tests.

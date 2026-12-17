@@ -88,12 +88,13 @@ Guard rails enforced in CI: modules may only import each other's public interfac
 
 ## Project status
 
-Academic project (COMP6100001 Software Engineering, BINUS University), built by six students in one-week Scrum sprints from November to December 2026, each owning one slot of modules. Implemented features are listed in the [changelog](CHANGELOG.md); v1.0.0 is planned as the first stable release (December 2026).
+Academic project (COMP6100001 Software Engineering, BINUS University), built by six students in one-week Scrum sprints from November to December 2026, each owning one slot of modules. Implemented features are listed in the [changelog](CHANGELOG.md); v1.0.0 is the first stable release (December 2026).
 
 Known limitations:
 
 - **No public deployment yet.** The app runs locally or in the production container built from `app/Dockerfile`, which CI smoke-tests on every pull request.
 - **The image model has not been evaluated on real Jakarta street photos yet.** Its metrics come from the prototype's dataset, so automatic decisions are triage, not ground truth; uncertain photos always go to a human moderator.
+- **Not yet tested on real phones with assistive technology.** The interface is checked automatically (axe-core WCAG 2.2 AA in Chrome at 360 and 1280 px, light and dark), but not yet on physical iOS/Android devices, Safari, VoiceOver or TalkBack, nor with citizens in a usability test.
 
 ## Contributing · Security · Conduct
 
