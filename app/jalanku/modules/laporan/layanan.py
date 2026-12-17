@@ -10,12 +10,14 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from datetime import date, timedelta
 
 from jalanku.core import (
     Konflik,
     TidakDitemukan,
     TidakValid,
     jarak_meter,
+    ke_datetime,
     koneksi,
     langganan,
     pengaturan,
@@ -28,6 +30,7 @@ from jalanku.modules.akun import PERAN_ADMIN, AkunDihapus, Pengguna
 
 from ._foto import bersihkan_foto
 from .tipe import (
+    AWALAN_ESTIMASI,
     PELAKU_ADMIN,
     PELAKU_AI,
     PELAKU_PELAPOR,
@@ -41,6 +44,7 @@ from .tipe import (
     STATUS_PUBLIK,
     STATUS_SEDANG,
     STATUS_SELESAI,
+    STATUS_TINDAK_LANJUT,
     URUTAN_TINGKAT,
     EntriTimeline,
     Foto,
@@ -52,6 +56,8 @@ from .tipe import (
 
 MAKS_KETERANGAN = 280  # FR-LAP-01
 MIN_ALASAN = 5  # alasan penolakan Admin
+MAKS_ESTIMASI_HARI = 365  # estimasi penyelesaian paling jauh setahun ke depan
+WIB = timedelta(hours=7)
 
 # BR-03: (dari, ke) → pelaku yang boleh. Status awal ditentukan di buat_laporan.
 TRANSISI: dict[tuple[str, str], set[str]] = {
@@ -61,8 +67,13 @@ TRANSISI: dict[tuple[str, str], set[str]] = {
     (STATUS_MENUNGGU, STATUS_DIGABUNG): {PELAKU_ADMIN},
     (STATUS_BELUM, STATUS_DIGABUNG): {PELAKU_ADMIN},
     (STATUS_BELUM, STATUS_SEDANG): {PELAKU_PETUGAS},
-    (STATUS_BELUM, STATUS_SELESAI): {PELAKU_PETUGAS},
-    (STATUS_SEDANG, STATUS_SELESAI): {PELAKU_PETUGAS},
+    # CR #120 (JakLapor): petugas mengirim tindak lanjut (foto wajib), Admin memvalidasi: terima → Selesai,
+    # kembalikan → Sedang dikerjakan (alasan wajib). Pelapor bisa membuka ulang laporan Selesai ("Belum beres").
+    (STATUS_BELUM, STATUS_TINDAK_LANJUT): {PELAKU_PETUGAS},
+    (STATUS_SEDANG, STATUS_TINDAK_LANJUT): {PELAKU_PETUGAS},
+    (STATUS_TINDAK_LANJUT, STATUS_SELESAI): {PELAKU_ADMIN},
+    (STATUS_TINDAK_LANJUT, STATUS_SEDANG): {PELAKU_ADMIN},
+    (STATUS_SELESAI, STATUS_SEDANG): {PELAKU_PELAPOR},
 }
 
 _KOLOM = [
@@ -90,6 +101,12 @@ _KOLOM = [
     "diverifikasi_pada",
     "mulai_dikerjakan_pada",
     "selesai_pada",
+    "tindak_lanjut_pada",
+    "estimasi_selesai",
+    "alamat",
+    "detail_alamat",
+    "visibilitas",
+    "pernyataan_pada",
 ]
 
 
@@ -394,8 +411,10 @@ def _cek_syarat(
         and (laporan.diperiksa_oleh != PELAKU_AI or laporan.banding_pada is not None)
     ):
         raise Konflik("Peninjauan hanya bisa diminta sekali, untuk laporan yang ditolak otomatis oleh AI.")
-    if ke == STATUS_SELESAI and foto_sesudah is None and pengaturan().wajib_foto_selesai:
+    if ke == STATUS_TINDAK_LANJUT and foto_sesudah is None and pengaturan().wajib_foto_selesai:
         raise TidakValid("Lampirkan foto setelah perbaikan.")
+    if ke == STATUS_SEDANG and laporan.status in (STATUS_TINDAK_LANJUT, STATUS_SELESAI) and len(catatan) < MIN_ALASAN:
+        raise TidakValid(f"Tulis alasannya (minimal {MIN_ALASAN} karakter).")
     if ke != STATUS_DIGABUNG:
         return None
     if not induk_nomor:
@@ -445,8 +464,14 @@ def ubah_status(
         set_kolom.update(banding_pada=kini)
     if ke == STATUS_DIGABUNG:
         set_kolom.update(induk_id=induk_id)
-    if ke == STATUS_SEDANG:
+    if ke == STATUS_SEDANG and laporan.status == STATUS_BELUM:
         set_kolom.update(mulai_dikerjakan_pada=kini)
+    if ke == STATUS_SEDANG and laporan.status in (STATUS_TINDAK_LANJUT, STATUS_SELESAI):
+        set_kolom.update(tindak_lanjut_pada=None, selesai_pada=None)  # dikembalikan / dibuka ulang
+    if ke == STATUS_TINDAK_LANJUT:
+        set_kolom.update(tindak_lanjut_pada=kini)
+        if laporan.mulai_dikerjakan_pada is None:
+            set_kolom.update(mulai_dikerjakan_pada=kini)
     if ke == STATUS_SELESAI:
         set_kolom.update(selesai_pada=kini)
     if label_akhir is not None:
@@ -485,6 +510,33 @@ def ubah_tingkat(nomor: str, tingkat: str, pengguna_id: int, alasan: str) -> Lap
             pengguna_id,
             f"Tingkat dikoreksi dari {laporan.tingkat} ke {tingkat}: {alasan.strip()}",
         )
+    return ambil_laporan(nomor)
+
+
+def atur_estimasi(nomor: str, tanggal: str, pengguna_id: int, catatan: str = "") -> Laporan:
+    """CR #120 (JakLapor: status Estimasi): petugas menetapkan tanggal target penyelesaian.
+
+    Status laporan tidak berubah; tanggal disimpan di ``estimasi_selesai`` dan dicatat di riwayat berantai hash
+    (``AWALAN_ESTIMASI`` + tanggal + catatan). Hanya untuk laporan Belum/Sedang dikerjakan. Pemanggil (penanganan)
+    yang memeriksa wilayah petugas.
+    """
+    try:
+        target = date.fromisoformat(tanggal)
+    except ValueError as e:
+        raise TidakValid("Tanggal estimasi tidak valid (format YYYY-MM-DD).") from e
+    hari_ini = (ke_datetime(sekarang()) + WIB).date()
+    if not hari_ini <= target <= hari_ini + timedelta(days=MAKS_ESTIMASI_HARI):
+        raise TidakValid("Tanggal estimasi harus antara hari ini dan satu tahun ke depan.")
+    laporan = ambil_laporan(nomor)
+    if laporan.status not in (STATUS_BELUM, STATUS_SEDANG):
+        raise Konflik("Estimasi hanya untuk laporan yang belum selesai ditangani.")
+    teks = f"{AWALAN_ESTIMASI}{target.isoformat()}" + (f". {catatan.strip()}" if catatan.strip() else "")
+    with transaksi() as kon:
+        kon.execute(
+            "UPDATE laporan SET estimasi_selesai = ?, diubah_pada = ? WHERE id = ?",
+            (target.isoformat(), sekarang(), laporan.id),
+        )
+        _catat(kon, laporan.id, laporan.status, laporan.status, PELAKU_PETUGAS, pengguna_id, teks)
     return ambil_laporan(nomor)
 
 
