@@ -302,7 +302,7 @@ function halamanProfil(wadah, pengguna) {
       barisTautan("#/lapor", "camera", "Laporkan jalan rusak", { nada: "selesai" }),
     ),
     pengguna.peran === "admin"
-      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi", { nada: "netral" }))
+      ? kelompok("Alat Admin", barisTautan("#/admin", "inbox", "Antrean verifikasi", { nada: "dikerjakan" }), barisTautan("#/admin/instansi", "landmark", "Kanal resmi instansi", { nada: "netral" }), barisTautan("#/admin/ai", "sparkles", "Kinerja AI", { nada: "netral" }))
       : null,
     pengguna.peran === "petugas" ? kelompok("Petugas", barisTautan("#/petugas", "hard-hat", "Tugas wilayah saya", { nada: "dikerjakan" })) : null,
     kelompok(

@@ -32,7 +32,13 @@ Hanya nama di `__all__` pada [`__init__.py`](__init__.py). Tanda tangan terkunci
 
 `POST /api/ai/periksa` menjalankan inferensi satu foto di thread pool agar event loop tetap bisa melayani permintaan lain. Model dimuat sekali per proses. Jika model gagal dimuat atau `JALANKU_AI_AKTIF=0`, foto diarahkan ke Admin. Versi dan ambang efektif tersedia di `GET /api/ai/info`.
 
-Menu Kinerja AI disembunyikan untuk v1.0.0 (CR #104). Rute Admin tetap terdaftar. Endpoint metrik dan ekspor masih stub.
+## Kinerja AI dan ekspor (US-22)
+
+`GET /api/admin/ai/metrik?hari=` dan `GET /api/admin/ai/ekspor` hanya untuk Admin. Laporan `contoh-data` (SIMULASI) tidak pernah dihitung atau diekspor.
+
+- **Kesepakatan Admin dan AI** = label akhir Admin sama dengan tebakan AI untuk laporan itu. Tebakan laporan adalah kelas terparah dari fotonya. Foto dengan kemiripan di bawah ambang dianggap ditebak `bukan_jalan`. Ambang yang dipakai adalah ambang saat metrik dibuka, bukan saat laporan dikirim.
+- **Keterbatasan:** laporan yang diputuskan otomatis jarang punya label Admin, jadi kesepakatan terutama menggambarkan laporan yang ragu. Angka ini bukan akurasi model.
+- **Ekspor** berisi `label.csv` dan `foto/<nomor>-<urutan>.jpg` dari laporan berlabel Admin, tanpa identitas pelapor, keterangan, dan koordinat.
 
 ## Pekerjaan
 
@@ -40,7 +46,8 @@ Menu Kinerja AI disembunyikan untuk v1.0.0 (CR #104). Rute Admin tetap terdaftar
 - [x] US-06 (per laporan): `putuskan` menggabungkan keputusan foto sesuai BR-07. Decision table diuji dengan hasil foto SIMULASI. Saat model nonaktif, laporan mendapat keputusan `tidak_aktif`.
 - [x] CLI `python -m jalanku uji-ai FOLDER --csv HASIL.csv`: evaluasi folder `baik|kurang_baik|rusak|bukan_jalan`, ringkasan keputusan dan waktu per foto. Memerlukan model aktif (US-05).
 - [ ] SPIKE-02: ≥ 100 foto Jakarta asli → simpan hasil nyata (CSV `uji-ai`) untuk laporan testing
-- [ ] US-22: metrik & ekspor; notebook ML pindah ke `app/ml/` (milik M4)
+- [x] US-22: metrik dan ekspor foto berlabel (`_metrik.py`, halaman `#/admin/ai`)
+- [ ] Notebook ML pindah ke `app/ml/` (milik M4)
 
 ## Cara kerja di modul ini
 

@@ -43,6 +43,7 @@ def _halaman(server: str) -> list[tuple[str, str]]:
         ("pelapor", f"#/laporan/{aktif}"),
         ("admin", "#/admin"),
         ("admin", "#/admin/instansi"),
+        ("admin", "#/admin/ai"),
         ("admin", "#/masuk"),
         ("petugas", "#/petugas"),
     ]

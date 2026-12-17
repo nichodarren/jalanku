@@ -1,0 +1,41 @@
+/* Halaman Kinerja AI (#/admin/ai). Pemilik: M4. Hanya token sistem desain. */
+.ai-kisi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ruang-3);
+}
+
+.ai-utama {
+  display: grid;
+  align-content: start;
+  gap: var(--ruang-1);
+  margin: 0;
+  color: var(--warna-teks);
+  font-size: var(--teks-kecil);
+}
+
+.ai-nilai {
+  font-size: var(--teks-angka);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-rincian {
+  margin: 0;
+}
+
+.ai-rincian .baris + .baris {
+  border-top: 1px solid var(--warna-garis);
+}
+
+.ai-rincian dt {
+  flex: 1;
+}
+
+.ai-rincian dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
