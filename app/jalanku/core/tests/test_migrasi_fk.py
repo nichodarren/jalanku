@@ -1,8 +1,9 @@
 """Migrasi yang membangun ulang tabel (penanda ``-- fk: off``), dipakai CR #120 untuk mengubah CHECK status.
 
-SQLite tidak bisa mengubah CHECK lewat ALTER TABLE; prosedur resminya membuat tabel baru, menyalin, menghapus tabel lama,
-lalu mengganti nama. Dengan foreign key aktif, DROP tabel induk menghapus berantai baris anak (ON DELETE CASCADE), jadi
-runner harus mematikan foreign key selama migrasi itu dan memeriksa integritasnya sebelum COMMIT.
+SQLite tidak bisa mengubah CHECK lewat ALTER TABLE; prosedur resminya membuat tabel baru, menyalin, menghapus
+tabel lama, lalu mengganti nama. Dengan foreign key aktif, DROP tabel induk menghapus berantai baris anak
+(ON DELETE CASCADE), jadi runner harus mematikan foreign key selama migrasi itu dan memeriksa integritasnya
+sebelum COMMIT.
 """
 
 from __future__ import annotations
