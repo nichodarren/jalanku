@@ -1,0 +1,200 @@
+% Proposal PKM-KC 2026 - JalanKu
+% Compile: tectonic -X compile main.tex   (atau xelatex main.tex dua kali, misalnya di Overleaf dengan compiler XeLaTeX)
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Huruf, bahasa, halaman (Panduan PKM-KC 2026) ----------
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[indonesian]{babel}
+\usepackage[left=4cm,right=3cm,top=3cm,bottom=3cm,headsep=0.8cm,footskip=1cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.095} % setara spasi 1,15 Word untuk Times New Roman 12 pt
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{6pt plus 2pt}\setlength{\intextsep}{6pt plus 2pt}
+\usepackage{ragged2e}
+\setlength{\emergencystretch}{2em}
+
+% ---------- Paket ----------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs,tabularx,array,multirow,makecell,colortbl,longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{chngcntr}
+\usepackage{amsmath}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+% ---------- Warna (palet JalanKu, dipakai hemat agar tetap ilmiah) ----------
+\definecolor{aspal}{HTML}{1C1D21}
+\definecolor{marka}{HTML}{FFC928}
+\definecolor{markamuda}{HTML}{FFF4CC}
+\definecolor{abu}{HTML}{6B6F76}
+\definecolor{abumuda}{HTML}{EEF0F2}
+\definecolor{garis}{HTML}{C9CDD2}
+\definecolor{rusak}{HTML}{C62828}
+\definecolor{rusakmuda}{HTML}{FDECEC}
+\definecolor{biru}{HTML}{1F5FBF}
+\definecolor{birumuda}{HTML}{E8F0FC}
+\definecolor{hijau}{HTML}{1E7D4F}
+\definecolor{hijaumuda}{HTML}{E6F4EC}
+\definecolor{oranye}{HTML}{D9640F}
+
+% ---------- Judul bab dan subbab ----------
+\titleformat{\section}{\centering\normalsize\bfseries}{BAB \thesection.}{0.4em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{}{0em}{}
+\titlespacing*{\subsubsection}{0pt}{4pt}{0pt}
+
+% ---------- Daftar isi ----------
+\addto\captionsindonesian{\renewcommand{\contentsname}{\hfill DAFTAR ISI}\renewcommand{\listfigurename}{\hfill DAFTAR GAMBAR}\renewcommand{\listtablename}{\hfill DAFTAR TABEL}}
+\setcounter{tocdepth}{2}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\cfttoctitlefont}{\normalsize\bfseries}
+\renewcommand{\cftloftitlefont}{\normalsize\bfseries}
+\renewcommand{\cftlottitlefont}{\normalsize\bfseries}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+\renewcommand{\cftsecpresnum}{BAB }
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{3.6em}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftsubsecindent}{0em}
+\setlength{\cftsubsecnumwidth}{2.2em}
+\setlength{\cftfignumwidth}{5.6em}
+\setlength{\cfttabnumwidth}{5.0em}
+\renewcommand{\cftfigpresnum}{Gambar }
+\renewcommand{\cfttabpresnum}{Tabel }
+\setlength{\cftfigindent}{0pt}
+\setlength{\cfttabindent}{0pt}
+
+% ---------- Keterangan gambar dan tabel: Gambar 3.1, Tabel 4.1 ----------
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\captionsetup{font=small,labelsep=space,justification=centering,skip=4pt}
+\captionsetup[figure]{name=Gambar}
+\captionsetup[table]{name=Tabel,position=top}
+
+% ---------- Nomor halaman: romawi kanan bawah, arab kanan atas ----------
+\fancypagestyle{depan}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{inti}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Gaya diagram ----------
+\tikzset{
+  kotak/.style={draw=aspal,rounded corners=2pt,fill=white,align=center,font=\footnotesize,inner sep=3pt,line width=0.5pt,execute at begin node={\Centering\hyphenpenalty=10000}},
+  kotakmarka/.style={kotak,fill=markamuda,draw=aspal},
+  kotakgelap/.style={kotak,fill=aspal,text=white},
+  kotakabu/.style={kotak,fill=abumuda,draw=garis},
+  celah/.style={circle,fill=rusak,text=white,font=\footnotesize\bfseries,inner sep=1.2pt,minimum size=13pt},
+  panah/.style={-{Stealth[length=5pt]},line width=0.6pt,draw=aspal},
+  panahabu/.style={-{Stealth[length=4.5pt]},line width=0.5pt,draw=abu},
+  status/.style={draw=aspal,rounded corners=6pt,align=center,font=\scriptsize,inner sep=3pt,minimum height=0.75cm,fill=white,line width=0.5pt},
+  label/.style={font=\scriptsize,text=abu,align=center,execute at begin node={\Centering\hyphenpenalty=10000}},
+}
+
+% ---------- Perintah bantu ----------
+\newcommand{\istilah}[1]{\textit{#1}}
+\newcommand{\daftarlampiran}[1]{\addcontentsline{toc}{subsection}{#1}}
+\newenvironment{pustaka}{\begin{list}{}{\setlength{\leftmargin}{1cm}\setlength{\itemindent}{-1cm}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}\setstretch{1.095}\RaggedRight}{\end{list}}
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+\newcommand{\layar}[2]{\begin{subfigure}[t]{0.188\textwidth}\centering\fbox{\includegraphics[width=\linewidth,trim=0 120 0 0,clip]{gambar/#1}}\caption{#2}\end{subfigure}}
+
+\newcommand{\isian}{}
+\begin{document}
+\justifying
+
+% =====================================================================
+%  SAMPUL (tanpa nomor halaman, tidak dihitung ke batas 10 halaman)
+% =====================================================================
+\begin{titlepage}
+\renewcommand{\isian}{\textcolor{abu}{NIM [diisi]}}
+\centering\setstretch{1.15}
+{\bfseries\large PROPOSAL PROGRAM KREATIVITAS MAHASISWA\par}
+\vspace{1.4cm}
+{\bfseries\large JALANKU: SISTEM PELAPORAN JALAN RUSAK JAKARTA DENGAN VERIFIKASI FOTO BERBASIS KECERDASAN BUATAN DAN RIWAYAT PERBAIKAN TAHAN MANIPULASI\par}
+\vspace{1.4cm}
+{\bfseries BIDANG KEGIATAN:\\PKM KARSA CIPTA\par}
+\vspace{1.6cm}
+\fcolorbox{abu}{white}{\parbox[c][4.2cm][c]{4.2cm}{\centering\color{abu}\small[logo Universitas\\Bina Nusantara]}}
+\par\vspace{1.6cm}
+{\bfseries Diusulkan oleh:\par}\vspace{0.3cm}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+Ivan William Lianata & \isian & (ketua)\\
+Nicholas Darren & \isian & \\
+Neilson Christopher & \isian & \\
+Vinson Nicholas Sorensen & \isian & \\
+Ryan Christopher Setiawan & \isian & \\
+Yosua Nathanael & \isian & \\
+\end{tabular}
+\vfill
+{\bfseries UNIVERSITAS BINA NUSANTARA\\JAKARTA\\2026\par}
+\end{titlepage}
+
+% =====================================================================
+%  HALAMAN DEPAN (nomor romawi, kanan bawah)
+% =====================================================================
+\pagenumbering{roman}
+\pagestyle{depan}
+\tableofcontents
+\thispagestyle{depan}
+\clearpage
+\listoffigures
+\thispagestyle{depan}
+\clearpage
+\listoftables
+\thispagestyle{depan}
+\clearpage
+\begin{center}\textbf{DAFTAR LAMPIRAN}\end{center}
+\noindent
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+Lampiran 1. Biodata Ketua dan Anggota, serta Dosen Pendamping & \pageref{lamp1}\\
+Lampiran 2. Justifikasi Anggaran Kegiatan & \pageref{lamp2}\\
+Lampiran 3. Susunan Tim Pengusul dan Pembagian Tugas & \pageref{lamp3}\\
+Lampiran 4. Surat Pernyataan Ketua Pengusul & \pageref{lamp4}\\
+Lampiran 5. Gambaran Teknologi yang akan Dikembangkan & \pageref{lamp5}\\
+Lampiran 6. Hasil Uji Periksa Similaritas Proposal & \pageref{lamp6}\\
+Lampiran 7. Rincian Pengujian Prototipe & \pageref{lamp7}\\
+\end{tabularx}
+\thispagestyle{depan}
+\clearpage
+
+% =====================================================================
+%  BAGIAN INTI (nomor arab, kanan atas, mulai 1)
+% =====================================================================
+\pagenumbering{arabic}
+\pagestyle{inti}
+
+\input{bab1}
+\input{bab2}
+\input{bab3}
+\input{bab4}
+\input{pustaka}
+
+% =====================================================================
+%  LAMPIRAN
+% =====================================================================
+\clearpage
+\section*{LAMPIRAN}
+\addcontentsline{toc}{section}{\hspace{-3.6em}LAMPIRAN}
+\input{lampiran}
+
+\end{document}

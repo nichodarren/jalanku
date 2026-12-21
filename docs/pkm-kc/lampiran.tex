@@ -1,0 +1,333 @@
+% ============================== LAMPIRAN ==============================
+% Gambar dan tabel di lampiran bernomor L<lampiran>.<n>
+\newcommand{\mulailampiran}[2]{%
+  \ifnum#1>1 \clearpage\fi
+  \phantomsection
+  \noindent\textbf{Lampiran #1. #2}\label{lamp#1}\par\medskip
+  \daftarlampiran{Lampiran #1. #2}%
+  \setcounter{figure}{0}\setcounter{table}{0}%
+  \renewcommand{\thefigure}{L#1.\arabic{figure}}%
+  \renewcommand{\thetable}{L#1.\arabic{table}}}
+
+\renewcommand{\isian}{\textcolor{abu}{[diisi]}}
+
+% Biodata mengikuti tabel template (identitas, kegiatan, penghargaan) dan pernyataan.
+\newcommand{\biodata}[2]{%
+\noindent #1\par
+\noindent A. Identitas Diri\par
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|X|X|}\hline
+1 & Nama Lengkap & #2\\\hline
+2 & Jenis Kelamin & \isian\\\hline
+3 & Program Studi & Computer Science\\\hline
+4 & NIM & \isian\\\hline
+5 & Tempat dan Tanggal Lahir & \isian\\\hline
+6 & Alamat Email & \isian\\\hline
+7 & Nomor Telepon/HP & \isian\\\hline
+\end{tabularx}\par}
+\noindent B. Kegiatan Kemahasiswaan yang Sedang/Pernah Diikuti\par
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|X|X|X|}\hline
+No & Jenis Kegiatan & Status dalam Kegiatan & Waktu dan Tempat\\\hline
+1 & & & \\\hline 2 & & & \\\hline
+\end{tabularx}\par}
+\noindent C. Penghargaan yang Pernah Diterima\par
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|X|X|c|}\hline
+No & Jenis Penghargaan & Pihak Pemberi Penghargaan & Tahun\\\hline
+1 & & & \\\hline 2 & & & \\\hline
+\end{tabularx}\par}
+\smallskip
+Semua data yang saya isikan dan tercantum dalam biodata ini adalah benar dan dapat dipertanggungjawabkan secara hukum. Apabila di kemudian hari ternyata dijumpai ketidaksesuaian dengan kenyataan, saya sanggup menerima sanksi. Demikian biodata ini saya buat dengan sebenarnya untuk memenuhi salah satu persyaratan dalam pengajuan PKM-KC.\par
+\begin{flushright}\begin{minipage}{5.5cm}\centering Jakarta, \isian{} 2026\\ \textcolor{abu}{[tanda tangan asli]}\\[0.4cm] (#2)\\ NIM: \isian\end{minipage}\end{flushright}
+}
+
+% ---------------------------------------------------------------- Lampiran 1
+\mulailampiran{1}{Biodata Ketua dan Anggota, serta Dosen Pendamping}
+\biodata{Biodata Ketua}{Ivan William Lianata}
+\clearpage\biodata{Biodata Anggota 1}{Nicholas Darren}
+\clearpage\biodata{Biodata Anggota 2}{Neilson Christopher}
+\clearpage\biodata{Biodata Anggota 3}{Vinson Nicholas Sorensen}
+\clearpage\biodata{Biodata Anggota 4}{Ryan Christopher Setiawan}
+\clearpage\biodata{Biodata Anggota 5}{Yosua Nathanael}
+\clearpage
+\noindent Biodata Dosen Pendamping\par
+\noindent A. Identitas Diri\par
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|X|X|}\hline
+1 & Nama Lengkap (dengan gelar) & \isian\\\hline
+2 & Jenis Kelamin & \isian\\\hline
+3 & Program Studi & \isian\\\hline
+4 & NIP/NIDN & \isian\\\hline
+5 & Tempat dan Tanggal Lahir & \isian\\\hline
+6 & Alamat Email & \isian\\\hline
+7 & Nomor Telepon/HP & \isian\\\hline
+\end{tabularx}\par}
+\noindent B. Riwayat Pendidikan, C. Rekam Jejak Tri Dharma PT: \isian\par
+\begin{flushright}\begin{minipage}{5.5cm}\centering Jakarta, \isian{} 2026\\ Dosen Pendamping\\ \textcolor{abu}{[tanda tangan asli]}\\[0.4cm] (\isian)\\ NIDN: \isian\end{minipage}\end{flushright}
+
+% ---------------------------------------------------------------- Lampiran 2
+\mulailampiran{2}{Justifikasi Anggaran Kegiatan}
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|l|r|r|}\hline
+\textbf{No} & \textbf{Jenis Pengeluaran} & \textbf{Volume} & \textbf{Harga Satuan (Rp)} & \textbf{Nilai (Rp)}\\\hline
+1 & \multicolumn{4}{l|}{\textbf{Belanja Bahan (maks. 60\%)}}\\\hline
+ & Stiker QR untuk sosialisasi \istilah{pilot} & 200 lembar & 3.000 & 600.000\\\hline
+ & Spanduk kecil di titik \istilah{pilot} & 4 buah & 150.000 & 600.000\\\hline
+ & Selebaran cara melapor & 500 lembar & 1.000 & 500.000\\\hline
+ & ATK dan meterai & 1 paket & 400.000 & 400.000\\\hline
+ & Dudukan ponsel untuk foto lapangan & 4 buah & 100.000 & 400.000\\\hline
+ & Rompi keselamatan saat memotret di jalan & 6 buah & 100.000 & 600.000\\\hline
+ & Meteran dorong untuk validasi jarak lokasi & 1 buah & 500.000 & 500.000\\\hline
+\multicolumn{4}{|l|}{SUBTOTAL} & 3.600.000\\\hline
+2 & \multicolumn{4}{l|}{\textbf{Belanja Sewa (maks. 15\%)}}\\\hline
+ & Sewa server awan (1 vCPU, disk persisten) & 4 bulan & 200.000 & 800.000\\\hline
+ & Nama domain & 1 tahun & 200.000 & 200.000\\\hline
+ & Layanan email transaksional (verifikasi akun) & 4 bulan & 50.000 & 200.000\\\hline
+\multicolumn{4}{|l|}{SUBTOTAL} & 1.200.000\\\hline
+3 & \multicolumn{4}{l|}{\textbf{Perjalanan Lokal (maks. 30\%)}}\\\hline
+ & Pengambilan foto jalan di lapangan & 40 perjalanan & 30.000 & 1.200.000\\\hline
+ & Kunjungan mitra dan sosialisasi \istilah{pilot} & 16 perjalanan & 50.000 & 800.000\\\hline
+\multicolumn{4}{|l|}{SUBTOTAL} & 2.000.000\\\hline
+4 & \multicolumn{4}{l|}{\textbf{Lain-lain (maks. 15\%)}}\\\hline
+ & \istilah{Paid ads} akun media sosial & 1 paket & 500.000 & 500.000\\\hline
+ & Kuota internet tim & 4 bulan & 100.000 & 400.000\\\hline
+ & Akses rujukan publikasi ilmiah & 1 paket & 300.000 & 300.000\\\hline
+\multicolumn{4}{|l|}{SUBTOTAL} & 1.200.000\\\hline
+\multicolumn{4}{|l|}{\textbf{GRAND TOTAL}} & \textbf{8.000.000}\\\hline
+\multicolumn{5}{|l|}{GRAND TOTAL (Terbilang: delapan juta rupiah)}\\\hline
+\end{tabularx}\par}
+\smallskip
+\noindent{\small Harga satuan adalah perkiraan perencanaan dan dicek ulang saat pengusulan. Tidak ada honorarium, konsumsi, pembelian perangkat, atau kuota lebih dari Rp100.000 per bulan per tim.}
+
+% ---------------------------------------------------------------- Lampiran 3
+\mulailampiran{3}{Susunan Tim Pengusul dan Pembagian Tugas}
+{\setstretch{1.0}\small
+\noindent\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{1.6cm}|c|>{\raggedright\arraybackslash}X|}\hline
+\textbf{No} & \textbf{Nama/NIM} & \textbf{Program Studi} & \textbf{Bidang Ilmu} & \textbf{\makecell{Alokasi\\(jam/\\minggu)}} & \textbf{Uraian Tugas}\\\hline
+1 & Ivan William Lianata (ketua) / \isian & Computer Science & Informatika & 15 & \istilah{Product Owner}; alur pelaporan; wawancara, UAT, dan penyuntingan proposal\\\hline
+2 & Nicholas Darren / \isian & Computer Science & Informatika & 15 & \istilah{Tech lead}; arsitektur, data laporan, \istilah{hash chain}, notifikasi, desain UI\\\hline
+3 & Neilson Christopher / \isian & Computer Science & Informatika & 15 & \istilah{Scrum Master}; akun dan wilayah; koordinasi \istilah{pilot}; laporan kemajuan dan akhir\\\hline
+4 & Vinson Nicholas Sorensen / \isian & Computer Science & Informatika & 15 & Model verifikasi foto, evaluasi foto Jakarta, \istilah{deploy} dan \istilah{backup}\\\hline
+5 & Ryan Christopher Setiawan / \isian & Computer Science & Informatika & 15 & \istilah{QA lead}; moderasi Admin, statistik, uji sistem\\\hline
+6 & Yosua Nathanael / \isian & Computer Science & Informatika & 15 & Peta, penanganan petugas, keamanan; media sosial dan video\\\hline
+\end{tabularx}\par}
+\smallskip
+\noindent{\small Catatan: untuk pengajuan kompetisi PKM, tim dibatasi 3--5 mahasiswa; susunan ini adalah tim tugas mata kuliah.}
+
+% ---------------------------------------------------------------- Lampiran 4
+\mulailampiran{4}{Surat Pernyataan Ketua Tim Pengusul}
+\begin{center}\textbf{SURAT PERNYATAAN KETUA TIM PENGUSUL}\\[-4pt]\rule{0.8\textwidth}{1pt}\end{center}
+Yang bertanda tangan di bawah ini:\par
+{\setstretch{1.2}
+\noindent\begin{tabular}{@{}p{4.5cm}l@{}}
+Nama Ketua Tim & : Ivan William Lianata\\
+Nomor Induk Mahasiswa & : \isian\\
+Program Studi & : Computer Science\\
+Nama Dosen Pendamping & : \isian\\
+Perguruan Tinggi & : Universitas Bina Nusantara\\
+Judul Proposal PKM & : \begin{minipage}[t]{7.5cm}\raggedright JalanKu: Sistem Pelaporan Jalan Rusak Jakarta dengan Verifikasi Foto Berbasis Kecerdasan Buatan dan Riwayat Perbaikan Tahan Manipulasi\end{minipage}\\
+\end{tabular}\par}
+\medskip
+Dengan ini menyatakan bahwa proposal PKM-KC saya dengan judul tersebut yang diusulkan untuk tahun anggaran \isian{} adalah:
+\begin{enumerate}[nosep]
+\item Asli karya mahasiswa dan belum pernah dibiayai oleh lembaga atau sumber dana lain.
+\item Penggunaan kecerdasan buatan/\textit{Artificial Intelligence} (AI) mengikuti syarat dan ketentuan yang berlaku sesuai dengan Panduan GenAI Direktorat Pembelajaran dan Kemahasiswaan (\url{https://s.id/PanduanGenAI}).
+\end{enumerate}
+Kami berkomitmen untuk menjalankan kegiatan PKM secara sungguh-sungguh hingga selesai. Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka saya bersedia dituntut dan diproses sesuai dengan ketentuan yang berlaku dan mengembalikan seluruh biaya yang sudah diterima ke kas negara.
+
+Demikian pernyataan ini dibuat dengan sesungguhnya dan sebenar-benarnya.
+\begin{flushright}\begin{minipage}{6cm}\centering Jakarta, \isian{} 2026\\ Yang menyatakan,\\[0.3cm] \textcolor{abu}{[meterai Rp10.000 dan tanda tangan asli]}\\[0.4cm] (Ivan William Lianata)\\ NIM: \isian\end{minipage}\end{flushright}
+
+% ---------------------------------------------------------------- Lampiran 5
+\mulailampiran{5}{Gambaran Teknologi yang akan Dikembangkan}
+
+\noindent\textbf{a. Siklus status laporan.} Tujuh status dan pelaku yang boleh memindahkannya (BR-03). Alur tindak lanjut, validasi Admin, dan ``Belum beres'' mengikuti JakLapor; pemeriksaan AI dan banding adalah tambahan JalanKu.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,lbl/.style={font=\scriptsize,text=abu,align=center,inner sep=1pt}]
+\node[status,fill=abumuda] (k) at (0,0) {Dikirim};
+\node[status] (m) at (2.45,0) {Menunggu\\verifikasi};
+\node[status] (b) at (5.05,0) {Belum\\dikerjakan};
+\node[status] (s) at (7.65,0) {Sedang\\dikerjakan};
+\node[status,fill=markamuda] (t) at (10.25,0) {Tindak\\lanjut};
+\node[status,fill=hijaumuda] (sl) at (12.75,0) {Selesai};
+\node[status,fill=rusakmuda] (x) at (2.45,-2.3) {Ditolak};
+\node[status,fill=abumuda] (g) at (5.05,-2.3) {Digabung};
+\draw[panah] (k)--node[lbl,above=3pt]{AI\\ragu}(m);
+\draw[panah] (k.north)--++(0,0.8)-|node[lbl,pos=0.25,above]{AI yakin, ada foto rusak}(b.north);
+\draw[panah] (k.south)|-(x.west) node[lbl,pos=0.25,left]{AI:\\semua\\baik};
+\draw[panah] (m)--node[lbl,above=3pt]{Admin}(b);
+\draw[panah] ($(m.south)+(-0.3,0)$)--node[lbl,left]{Admin}($(x.north)+(-0.3,0)$);
+\draw[panah] ($(x.north)+(0.3,0)$)--node[lbl,right]{banding}($(m.south)+(0.3,0)$);
+\draw[panah] ($(b.south)+(-0.2,0)$)--node[lbl,left]{Admin}($(g.north)+(-0.2,0)$);
+\draw[panah] (b)--node[lbl,above=3pt]{Petugas}(s);
+\draw[panah] (s)--node[lbl,above=3pt]{Petugas\\+ foto}(t);
+\draw[panah] (t)--node[lbl,above=3pt]{Admin\\valid}(sl);
+\draw[panah] ($(t.north)+(-0.25,0)$)--++(0,0.8)-|node[lbl,pos=0.25,above]{Admin mengembalikan + alasan}($(s.north)+(0.25,0)$);
+\draw[panah] ($(b.south)+(0.3,0)$)--++(0,-0.75)-|node[lbl,pos=0.25,below]{Petugas + foto (langsung)}($(t.south)+(-0.25,0)$);
+\draw[panah] (sl.south)--++(0,-1.55)-|node[lbl,pos=0.25,below]{warga: ``Belum beres'' + alasan}($(s.south)+(0.25,0)$);
+\end{tikzpicture}
+\par\smallskip{\scriptsize\color{abu} Admin juga dapat menggabungkan laporan yang masih Menunggu verifikasi ke laporan induknya.}
+\caption{Siklus status laporan dan pelaku yang berwenang}
+\label{fig:status}
+\end{figure}
+
+\noindent\textbf{b. Riwayat status ber-\istilah{hash chain}.} Setiap entri linimasa menyimpan \[h_i = \mathrm{SHA\text{-}256}(h_{i-1} \,\|\, \text{isi}_i).\] Siapa pun dapat memanggil pemeriksaan publik yang menghitung ulang rantai dan mencocokkan ujungnya dengan status laporan saat ini (Gambar~L5.2).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  blok/.style={draw=aspal,rounded corners=2pt,fill=white,align=left,font=\scriptsize,text width=2.75cm,inner sep=3pt,line width=0.5pt}]
+\node[blok] (e1) at (0,0) {\textbf{\#1 Dikirim}\\ pelaku: pelapor\\ $h_0$ = 000\ldots0\\ $h_1$ = \texttt{9f2c\ldots}};
+\node[blok] (e2) at (3.55,0) {\textbf{\#2 Belum dikerjakan}\\ pelaku: AI\\ $h_1$ = \texttt{9f2c\ldots}\\ $h_2$ = \texttt{41ab\ldots}};
+\node[blok] (e3) at (7.1,0) {\textbf{\#3 Tindak lanjut}\\ pelaku: petugas + foto\\ $h_2$ = \texttt{41ab\ldots}\\ $h_3$ = \texttt{c07e\ldots}};
+\node[blok,fill=hijaumuda] (e4) at (10.65,0) {\textbf{\#4 Selesai}\\ Admin valid\\ $h_4$ = \texttt{5d19\ldots}};
+\draw[panah] (e1)--(e2); \draw[panah] (e2)--(e3); \draw[panah] (e3)--(e4);
+\node[kotakmarka,font=\scriptsize,text width=12.8cm,anchor=north] (cek) at (5.3,-1.35) {\textbf{Pemeriksaan publik}: hitung ulang $h_1 \ldots h_n$ dan cocokkan entri terakhir dengan status sekarang. Bila satu entri diubah, disisipkan, atau dihapus langsung di basis data, \istilah{hash} berikutnya tidak cocok $\rightarrow$ tanda ``riwayat terverifikasi'' berganti menjadi peringatan.};
+\draw[panahabu] (e2.south)--(e2.south|-cek.north);
+\end{tikzpicture}
+\caption{Rantai \istilah{hash} riwayat status laporan}
+\end{figure}
+
+\noindent\textbf{c. Penentuan Sudin dan cek duplikat.} Koordinat dari EXIF foto, GPS ponsel, atau pin dicocokkan ke 42 poligon kecamatan memakai STRtree, lalu dipetakan ke lima Sudin Bina Marga kota (Gambar~L5.3).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,node distance=0.4cm]
+\node[kotak,minimum height=0.9cm] (s) {Sumber lokasi\\EXIF $\rightarrow$ GPS $\rightarrow$ pin};
+\node[diamond,draw=aspal,aspect=2,font=\scriptsize,align=center,inner sep=0.5pt,right=of s,fill=markamuda] (a) {akurasi\\$>$50 m?};
+\node[kotak,right=of a,minimum height=0.9cm] (p) {STRtree +\\\istilah{point-in-polygon}};
+\node[kotak,right=of p,minimum height=0.9cm] (k) {Kecamatan $\rightarrow$\\Sudin kota};
+\node[kotak,below=0.55cm of a,font=\scriptsize] (pin) {minta warga\\geser pin};
+\node[kotak,below=0.55cm of p,fill=rusakmuda,font=\scriptsize] (luar) {di luar Jakarta\\$\rightarrow$ arahkan ke SP4N-LAPOR!};
+\node[kotak,below=0.55cm of k,fill=birumuda,font=\scriptsize] (dup) {laporan aktif $\leq$25 m?\\$\rightarrow$ tawarkan ``Dukung''};
+\draw[panah] (s)--(a); \draw[panah] (a)--node[above,label]{tidak}(p); \draw[panah] (p)--(k);
+\draw[panah] (a)--node[right,label]{ya}(pin); \draw[panah] (pin.east)-|($(a.east)!0.5!(p.west)$);
+\draw[panah] (p)--node[right,label]{tidak ketemu}(luar); \draw[panah] (k)--(dup);
+\end{tikzpicture}
+\caption{Penentuan wilayah dan pengecekan laporan ganda}
+\end{figure}
+
+\noindent\textbf{d. Alur tindak lanjut dan validasi} (mengikuti JakLapor, ditambah pemeriksaan AI).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.62cm]
+\foreach \x/\n in {0/Petugas Sudin,3.3/JalanKu (server),6.6/Model AI,9.9/Admin,13.0/Warga}{
+  \node[kotakgelap,font=\scriptsize,minimum width=2.4cm] at (\x,0) {\n};
+  \draw[garis,dashed] (\x,-0.5)--(\x,-9.4);}
+\newcommand{\pesan}[4]{\draw[panah] (#1,#3)--node[above,font=\tiny,align=center]{#4}(#2,#3);}
+\pesan{0}{3.3}{-1.3}{atur estimasi selesai}
+\pesan{0}{3.3}{-2.5}{kirim tindak lanjut + foto sesudah}
+\pesan{3.3}{6.6}{-3.5}{periksa foto}
+\draw[panahabu] (6.6,-4.4)--node[above,font=\tiny]{kelas + \istilah{similarity}}(3.3,-4.4);
+\pesan{3.3}{9.9}{-5.5}{masuk antrean ``Tindak lanjut'' (hasil AI terlihat)}
+\pesan{9.9}{3.3}{-6.6}{valid $\rightarrow$ Selesai / kembalikan + alasan}
+\pesan{3.3}{13.0}{-7.6}{notifikasi + entri \istilah{hash chain}}
+\pesan{13.0}{3.3}{-8.7}{nilai 1--5 bintang atau ``Belum beres''}
+\end{tikzpicture}
+\caption{\istilah{Sequence diagram} tindak lanjut, validasi, dan penilaian warga}
+\end{figure}
+
+\noindent\textbf{e. Tampilan prototipe.} Tangkapan layar diambil dari prototipe pada 22 Desember 2026 dengan data berlabel SIMULASI.
+
+\begin{figure}[H]
+\centering
+\renewcommand{\layar}[2]{\begin{subfigure}[t]{0.235\textwidth}\centering\fbox{\includegraphics[width=0.94\linewidth,trim=0 100 0 0,clip]{gambar/#1}}\caption{#2}\end{subfigure}}
+\layar{01-beranda.png}{Beranda}\hfill
+\layar{08-lapor-foto.png}{Langkah 1: foto + AI}\hfill
+\layar{10-lapor-detail.png}{Langkah 3: deskripsi}\hfill
+\layar{06-umpan.png}{Laporan warga}\\[4pt]
+\layar{12-aktivitas.png}{Aktivitas saya}\hfill
+\layar{14-petugas.png}{Dasbor petugas}\hfill
+\layar{05-statistik.png}{Statistik per Sudin}\hfill
+\layar{04-detail-linimasa.png}{Lokasi dan instansi}
+\caption{Layar utama prototipe JalanKu}
+\end{figure}
+
+\noindent\textbf{f. Teknologi yang dipakai.}
+
+\begin{table}[H]
+\centering
+\caption{Teknologi dan alasan pemilihannya}
+\footnotesize\setstretch{1.0}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Komponen} & \textbf{Teknologi dan alasan}\\
+\midrule
+\istilah{Backend} & Python 3.12 + FastAPI; satu proses Uvicorn; ekosistem AI tersedia di Python\\
+Basis data & SQLite mode WAL, migrasi SQL per modul; cukup untuk \istilah{pilot} satu kota, jalur keluar ke PostgreSQL\\
+AI & EfficientNet-B0 (bobot ImageNet, Apache-2.0) + \istilah{logistic regression}, format ONNX $\pm$16 MB, berjalan di CPU\\
+\istilah{Frontend} & PWA JavaScript modul ES tanpa \istilah{framework}, Leaflet, \istilah{service worker}; CSP ketat tanpa \istilah{inline script}\\
+Peta dan alamat & OpenStreetMap (\istilah{tile} lewat \istilah{proxy} ber-\istilah{cache}), Nominatim di sisi server $\leq$1 permintaan/detik\\
+Wilayah & Batas 42 kecamatan (GADM, SHA-256 terkunci) + STRtree (Shapely)\\
+Kualitas & pytest, ruff, \istilah{architecture test}, kontrak OpenAPI terkunci, CodeQL, \istilah{pip-audit}, Dependabot\\
+\istilah{Deploy} & Docker + Compose, \istilah{backup} harian SQLite + foto, uji pemulihan di CI\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------- Lampiran 6
+\mulailampiran{6}{Hasil Uji Periksa Similaritas Proposal}
+\noindent Hasil uji similaritas (Turnitin, iThenticate, atau yang lain) untuk bagian inti, mulai Pendahuluan sampai Daftar Pustaka, dengan indeks similaritas maksimum 25\%, dilampirkan di halaman ini setelah pemeriksaan dilakukan.
+
+\vspace{1cm}
+\begin{center}\fbox{\begin{minipage}{0.8\textwidth}\centering\vspace{2.5cm}\textcolor{abu}{[tempel hasil uji similaritas]}\vspace{2.5cm}\end{minipage}}\end{center}
+
+% ---------------------------------------------------------------- Lampiran 7
+\mulailampiran{7}{Rincian Pengujian Prototipe}
+\noindent Lampiran ini merinci angka pada Subbab 3.4. Semua angka diambil dari cabang utama repositori pada 22 Desember 2026 di lingkungan pengembang.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=12.5cm,height=8.2cm,bar width=7pt,xmin=0,xmax=500,
+  symbolic y coords={notifikasi,statistik,tes arsitektur,ai,moderasi,peta,akun,core,penanganan,tes penerimaan,wilayah,pelaporan,tes integrasi,laporan},
+  ytick=data,y tick label style={font=\scriptsize},x tick label style={font=\scriptsize},
+  xlabel={\scriptsize Jumlah \istilah{automated test}},nodes near coords,nodes near coords style={font=\scriptsize},
+  enlarge y limits=0.05,axis x line*=bottom,axis y line*=left,xmajorgrids,grid style={garis!60}]
+\addplot[fill=marka,draw=aspal] coordinates {(19,notifikasi)(27,statistik)(35,tes arsitektur)(38,ai)(40,moderasi)(44,peta)(46,akun)(47,core)(51,penanganan)(60,tes penerimaan)(76,wilayah)(106,pelaporan)(156,tes integrasi)(436,laporan)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sebaran 1.181 test otomatis per modul dan jenis test}
+\end{figure}
+
+\noindent Modul \texttt{laporan} memiliki test terbanyak karena memegang siklus status, aturan visibilitas, dan \istilah{hash chain} yang dipakai tujuh modul lain.
+
+\begin{table}[H]
+\centering
+\caption{\istilah{Coverage} lapisan layanan (logika bisnis) per modul}
+\footnotesize\setstretch{1.0}
+\begin{tabular}{@{}lr lr lr@{}}
+\toprule
+\textbf{Modul} & \textbf{\istilah{Coverage}} & \textbf{Modul} & \textbf{\istilah{Coverage}} & \textbf{Modul} & \textbf{\istilah{Coverage}}\\
+\midrule
+pelaporan & 100\% & statistik & 100\% & laporan & 97\%\\
+peta & 100\% & ai & 97\% & moderasi & 96\%\\
+notifikasi & 100\% & wilayah & 95\% & akun, penanganan & 94\%\\
+\midrule
+\multicolumn{6}{@{}l}{Seluruh kode (\istilah{line + branch}): 97\%. CI mewajibkan minimal 70\% per modul inti.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kendali keamanan dan privasi yang sudah diterapkan}
+\footnotesize\setstretch{1.0}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Risiko (OWASP / UU PDP)} & \textbf{Kendali di prototipe}\\
+\midrule
+Kontrol akses & Peran dicek di server pada setiap \istilah{endpoint}; petugas hanya melihat wilayahnya; matriks status $\times$ peran diuji\\
+Autentikasi & Kata sandi argon2id, token verifikasi email di-\istilah{hash}, batas 10 gagal masuk per 15 menit, waktu respons sama untuk email terdaftar atau tidak\\
+\istilah{Injection} dan XSS & \istilah{Query} berparameter; DOM dibangun tanpa \texttt{innerHTML}; CSP tanpa \istilah{inline script} dan \istilah{style}\\
+Unggahan berkas & Isi foto divalidasi, di-\istilah{encode} ulang ke JPEG $\leq$1 MB, seluruh EXIF termasuk GPS dibuang\\
+Privasi pelapor & Identitas tidak pernah keluar di API publik; laporan privat hanya untuk pelapor, Admin, dan petugas; hapus akun menghapus tautan ke laporan\\
+\istilah{Denial of service} & \istilah{Rate limit} per klien dan global pada lapor, lokasi, dukungan, dan \istilah{proxy} peta\\
+Rantai pasok & \istilah{Lock file}, \istilah{pip-audit}, CodeQL, \istilah{secret scanning}, Dependabot\\
+\bottomrule
+\end{tabularx}
+\end{table}
