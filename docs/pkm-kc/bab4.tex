@@ -1,0 +1,86 @@
+% ============================== BAB 4 ==============================
+\section{Biaya dan Jadwal Kegiatan}
+
+\subsection{Anggaran Biaya}
+Anggaran disusun mengikuti batas persentase Panduan PKM-KC 2026. Pos terbesar adalah bahan untuk \istilah{pilot} dan sosialisasi (45\%) serta transportasi pengambilan foto lapangan (25\%). Biaya \istilah{deploy} sangat rendah karena JalanKu berjalan di satu server kecil tanpa GPU.
+
+\begin{table}[!htb]
+\centering
+\caption{Rekapitulasi Rencana Anggaran Biaya}
+\label{tab:rab}
+\footnotesize\setstretch{1.0}\renewcommand{\arraystretch}{0.82}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}Xlr@{}}
+\toprule
+\textbf{No} & \textbf{Jenis Pengeluaran} & \textbf{Sumber Dana} & \textbf{Besaran Dana (Rp)}\\
+\midrule
+\multirow{3}{*}{1} & \multirow{3}{=}{Bahan habis pakai (maks. 60\%): 45\%} & Belmawa & 2.600.000\\
+ & & Perguruan Tinggi & 1.000.000\\
+ & & Instansi Lain & 0\\
+\midrule
+\multirow{3}{*}{2} & \multirow{3}{=}{Sewa dan jasa (maks. 15\%): 15\%} & Belmawa & 1.200.000\\
+ & & Perguruan Tinggi & 0\\
+ & & Instansi Lain & 0\\
+\midrule
+\multirow{3}{*}{3} & \multirow{3}{=}{Transportasi lokal (maks. 30\%): 25\%} & Belmawa & 2.000.000\\
+ & & Perguruan Tinggi & 0\\
+ & & Instansi Lain & 0\\
+\midrule
+\multirow{3}{*}{4} & \multirow{3}{=}{Lain-lain (maks. 15\%): 15\%} & Belmawa & 1.200.000\\
+ & & Perguruan Tinggi & 0\\
+ & & Instansi Lain & 0\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Jumlah}} & \textbf{8.000.000}\\
+\midrule
+\multicolumn{2}{@{}l}{\multirow{4}{*}{\textbf{Rekap Sumber Dana}}} & Belmawa & 7.000.000\\
+\multicolumn{2}{@{}l}{} & Perguruan Tinggi & 1.000.000\\
+\multicolumn{2}{@{}l}{} & Instansi Lain & 0\\
+\multicolumn{2}{@{}l}{} & \textbf{Jumlah} & \textbf{8.000.000}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Jadwal Kegiatan}
+Kegiatan berlangsung empat bulan. Pengembangan dan publikasi media sosial berjalan paralel, dan laporan kemajuan disusun di akhir bulan kedua.
+
+\newcommand{\B}{\cellcolor{aspal}}
+\newcommand{\Bm}{\cellcolor{marka}}
+{\scriptsize\setstretch{1.0}\renewcommand{\arraystretch}{0.95}\setlength{\tabcolsep}{3pt}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{0pt}
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{7.1cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|p{0.5cm}|>{\raggedright\arraybackslash}p{2.45cm}@{}}
+\caption{Jadwal Kegiatan}\label{tab:jadwal}\\
+\toprule
+\textbf{No} & \textbf{Jenis Kegiatan} & \multicolumn{4}{c|}{\textbf{Bulan}} & \textbf{Penanggung Jawab}\\
+ & & \centering 1 & \centering 2 & \centering 3 & \centering 4 & \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{Jenis Kegiatan (lanjutan)} & \centering 1 & \centering 2 & \centering 3 & \centering 4 & \textbf{Penanggung Jawab}\\
+\midrule
+\endhead
+1 & Wawancara warga dan mitra, kebutuhan lanjutan & \B & & & & Ivan\\
+2 & Pengumpulan foto jalan Jakarta dan evaluasi model & \B & \B & & & Vinson\\
+3 & Pembuatan akun media sosial & \Bm & & & & Yosua\\
+4 & Pengiklanan media sosial & & \Bm & \Bm & & Yosua\\
+5 & Publikasi media sosial konten hasil program & & & \Bm & \Bm & Yosua\\
+6 & Posting pengenalan topik/program PKM & \Bm & & & & Ivan\\
+7 & Posting pengenalan tim pelaksana PKM & \Bm & & & & Ivan\\
+8 & Posting rencana pelaksanaan PKM & \Bm & & & & Neilson\\
+9 & Posting edukasi terkait topik PKM (keselamatan jalan, cara melapor) & & \Bm & \Bm & & Ryan\\
+10 & Posting kegiatan selama pelaksanaan PKM & & \Bm & \Bm & \Bm & Yosua\\
+11 & Posting apresiasi dari PKM & & & & \Bm & Ivan\\
+12 & Posting proses pembuatan produk PKM & & \Bm & \Bm & & Nicholas\\
+13 & Posting produk hasil PKM & & & \Bm & \Bm & Nicholas\\
+14 & Posting dampak pelaksanaan PKM & & & & \Bm & Neilson\\
+15 & Posting testimoni hasil PKM & & & & \Bm & Ivan\\
+16 & Perbaikan desain: alur, ambang AI, data wilayah resmi & \B & \B & & & Nicholas\\
+17 & Penyempurnaan fitur dan \istilah{deploy} HTTPS + \istilah{backup} & & \B & \B & & Nicholas, Vinson\\
+18 & Uji sistem dan keamanan (OWASP) & & \B & \B & & Ryan, Yosua\\
+19 & \istilah{Pilot} satu kecamatan dan UAT $\geq$5 warga & & & \B & \B & Neilson, Ivan\\
+20 & Video demonstrasi prototipe & & & & \B & Yosua\\
+21 & Pengajuan hak cipta dan draf artikel ilmiah & & & & \B & Nicholas, Vinson\\
+22 & Pembuatan laporan kemajuan & & \B & & & Neilson\\
+23 & Pembuatan laporan akhir & & & & \B & Neilson\\
+\bottomrule
+\multicolumn{7}{@{}l}{Warna gelap: pengembangan dan pelaporan; warna kuning: publikasi media sosial.}
+\end{longtable}}
+

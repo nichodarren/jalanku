@@ -1,0 +1,157 @@
+% ============================== BAB 3 ==============================
+\section{Tahap Pelaksanaan}
+
+\subsection{Deskripsi Produk}
+JalanKu adalah aplikasi web progresif (\istilah{Progressive Web App}, PWA) untuk melaporkan dan mengawal perbaikan jalan rusak di DKI Jakarta. Aplikasi dibuka lewat \istilah{browser} ponsel tanpa instalasi dan melayani empat peran: \textbf{warga} (melapor, mendukung, menyimpan, menilai), \textbf{Admin} (memverifikasi laporan yang ragu dan memvalidasi tindak lanjut), \textbf{petugas Sudin} (mengerjakan laporan di wilayahnya), dan \textbf{publik} (melihat peta, detail, dan statistik tanpa akun). Gambar~\ref{fig:layar} menunjukkan prototipe yang sudah berjalan.
+
+\begin{figure}[!htb]
+\centering
+\layar{09-lapor-lokasi.png}{Lokasi otomatis}\hfill
+\layar{11-lapor-tinjau.png}{Tinjau laporan}\hfill
+\layar{02-peta.png}{Peta publik}\hfill
+\layar{03-detail.png}{Pelacak tahap}\hfill
+\layar{13-admin.png}{Antrean Admin}
+\caption{Prototipe JalanKu, lebar layar 390 px, data berlabel SIMULASI (22 Desember 2026)}
+\label{fig:layar}
+\end{figure}
+
+Prototipe saat ini (cabang utama repositori, 22 Desember 2026) sudah memiliki 47 \istilah{endpoint} API, 15 tabel basis data, dan 1.181 \istilah{automated test}. Fitur intinya: lapor dalam empat langkah (foto, lokasi, deskripsi, tinjau) dengan pilihan laporan publik atau privat; pemeriksaan foto oleh AI; antrean Admin dengan banding satu kali; penentuan Sudin dari koordinat; tawaran dukungan bila sudah ada laporan dalam radius 25 m; peta laporan aktif dan riwayat perbaikan; dasbor petugas dengan skor prioritas; tindak lanjut berfoto yang divalidasi Admin; penilaian warga dan tombol ``Belum beres''; riwayat ber-\istilah{hash chain}; statistik per Sudin; dan notifikasi.
+
+\subsection{Alur dan Tahapan Pelaksanaan}
+Kegiatan memakai \istilah{Scrum} dengan \istilah{sprint} satu minggu. Prototipe dibangun lebih dulu dalam lima \istilah{sprint} (19 November--17 Desember 2026). Masa PKM selama empat bulan dipakai untuk membawanya ke lapangan, dalam lima tahap pada Gambar~\ref{fig:tahap}.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\judul/\isi/\bulan/\warna in {
+ 0/{1. Kebutuhan dan data}/{Wawancara warga dan mitra; kumpulkan $\geq$100 foto jalan Jakarta}/{Bln 1}/white,
+ 1/{2. Perbaikan desain}/{Sesuaikan alur, ambang AI, dan data wilayah resmi}/{Bln 1--2}/white,
+ 2/{3. Pembuatan dan \istilah{deploy}}/{Penyempurnaan fitur, server HTTPS, \istilah{backup} harian}/{Bln 2--3}/white,
+ 3/{4. Uji keandalan}/{Uji sistem, keamanan, dan model pada foto Jakarta}/{Bln 2--3}/white,
+ 4/{5. \istilah{Pilot} dan UAT}/{Satu kecamatan, $\geq$5 warga, ukur waktu lapor dan kepuasan}/{Bln 3--4}/markamuda}{
+  \node[kotak,fill=\warna,text width=2.35cm,minimum height=2.15cm,anchor=north west,font=\scriptsize] (t\i) at (\i*2.82,0) {\textbf{\judul}\\[2pt]\isi};
+  \node[label,anchor=north] at ($(t\i.south)+(0,-0.05)$) {\bulan};
+}
+\foreach \a/\b in {0/1,1/2,2/3,3/4}{\draw[panah] (t\a.east)--(t\b.west);}
+\draw[panahabu,rounded corners=4pt] (t3.north)--++(0,0.3)-|node[label,pos=0.25,above]{temuan uji dan \istilah{pilot} kembali ke perbaikan (iteratif per \istilah{sprint})} (t1.north);
+\end{tikzpicture}
+\caption{Tahapan pelaksanaan selama masa PKM}
+\label{fig:tahap}
+\end{figure}
+
+Pada tahap 1, data sekunder (berita, data aduan, produk sejenis) dilengkapi wawancara semi-terstruktur dengan warga yang sering berkendara dan mitra (kelurahan atau komunitas pengemudi), serta pengumpulan foto jalan Jakarta dengan izin pemotret. Setiap tahap menghasilkan keluaran yang dicek di \istilah{Sprint Review}, dan temuan dari uji atau \istilah{pilot} masuk kembali ke \istilah{backlog}.
+
+\subsection{Perancangan Produk}
+\subsubsection{Arsitektur}
+JalanKu dibangun sebagai \istilah{modular monolith}: satu aplikasi FastAPI berisi \istilah{core} dan sepuluh modul (Gambar~\ref{fig:arsitektur}). Modul hanya boleh saling memanggil lewat antarmuka publiknya, dan aturan ini dicek otomatis oleh \istilah{architecture test} di setiap \istilah{pull request}. Dengan begitu enam anggota tim bisa bekerja paralel tanpa saling merusak, tetapi \istilah{deploy} tetap sederhana: satu \istilah{container}, SQLite, dan model ONNX yang berjalan di CPU tanpa GPU.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  m/.style={kotak,minimum width=1.72cm,minimum height=0.55cm,font=\scriptsize,inner sep=1pt,text height=1.6ex,text depth=0.4ex}]
+\node[kotakgelap,minimum width=12.2cm,minimum height=0.6cm,font=\scriptsize] (pwa) at (0.6,3.35) {Klien PWA di \istilah{browser} ponsel: JavaScript tanpa \istilah{build step}, peta Leaflet, \istilah{service worker}};
+\draw[panah,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (pwa.south)--++(0,-0.4) node[midway,right,label]{JSON lewat HTTPS};
+\node[font=\scriptsize\bfseries,anchor=east] at (-5.35,2.3) {Modul fitur};
+\foreach \n [count=\k from 0] in {pelaporan,moderasi,penanganan,peta,statistik,notifikasi}{\node[m,fill=markamuda] at (-4.4+\k*1.98,2.3) {\n};}
+\node[font=\scriptsize\bfseries,anchor=east] at (-5.35,1.6) {Domain};
+\foreach \n [count=\k from 0] in {laporan,ai (ONNX),wilayah,akun}{\node[m] at (-4.4+\k*1.98,1.6) {\n};}
+\node[kotakabu,minimum width=12.2cm,minimum height=0.55cm,font=\scriptsize] (core) at (0.6,0.9) {\istilah{core}: konfigurasi, migrasi, \istilah{event}, keamanan (CSRF, \istilah{rate limit}, CSP), penyimpanan foto};
+\node[kotak,minimum width=3.9cm,minimum height=0.55cm,font=\scriptsize] at (-3.55,0.1) {SQLite (WAL) + foto + model};
+\node[kotak,minimum width=3.9cm,minimum height=0.55cm,font=\scriptsize] at (0.6,0.1) {OpenStreetMap: \istilah{tile} + alamat};
+\node[kotak,minimum width=3.9cm,minimum height=0.55cm,font=\scriptsize] at (4.75,0.1) {Email verifikasi (SMTP)};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},draw=abu] (-6.75,2.6)--(-6.75,0.6);
+\node[label,rotate=90,anchor=south] at (-6.95,1.6) {FastAPI (1 proses)};
+\end{tikzpicture}
+\caption{Arsitektur \istilah{modular monolith} JalanKu}
+\label{fig:arsitektur}
+\end{figure}
+
+\subsubsection{Verifikasi foto oleh AI}
+Setiap foto diubah menjadi vektor fitur oleh EfficientNet-B0 beku, lalu \istilah{logistic regression} memberi kelas (\emph{baik}, \emph{kurang baik}, \emph{rusak}) dan \istilah{confidence}. \istilah{Cosine similarity} ke fitur referensi mengukur apakah foto mirip data latih. Keputusan otomatis hanya diambil bila keduanya melewati ambang; laporan lalu diputuskan dari gabungan fotonya (Gambar~\ref{fig:ai}). Foto sesudah perbaikan dari petugas diperiksa dengan model yang sama sebelum Admin memvalidasi.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[kotak,minimum height=0.8cm,text width=0.9cm] (f) at (0,0) {Foto\\(1--3)};
+\node[kotak,minimum height=0.8cm,text width=1.9cm,font=\scriptsize] (e) at (1.95,0) {EfficientNet-B0\\fitur 1280-d};
+\node[kotak,text width=2.4cm,font=\scriptsize] (lr) at (4.95,0.55) {\istilah{Logistic regression}: kelas + \istilah{conf}};
+\node[kotak,text width=2.4cm,font=\scriptsize] (sim) at (4.95,-0.55) {\istilah{Cosine similarity} ke referensi};
+\coordinate (gab) at (6.6,0);
+\node[diamond,draw=aspal,aspect=2.0,inner sep=0.5pt,font=\scriptsize,align=center,fill=markamuda] (d) at (8.75,0) {\istilah{conf} $\geq$ 0,80\\dan \istilah{sim} $\geq$ 0,708?};
+\coordinate (cab) at (10.85,0);
+\node[kotak,fill=hijaumuda,text width=1.9cm,minimum height=0.6cm,font=\scriptsize] (y) at (12.3,0.55) {\textbf{Ya:} AI putuskan};
+\node[kotak,fill=birumuda,text width=1.9cm,minimum height=0.6cm,font=\scriptsize] (t) at (12.3,-0.55) {\textbf{Tidak:} ke Admin};
+\draw[panah] (f)--(e);
+\draw[draw=aspal,line width=0.6pt] (e.east)--++(0.3,0) coordinate (pecah);
+\draw[panah] (pecah)|-(lr.west); \draw[panah] (pecah)|-(sim.west);
+\draw[draw=aspal,line width=0.5pt] (lr.east)-|(gab) (sim.east)-|(gab);
+\draw[panah] (gab)--(d.west);
+\draw[draw=aspal,line width=0.5pt] (d.east)--(cab);
+\draw[panah] (cab)|-(y.west); \draw[panah] (cab)|-(t.west);
+\fill[aspal] (gab) circle (1.2pt) (cab) circle (1.2pt) (pecah) circle (1.2pt);
+\node[kotakgelap,text width=13.3cm,font=\scriptsize,anchor=north] (lap) at (6.1,-1.35) {\textbf{Keputusan per laporan (BR-07)}\\ada foto diterima $\rightarrow$ Sudin\enspace|\enspace semua ditolak $\rightarrow$ ditolak, banding 1 kali\enspace|\enspace selain itu $\rightarrow$ Admin};
+\end{tikzpicture}
+\caption{Alur keputusan verifikasi foto yang \istilah{uncertainty-aware}}
+\label{fig:ai}
+\end{figure}
+
+\subsubsection{Siklus status laporan}
+Setiap perpindahan status hanya boleh dilakukan pelaku tertentu dan punya syarat; misalnya penolakan wajib beralasan, dan tindak lanjut wajib berfoto. Alur tindak lanjut, validasi Admin, dan buka ulang oleh warga mengikuti JakLapor (diagram lengkap di Lampiran 2). Setiap perpindahan dicatat di linimasa dengan \istilah{hash} SHA-256 yang terantai ke entri sebelumnya, sehingga perubahan langsung di basis data terdeteksi oleh pemeriksaan publik.
+
+\subsection{Pengujian}
+\textbf{Pengujian yang sudah dilakukan.} Pengujian berjalan pada empat tingkat (Tabel~\ref{tab:uji}) dengan teknik \istilah{equivalence partitioning}, \istilah{boundary value analysis}, \istilah{decision table}, \istilah{state transition}, dan \istilah{branch coverage}. Semua test dijalankan otomatis oleh \istilah{Continuous Integration} (CI) di setiap \istilah{pull request}, bersama pemeriksaan gaya kode, batas antarmodul, kecocokan kontrak API, dan audit dependensi. Aturan status diuji pada seluruh 245 kombinasi status asal, status tujuan, dan pelaku.
+
+\begin{table}[!htb]
+\centering
+\caption{Ringkasan pengujian prototipe (cabang utama, 22 Desember 2026)}
+\label{tab:uji}
+\footnotesize\setstretch{1.0}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Tingkat} & \textbf{Yang diuji} & \textbf{Jumlah test}\\
+\midrule
+\istilah{Unit} & Aturan bisnis per modul (status, visibilitas, keputusan AI, wilayah) & 930\\
+\istilah{Integration} & Alur lintas modul lewat API, sistem desain, navigasi & 156\\
+\istilah{Acceptance} & Skenario penerimaan per \istilah{user story} (US-01, US-08, US-32, dll.) & 60\\
+\istilah{Architecture} & Batas antarmodul dan kontrak API yang dikunci & 35\\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total, semua lulus di CI} (\istilah{line + branch coverage} 97\%)} & \textbf{1.181}\\
+\istilah{System} (\istilah{browser}) & Alur utama dengan CSP asli + aksesibilitas WCAG 2.2 AA (axe-core); dijalankan terpisah, terakhir lulus 17 Des 2026 & 14\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Evaluasi model (prototipe, 18 November 2026).} Model dilatih dengan 802 foto dari 49 titik lokasi. Agar tidak terlalu optimistis, \istilah{cross-validation} dikelompokkan per titik lokasi (\istilah{grouped CV}), dan 155 foto dari 9 titik disisihkan sebagai \istilah{test set}. Hasilnya pada Gambar~\ref{fig:model}: akurasi CV terbaik 97,7\% (F1 makro 97,7\%), seluruh 155 foto \istilah{test set} benar, serta seluruh 82 gambar bukan jalan dan 300 foto kamera kendaraan ditandai ``tidak dikenali'' sehingga dikirim ke Admin. Semua foto berasal dari satu sumber, jadi angka ini \textbf{belum} menggambarkan akurasi pada foto warga Jakarta.
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.47\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.3cm,height=4.1cm,xmode=log,xtick={0.01,0.1,1},xticklabels={{0,01},{0,1},{1}},ymin=92,ymax=99,ylabel={\scriptsize Akurasi (\%)},xlabel={\scriptsize Regularisasi $C$},tick label style={font=\scriptsize},legend style={font=\tiny,at={(0.5,1.03)},anchor=south,draw=none,fill=none},legend columns=2,grid=major,grid style={garis!60}]
+\addplot[mark=*,thick,aspal] coordinates {(0.01,97.22)(0.1,97.68)(1,95.52)};
+\addplot[mark=square*,thick,oranye] coordinates {(0.01,94.50)(0.1,95.18)(1,93.12)};
+\legend{per foto, per titik lokasi}
+\end{axis}
+\end{tikzpicture}
+\caption{\istilah{Grouped 5-fold CV}}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.5\textwidth}\centering
+\setstretch{1.0}\scriptsize
+\begin{tabular}{@{}r|ccc@{}}
+\multicolumn{1}{c}{} & \multicolumn{3}{c}{\textbf{Prediksi}}\\
+\textbf{Aktual} & baik & kurang & rusak\\\hline
+baik & \cellcolor{hijaumuda}50 & 0 & 0\\
+kurang baik & 0 & \cellcolor{hijaumuda}45 & 0\\
+rusak & 0 & 0 & \cellcolor{hijaumuda}60\\
+\end{tabular}\\[6pt]
+\begin{tabular}{@{}lr@{}}
+Bukan jalan ditandai & 82/82\\
+Kamera kendaraan ditandai & 300/300\\
+\end{tabular}
+\caption{\istilah{Test set} 155 foto, 9 titik}
+\end{subfigure}
+\caption{Hasil evaluasi model pada data prototipe}
+\label{fig:model}
+\end{figure}
+
+\textbf{Pengujian dalam masa PKM.} (1) Model diuji pada paling sedikit 100 foto jalan Jakarta baru dari titik yang belum pernah dilihat model, dengan melaporkan akurasi keputusan otomatis (target $\geq$95\%), persentase yang diputuskan otomatis, dan persentase yang diteruskan ke Admin. (2) Keamanan diperiksa terhadap OWASP Top 10, termasuk otorisasi peran, validasi berkas unggahan, \istilah{rate limit}, dan penghapusan metadata EXIF. (3) \istilah{User Acceptance Test} dengan paling sedikit lima warga mengukur keberhasilan tugas, waktu melapor (target $\leq$60 detik pada 4 dari 5 peserta), dan kepuasan. (4) \istilah{Pilot} di satu kecamatan mengukur jumlah laporan valid, kesepakatan Admin dengan AI (target $\geq$90\%), dan waktu verifikasi ($\leq$24 jam). Selama belum ada kerja sama resmi, peran petugas dijalankan tim dan statistiknya diberi label SIMULASI.

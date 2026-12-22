@@ -1,0 +1,39 @@
+% ============================== BAB 2 ==============================
+\section{Tinjauan Pustaka}
+
+JalanKu menggabungkan lima bidang riset. Gambar~\ref{fig:peta-pustaka} memetakan setiap bidang ke komponen produk yang dibangun di atasnya.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.78cm]
+\foreach \i/\bid/\kom in {
+ 0/{2.1 Partisipasi warga dan bias pelaporan}/{Aplikasi ringan tanpa instalasi; jumlah laporan bukan ukuran kondisi jalan},
+ 1/{2.2 \istilah{Computer vision} untuk jalan}/{EfficientNet-B0 + \istilah{logistic regression} (ONNX, CPU)},
+ 2/{2.3 Keputusan \istilah{uncertainty-aware}}/{Ambang \istilah{confidence} 0,80 + \istilah{similarity} 0,708; ragu $\rightarrow$ Admin},
+ 3/{2.4 Integritas bukti digital}/{\istilah{Hash chain} SHA-256 per laporan + pemeriksaan publik},
+ 4/{2.5 Penentuan wilayah geospasial}/{\istilah{Point-in-polygon} + STRtree $\rightarrow$ Sudin tujuan}}{
+  \node[kotakabu,text width=4.6cm,minimum height=0.62cm,anchor=west,font=\scriptsize] (b\i) at (0,-\i) {\bid};
+  \node[kotakmarka,text width=6.3cm,minimum height=0.62cm,anchor=west,font=\scriptsize] (k\i) at (7.1,-\i) {\kom};
+  \draw[panah] (b\i.east)--(k\i.west);
+}
+\node[font=\scriptsize\bfseries,anchor=south] at ($(b0.north)+(0,0.05)$) {Bidang riset};
+\node[font=\scriptsize\bfseries,anchor=south] at ($(k0.north)+(0,0.05)$) {Komponen JalanKu};
+\end{tikzpicture}
+\caption{Peta tinjauan pustaka ke komponen JalanKu}
+\label{fig:peta-pustaka}
+\end{figure}
+
+\subsection{Partisipasi Warga dalam Pelaporan Layanan Publik}
+Teknologi digital membuat warga ikut menghasilkan layanan publik, bukan hanya menerimanya. Linders (2012) membaginya menjadi warga membantu pemerintah, pemerintah sebagai \istilah{platform}, dan warga melayani sesama warga; pelaporan jalan rusak termasuk kelompok pertama. Kanal seperti ini tidak otomatis merata: kajian layanan 311 di Boston menemukan bias distribusi pada pemakainya (Clark, Brudney dan Jang, 2013). Karena itu JalanKu dibuat ringan, tanpa instalasi, bisa dipakai di layar 360 piksel, dan jumlah laporan tidak dianggap sebagai ukuran langsung kondisi jalan.
+
+\subsection{Deteksi Kondisi Jalan dengan \textit{Computer Vision}}
+Maeda dkk. (2018) menunjukkan kerusakan jalan bisa dideteksi dan diklasifikasi dari foto ponsel dengan \istilah{convolutional neural network} (CNN); karya ini berkembang menjadi \istilah{dataset} multinasional RDD2022 (Arya dkk., 2024). Data tersebut umumnya diambil dari kamera kendaraan, sehingga berbeda dari foto yang dikirim warga. Untuk data kecil, \istilah{transfer learning} memakai bobot \istilah{pretrained} dari data besar seperti ImageNet. JalanKu memakai EfficientNet-B0, arsitektur yang hemat parameter dan komputasi (Tan dan Le, 2019), sebagai \istilah{feature extractor} beku. Evaluasinya dikelompokkan per lokasi, karena pembagian acak pada data yang berdekatan memberi hasil terlalu optimistis (Roberts dkk., 2017).
+
+\subsection{Keputusan yang Sadar Ketidakpastian}
+\istilah{Neural network} modern cenderung terlalu percaya diri, sehingga skor \istilah{confidence} tidak selalu sama dengan peluang benar (Guo dkk., 2017). Model juga bisa memberi skor tinggi pada gambar yang jauh dari data latihnya (\istilah{out-of-distribution}). Probabilitas maksimum hanya menjadi \istilah{baseline} untuk mendeteksinya (Hendrycks dan Gimpel, 2016), sedangkan jarak ke tetangga terdekat di ruang fitur terbukti lebih efektif (Sun dkk., 2022). \istilah{Selective classification} mengizinkan model menolak memutuskan agar kesalahan pada kasus yang diputuskan tetap rendah (Geifman dan El-Yaniv, 2017). JalanKu memakai keduanya: keputusan otomatis hanya diambil bila \istilah{confidence} dan \istilah{similarity} sama-sama melewati ambang; selain itu Admin yang memutuskan.
+
+\subsection{Integritas Bukti Digital}
+Foto bisa disunting atau dibuat model generatif, dan setiap teknik forensik citra hanya efektif untuk jenis manipulasi tertentu (Farid, 2009). Pendekatan yang berkembang adalah mencatat asal-usul gambar sejak diambil lewat manifes bertanda tangan digital (C2PA, 2024). Riwayat penanganan bisa dilindungi dengan \istilah{hash chain}: setiap catatan memuat \istilah{hash} catatan sebelumnya (Haber dan Stornetta, 1991). Schneier dan Kelsey (1999) menerapkannya pada \istilah{audit log}, dan Crosby dan Wallach (2009) menunjukkan log seperti ini baru dapat dipercaya penuh bila pihak luar ikut memegang ujung rantainya. JalanKu menyimpan SHA-256 (NIST, 2015) untuk setiap entri riwayat dan menyediakan pemeriksaan publik. Keterbatasannya, pemegang basis data masih bisa menulis ulang seluruh rantai, sehingga menerbitkan \istilah{hash} ujung ke pihak luar menjadi langkah lanjut.
+
+\subsection{Penentuan Wilayah Geospasial}
+Menentukan wilayah yang memuat suatu koordinat adalah masalah \istilah{point-in-polygon}. Agar tidak semua poligon diperiksa, dipakai \istilah{spatial index} R-tree (Guttman, 1984) dalam varian STRtree untuk data yang jarang berubah. JalanKu memuat batas 42 kecamatan DKI Jakarta daratan ke indeks ini untuk menentukan Sudin tujuan, dan menawarkan laporan aktif dalam radius 25 meter sebagai kemungkinan duplikat. Data batas GADM hanya untuk pemakaian non-komersial (GADM, t.t.), sehingga perlu diganti data resmi sebelum dipakai bersama instansi.

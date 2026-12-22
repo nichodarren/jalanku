@@ -1,0 +1,84 @@
+% ============================== BAB 1 ==============================
+\begin{center}
+\textbf{JALANKU: SISTEM PELAPORAN JALAN RUSAK JAKARTA DENGAN VERIFIKASI FOTO BERBASIS KECERDASAN BUATAN DAN RIWAYAT PERBAIKAN TAHAN MANIPULASI}
+\end{center}
+\vspace{2pt}
+
+\section{Pendahuluan}
+
+\subsection{Latar Belakang}
+
+Kerusakan jalan di Jakarta terjadi dalam jumlah besar dan berulang. Sampai 2 Februari 2026, Dinas Bina Marga Provinsi DKI Jakarta sudah menangani 8.528 titik jalan rusak sejak awal tahun (Republika, 2026). Pada Januari sampai Maret 2026, Pemerintah Provinsi DKI Jakarta menerima 62.571 pengaduan warga untuk semua jenis aduan (Metro TV, 2026a). Kanal pelaporannya sudah ada, antara lain fitur JakLapor di aplikasi JAKI dan nomor aduan 021-3844444 (Berita Jakarta, 2026). Penyelenggara jalan juga wajib segera memperbaiki jalan rusak atau memasang tanda bila belum bisa memperbaikinya (Republik Indonesia, 2009).
+
+Masalahnya bukan lagi \emph{bisa melapor atau tidak}, tetapi \emph{apakah laporan dan tindak lanjutnya bisa dipercaya}. Pada April 2026, sebuah tindak lanjut aduan di JAKI terbukti memakai foto hasil rekayasa kecerdasan buatan (RRI, 2026). Lurah terkait dinonaktifkan (Metro TV, 2026b), dan JAKI direncanakan meminta dokumentasi yang diambil langsung di lapangan (Antara, 2026). Kasus ini menunjukkan tiga celah pada alur pengaduan saat ini (Gambar~\ref{fig:celah}): laporan masuk tanpa penyaringan otomatis, bukti perbaikan tidak diperiksa, dan riwayat penanganan tidak terbuka untuk publik.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=0.42cm]
+\node[kotak,minimum width=2.1cm,minimum height=0.95cm] (w) {Warga\\memotret};
+\node[kotak,right=of w,minimum width=2.3cm,minimum height=0.95cm] (k) {Kanal aduan\\(JakLapor)};
+\node[kotak,right=of k,minimum width=2.3cm,minimum height=0.95cm] (s) {Sudin\\Bina Marga};
+\node[kotak,right=of s,minimum width=2.4cm,minimum height=0.95cm] (b) {Bukti tindak\\lanjut + selesai};
+\draw[panah] (w)--(k); \draw[panah] (k)--(s); \draw[panah] (s)--(b);
+\node[celah] at ($(w.east)!0.5!(k.west)+(0,0.75)$) (c1) {1};
+\node[celah] at ($(b.north)+(0,0.3)$) (c2) {2};
+\node[celah] at ($(b.east)+(0.3,0)$) (c3) {3};
+% masalah
+\node[label,text width=3.3cm,anchor=north] (m1) at ($(w.south)!0.5!(k.south)+(0,-0.35)$) {\textcolor{rusak}{\textbf{1}} Foto bukan jalan dan laporan ganda diperiksa manual};
+\node[label,text width=3.1cm,anchor=north] (m2) at ($(s.south)!0.5!(b.south)+(0,-0.35)$) {\textcolor{rusak}{\textbf{2}} Foto bukti perbaikan bisa palsu (kasus April 2026)};
+\node[label,text width=2.1cm,anchor=north west] (m3) at ($(b.south east)+(0.05,-0.35)$) {\textcolor{rusak}{\textbf{3}} Riwayat tidak terbuka dan bisa diubah};
+% solusi
+\node[kotakmarka,text width=3.2cm,anchor=north,font=\scriptsize] (j1) at ($(m1.south)+(0,-0.2)$) {AI menyaring foto, kasus ragu ke Admin, cek duplikat 25 m};
+\node[kotakmarka,text width=3.0cm,anchor=north,font=\scriptsize] (j2) at ($(m2.south)+(0,-0.2)$) {AI memeriksa foto sesudah, Admin memvalidasi, warga menilai};
+\node[kotakmarka,text width=2.1cm,anchor=north west,font=\scriptsize] (j3) at ($(m3.south west)+(0,-0.2)$) {Peta publik dan \istilah{hash chain}};
+\node[font=\scriptsize\bfseries,anchor=east] at ($(j1.west)+(-0.05,0)$) {JalanKu};
+\end{tikzpicture}
+\caption{Tiga celah pada alur pengaduan jalan rusak dan jawaban JalanKu}
+\label{fig:celah}
+\end{figure}
+
+\textbf{Sumber inspirasi.} JalanKu memodifikasi dua produk yang sudah ada. Pertama, \textbf{JakLapor di aplikasi JAKI} buatan Pemerintah Provinsi DKI Jakarta. Alur dasarnya (foto, lokasi, deskripsi, tinjau, laporan publik atau privat, tindak lanjut, validasi, selesai) kami tiru agar JalanKu dapat menjadi \emph{peningkatan} untuk kanal resmi, bukan pesaingnya. Kedua, \textbf{FixMyStreet} buatan mySociety (Inggris), yang sejak 2007 menampilkan laporan warga di peta publik dan meneruskannya ke instansi. Sisi AI merujuk pada riset deteksi kerusakan jalan dari citra, antara lain \istilah{dataset} RDD2022 (Arya dkk., 2024).
+
+\textbf{Aspek penyempurnaan.} JalanKu menambahkan empat hal yang belum kami temukan bersamaan pada produk sejenis (Tabel~\ref{tab:banding}): (1) foto laporan disaring \istilah{machine learning} yang \istilah{uncertainty-aware}, sehingga kasus yang tidak yakin diserahkan ke manusia; (2) foto bukti perbaikan juga diperiksa AI sebelum Admin memvalidasi dan warga menilai; (3) setiap perubahan status dikunci dengan \istilah{hash chain} sehingga perubahan diam-diam di basis data terdeteksi; (4) laporan dikirim otomatis ke Suku Dinas (Sudin) Bina Marga yang berwenang berdasarkan koordinat.
+
+\begin{table}[!htb]
+\centering
+\caption{Perbandingan JalanKu dengan produk sejenis}
+\label{tab:banding}
+\footnotesize
+\setstretch{1.0}
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.75cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.75cm}>{\centering\arraybackslash}p{1.65cm}@{}}
+\toprule
+\textbf{Aspek} & \textbf{JakLapor} & \textbf{FixMyStreet} & \textbf{SP4N-LAPOR!} & \textbf{JalanKu}\\
+\midrule
+Cakupan & Aduan DKI & Fasilitas umum (UK) & Aduan nasional & Jalan rusak DKI\\
+Lapor foto + lokasi, status tindak lanjut & Ya & Ya & Ya & Ya\\
+Peta publik kondisi jalan + riwayat perbaikan & Belum ditemukan & Ya & Belum ditemukan & \textbf{Ya}\\
+Foto laporan disaring AI & Belum ditemukan & Belum ditemukan & Belum ditemukan & \textbf{Ya}\\
+Foto bukti perbaikan diperiksa AI & Belum ditemukan & Belum ditemukan & Belum ditemukan & \textbf{Ya}\\
+Riwayat status tahan diubah diam-diam & Tidak diketahui & Tidak diketahui & Tidak diketahui & \textbf{Ya}\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\scriptsize Keterangan: kolom produk lain berdasarkan penelusuran informasi publik oleh tim (November--Desember 2026). ``Belum ditemukan'' tidak berarti dipastikan tidak ada.
+\end{table}
+
+\textbf{Fase final.} Prototipe fungsional sudah dibangun dan diuji otomatis (Subbab~3.4). Fase final yang dituju dalam masa PKM adalah \textbf{prototipe yang teruji di lapangan}: model diuji dengan foto jalan Jakarta asli, aplikasi berjalan daring dengan HTTPS, dan diujicobakan (\istilah{pilot}) di satu kecamatan.
+
+\subsection{Tujuan}
+\begin{enumerate}[nosep,leftmargin=*]
+\item Menghasilkan aplikasi web (PWA) yang memungkinkan warga melapor jalan rusak dengan 1 sampai 3 foto dalam waktu paling lama 60 detik.
+\item Menerapkan model klasifikasi foto jalan dengan akurasi keputusan otomatis paling sedikit 95\% pada paling sedikit 100 foto jalan Jakarta baru, dievaluasi per titik lokasi.
+\item Membuat tindak lanjut dapat diperiksa publik: peta, linimasa status, pemeriksaan AI atas foto perbaikan, validasi Admin, penilaian warga, dan riwayat ber-\istilah{hash chain}.
+\item Menguji penerimaan aplikasi dalam \istilah{pilot} di satu kecamatan bersama mitra.
+\end{enumerate}
+
+\subsection{Prediksi Manfaat}
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Warga:} cukup memotret dan menandai lokasi, tanpa perlu tahu instansi mana yang berwenang, lalu memantau laporannya sampai selesai.
+\item \textbf{Sudin Bina Marga:} menerima laporan yang sudah tersaring, tidak ganda, dan terurut menurut skor prioritas, sehingga waktu pemeriksaan manual berkurang.
+\item \textbf{Pemprov DKI (JakLapor):} mendapat contoh fitur verifikasi foto dan riwayat tahan manipulasi yang dapat diintegrasikan ke kanal resmi.
+\item \textbf{Publik dan akademisi:} gambaran terbuka tentang kondisi dan penanganan jalan. Kegiatan ini selaras dengan SDG 11.2, 11.3, dan 16.6.
+\end{itemize}
+
+\subsection{Luaran}
+Luaran wajib: (1) laporan kemajuan, (2) laporan akhir, (3) prototipe fungsional berupa aplikasi web JalanKu beserta model verifikasi foto, dan (4) akun media sosial kegiatan. Luaran tambahan: video demonstrasi prototipe, pendaftaran hak cipta program komputer, dan draf artikel ilmiah berjudul kerja \emph{Verifikasi Foto Jalan Rusak yang Sadar Ketidakpastian pada Pelaporan Warga}.
