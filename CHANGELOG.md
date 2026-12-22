@@ -21,6 +21,9 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - `POST /api/laporan` now requires `keterangan` (20–2000 characters) and `pernyataan=true`, and accepts `detail_alamat` and `visibilitas`; `POST /api/lokasi` returns `alamat`. The privacy policy mentions Nominatim and private reports.
 - The progress tracker has six steps (Dikirim, Diperiksa, Diteruskan, Proses, Tindak lanjut, Selesai); after-repair photo checks (BR-08, US-31) now happen at the follow-up step; notifications cover follow-up, return and reopen.
 
+### Fixed
+- The officer "Kirim tindak lanjut" form no longer overflows the screen on phones: the file input shrinks to the width of the sheet. The close button of every sheet is round again instead of oval.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

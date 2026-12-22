@@ -220,3 +220,20 @@ def test_tanpa_koneksi_banner_dan_pesan_berbahasa_indonesia(buka):
     p.wait_for_timeout(600)
     assert p.locator("#banner-koneksi").count() == 0
     assert not h.galat, h.galat
+
+
+@pytest.mark.parametrize("lebar", [320, 360, 390])
+def test_lembar_tindak_lanjut_tidak_melebar_keluar_layar(buka, foto_simulasi, lebar):
+    """Lebar bawaan input berkas tidak boleh mendorong form petugas keluar layar HP."""
+    h = buka("petugas", "#/petugas", lebar=lebar)
+    p = h.page
+    p.get_by_role("button", name="Kirim tindak lanjut").first.click()
+    lembar = p.locator("dialog.lembar[open]")
+    lembar.locator('input[type="file"]').set_input_files(str(foto_simulasi))
+    p.wait_for_timeout(400)
+    assert lembar.locator(".lembar-isi").evaluate("(e) => e.scrollWidth - e.clientWidth") <= 0
+    kanan = lembar.locator("textarea, button[type=submit]").evaluate_all(
+        "(semua) => Math.max(...semua.map((e) => e.getBoundingClientRect().right))"
+    )
+    assert kanan <= lebar
+    assert not h.galat, h.galat
