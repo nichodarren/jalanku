@@ -62,7 +62,10 @@ jobs:
       - name: Audit keamanan dependency
         run: |
           pip install pip-audit
-          pip-audit -r requirements.lock --progress-spinner off
+          # CVE-2026-137940 (pillow <= 13.0.0, medium): belum ada versi perbaikan per 22 Des 2026.
+          # Celahnya di ImageMath, yang tidak dipakai JalanKu; foto juga dibatasi JPG/PNG/WebP (contoh serangan: TIFF).
+          # CABUT --ignore-vuln ini begitu pillow merilis perbaikannya dan requirements.lock dinaikkan.
+          pip-audit -r requirements.lock --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Sintaks JavaScript frontend
         run: |
