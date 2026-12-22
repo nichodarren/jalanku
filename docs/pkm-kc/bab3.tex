@@ -72,24 +72,31 @@ Setiap foto diubah menjadi vektor fitur oleh EfficientNet-B0 beku, lalu \istilah
 \begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[kotak,minimum height=0.8cm,text width=1.1cm] (f) at (0,0) {Foto\\(1--3)};
-\node[kotak,minimum height=0.8cm,text width=1.9cm,font=\scriptsize] (e) at (2.05,0) {EfficientNet-B0\\fitur 1280-d};
-\node[kotak,text width=3.0cm,font=\scriptsize] (lr) at (5.05,0.5) {\istilah{Logistic regression}: kelas + \istilah{conf}};
-\node[kotak,text width=3.0cm,font=\scriptsize] (sim) at (5.05,-0.5) {\istilah{Cosine similarity} ke referensi};
-\node[diamond,draw=aspal,aspect=1.9,inner sep=0pt,font=\scriptsize,align=center,fill=markamuda] (d) at (8.35,0) {\istilah{conf} $\geq$ 0,80\\dan\\\istilah{sim} $\geq$ 0,708?};
-\node[kotak,fill=hijaumuda,text width=2.35cm,font=\scriptsize] (y) at (11.55,0.55) {\textbf{Ya:} AI memutuskan (rusak / jalan baik)};
-\node[kotak,fill=birumuda,text width=2.35cm,font=\scriptsize] (t) at (11.55,-0.55) {\textbf{Tidak:} ragu atau bukan jalan};
-\draw[panah] (f)--(e); \draw[panah] (e.east)--++(0.2,0)|-(lr.west); \draw[panah] (e.east)--++(0.2,0)|-(sim.west);
-\draw[panah] (lr.east)-|($(d.west)+(-0.2,0)$)--(d.west); \draw[panah] (sim.east)-|($(d.west)+(-0.2,0)$);
-\draw[panah] (d.east)--++(0.25,0)|-(y.west); \draw[panah] (d.east)--++(0.25,0)|-(t.west);
-\node[kotakgelap,text width=13.0cm,font=\scriptsize,anchor=north] (lap) at (5.85,-1.25) {\textbf{Keputusan per laporan (BR-07):} ada foto diterima $\rightarrow$ diteruskan ke Sudin;\enspace semua foto ditolak $\rightarrow$ ditolak (banding 1 kali);\enspace selain itu $\rightarrow$ antrean Admin};
+\node[kotak,minimum height=0.8cm,text width=0.9cm] (f) at (0,0) {Foto\\(1--3)};
+\node[kotak,minimum height=0.8cm,text width=1.9cm,font=\scriptsize] (e) at (1.95,0) {EfficientNet-B0\\fitur 1280-d};
+\node[kotak,text width=2.4cm,font=\scriptsize] (lr) at (4.95,0.55) {\istilah{Logistic regression}: kelas + \istilah{conf}};
+\node[kotak,text width=2.4cm,font=\scriptsize] (sim) at (4.95,-0.55) {\istilah{Cosine similarity} ke referensi};
+\coordinate (gab) at (6.6,0);
+\node[diamond,draw=aspal,aspect=2.0,inner sep=0.5pt,font=\scriptsize,align=center,fill=markamuda] (d) at (8.75,0) {\istilah{conf} $\geq$ 0,80\\dan \istilah{sim} $\geq$ 0,708?};
+\coordinate (cab) at (10.85,0);
+\node[kotak,fill=hijaumuda,text width=1.9cm,minimum height=0.6cm,font=\scriptsize] (y) at (12.3,0.55) {\textbf{Ya:} AI putuskan};
+\node[kotak,fill=birumuda,text width=1.9cm,minimum height=0.6cm,font=\scriptsize] (t) at (12.3,-0.55) {\textbf{Tidak:} ke Admin};
+\draw[panah] (f)--(e);
+\draw[draw=aspal,line width=0.6pt] (e.east)--++(0.3,0) coordinate (pecah);
+\draw[panah] (pecah)|-(lr.west); \draw[panah] (pecah)|-(sim.west);
+\draw[draw=aspal,line width=0.5pt] (lr.east)-|(gab) (sim.east)-|(gab);
+\draw[panah] (gab)--(d.west);
+\draw[draw=aspal,line width=0.5pt] (d.east)--(cab);
+\draw[panah] (cab)|-(y.west); \draw[panah] (cab)|-(t.west);
+\fill[aspal] (gab) circle (1.2pt) (cab) circle (1.2pt) (pecah) circle (1.2pt);
+\node[kotakgelap,text width=13.3cm,font=\scriptsize,anchor=north] (lap) at (6.1,-1.35) {\textbf{Keputusan per laporan (BR-07)}\\ada foto diterima $\rightarrow$ Sudin\enspace|\enspace semua ditolak $\rightarrow$ ditolak, banding 1 kali\enspace|\enspace selain itu $\rightarrow$ Admin};
 \end{tikzpicture}
 \caption{Alur keputusan verifikasi foto yang \istilah{uncertainty-aware}}
 \label{fig:ai}
 \end{figure}
 
 \subsubsection{Siklus status laporan}
-Setiap perpindahan status hanya boleh dilakukan pelaku tertentu dan punya syarat; misalnya penolakan wajib beralasan, dan tindak lanjut wajib berfoto. Alur tindak lanjut, validasi Admin, dan buka ulang oleh warga mengikuti JakLapor (diagram lengkap di Lampiran 5). Setiap perpindahan dicatat di linimasa dengan \istilah{hash} SHA-256 yang terantai ke entri sebelumnya, sehingga perubahan langsung di basis data terdeteksi oleh pemeriksaan publik.
+Setiap perpindahan status hanya boleh dilakukan pelaku tertentu dan punya syarat; misalnya penolakan wajib beralasan, dan tindak lanjut wajib berfoto. Alur tindak lanjut, validasi Admin, dan buka ulang oleh warga mengikuti JakLapor (diagram lengkap di Lampiran 2). Setiap perpindahan dicatat di linimasa dengan \istilah{hash} SHA-256 yang terantai ke entri sebelumnya, sehingga perubahan langsung di basis data terdeteksi oleh pemeriksaan publik.
 
 \subsection{Pengujian}
 \textbf{Pengujian yang sudah dilakukan.} Pengujian berjalan pada empat tingkat (Tabel~\ref{tab:uji}) dengan teknik \istilah{equivalence partitioning}, \istilah{boundary value analysis}, \istilah{decision table}, \istilah{state transition}, dan \istilah{branch coverage}. Semua test dijalankan otomatis oleh \istilah{Continuous Integration} (CI) di setiap \istilah{pull request}, bersama pemeriksaan gaya kode, batas antarmodul, kecocokan kontrak API, dan audit dependensi. Aturan status diuji pada seluruh 245 kombinasi status asal, status tujuan, dan pelaku.
@@ -120,7 +127,7 @@ Setiap perpindahan status hanya boleh dilakukan pelaku tertentu dan punya syarat
 \centering
 \begin{subfigure}[b]{0.47\textwidth}\centering
 \begin{tikzpicture}
-\begin{axis}[width=6.3cm,height=4.1cm,xmode=log,xtick={0.01,0.1,1},xticklabels={{0,01},{0,1},{1}},ymin=92,ymax=99,ylabel={\scriptsize Akurasi (\%)},xlabel={\scriptsize Regularisasi $C$},tick label style={font=\scriptsize},legend style={font=\tiny,at={(0.03,0.03)},anchor=south west,draw=none,fill=white,fill opacity=0.8,text opacity=1},legend columns=1,grid=major,grid style={garis!60}]
+\begin{axis}[width=6.3cm,height=4.1cm,xmode=log,xtick={0.01,0.1,1},xticklabels={{0,01},{0,1},{1}},ymin=92,ymax=99,ylabel={\scriptsize Akurasi (\%)},xlabel={\scriptsize Regularisasi $C$},tick label style={font=\scriptsize},legend style={font=\tiny,at={(0.5,1.03)},anchor=south,draw=none,fill=none},legend columns=2,grid=major,grid style={garis!60}]
 \addplot[mark=*,thick,aspal] coordinates {(0.01,97.22)(0.1,97.68)(1,95.52)};
 \addplot[mark=square*,thick,oranye] coordinates {(0.01,94.50)(0.1,95.18)(1,93.12)};
 \legend{per foto, per titik lokasi}

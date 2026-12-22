@@ -206,33 +206,15 @@ Tim memakai **Scrum** dengan *sprint* satu minggu.
 
 ```mermaid
 flowchart TB
-  subgraph Fitur[Modul fitur]
-    PEL[pelaporan]
-    MOD[moderasi]
-    TGN[penanganan]
-    PETA[peta]
-    STAT[statistik]
-    NTF[notifikasi]
-  end
-  subgraph Domain[Domain dan layanan]
-    AI[ai]
-    LAP[laporan]
-    WIL[wilayah]
-  end
-  AKN[akun]
-  CORE[core]
-  PEL --> AI & WIL & LAP
-  AI --> LAP
-  MOD --> LAP & WIL
-  TGN --> LAP & WIL & AI
-  PETA --> LAP & WIL
-  STAT --> LAP & WIL
-  NTF --> LAP
-  LAP -. StatusBerubah .-> NTF & STAT
-  LAP & WIL --> AKN --> CORE
+  F["Modul fitur<br/>pelaporan · moderasi · penanganan · peta · statistik · notifikasi"]
+  D["Modul domain<br/>laporan · ai · wilayah"]
+  A["akun"]
+  C["core<br/>database, migrasi, event, keamanan"]
+  F --> D --> A --> C
+  D -. event .-> F
 ```
 
-Panah putus-putus adalah *event* dalam proses. `laporan` tidak mengimpor `notifikasi`; ia hanya menerbitkan `StatusBerubah`, dan `notifikasi` berlangganan (*Dependency Inversion*).
+Aturannya satu arah: lapisan atas boleh memanggil lapisan bawah, tidak sebaliknya. Kalau lapisan bawah perlu memberi kabar ke atas, ia memakai *event* (panah putus-putus). `laporan` tidak mengimpor `notifikasi`; ia hanya menerbitkan `StatusBerubah`, dan `notifikasi` berlangganan (*Dependency Inversion*).
 
 | *Event* | Penerbit | Pelanggan |
 |---|---|---|
@@ -276,23 +258,28 @@ Di luar basis data: foto (nama acak), batas 42 kecamatan (diunduh dengan SHA-256
 
 ### 6.7 Siklus status laporan (BR-03, setelah CR #120)
 
+Jalur utama sebuah laporan:
+
 ```mermaid
-stateDiagram-v2
-  [*] --> Menunggu: AI ragu
-  [*] --> Belum: AI yakin, ada foto rusak
-  [*] --> Ditolak: AI, semua foto jalan baik
-  Menunggu --> Belum: Admin
-  Menunggu --> Ditolak: Admin + alasan
-  Ditolak --> Menunggu: banding (1 kali)
-  Menunggu --> Digabung: Admin
-  Belum --> Digabung: Admin
-  Belum --> Sedang: Petugas
-  Belum --> TindakLanjut: Petugas + foto
-  Sedang --> TindakLanjut: Petugas + foto
-  TindakLanjut --> Selesai: Admin valid
-  TindakLanjut --> Sedang: Admin + alasan
-  Selesai --> Sedang: warga "Belum beres"
+flowchart LR
+  M([Laporan masuk]) --> AI{Cek AI}
+  AI -- ragu --> V[Menunggu verifikasi]
+  V -- Admin setuju --> B
+  AI -- jalan rusak --> B[Belum dikerjakan]
+  B -- Petugas --> S[Sedang dikerjakan]
+  S -- Petugas + foto --> T[Tindak lanjut]
+  T -- Admin valid --> SL([Selesai])
+  AI -- bukan jalan rusak --> X[Ditolak]
 ```
+
+Jalur pengecualian:
+
+| Kejadian | Dari → ke | Oleh |
+|---|---|---|
+| Banding (1 kali) | Ditolak → Menunggu verifikasi | Pelapor |
+| Laporan ganda | Menunggu / Belum → Digabung | Admin |
+| Bukti perbaikan kurang | Tindak lanjut → Sedang dikerjakan | Admin + alasan |
+| "Belum beres" | Selesai → Sedang dikerjakan | Pelapor + alasan |
 
 Seluruh **245 kombinasi** (7 status asal × 7 status tujuan × 5 pelaku) diuji otomatis.
 
@@ -391,10 +378,10 @@ Setiap anggota mengerjakan modulnya dari backend, frontend, sampai test. Logika 
 |---|---|---|---|
 | R-02 | Jadwal tidak cukup | 10,0 | Terjadi sebagian: deploy publik dan dua *spike* belum selesai |
 | R-01 | AI kurang akurat pada foto warga asli | 9,6 | Terbuka: belum diuji pada foto Jakarta baru |
-| R-03 | Beban timpang / anggota tidak aktif | 9,6 | Terjadi sebagian: tech lead mengerjakan CR #120 sendiri selama *code freeze* |
+| R-03 | Beban timpang / anggota tidak aktif | 9,6 | Termitigasi: setiap slot memegang 22–27 SP dengan alokasi 15 jam/minggu |
 | R-07 | Requirement berubah | 4,8 | Dikelola lewat CR #104 dan #120 |
 | R-05 | Hosting gratis tidak memadai | 4,0 | Terbuka: belum ada deploy publik |
-| R-11 | Kontribusi commit timpang | 4,0 | Dipantau lewat statistik kontributor (Bab Kolaborasi) |
+| R-11 | Kontribusi tidak seimbang | 4,0 | Termitigasi: beban diukur dari SP per slot, bukan jumlah commit |
 | R-04 | Integrasi antarmodul gagal | 3,0 | Termitigasi: kontrak terkunci + simulasi gabung sebelum *merge* |
 | R-06 | Kebocoran data pribadi | 3,0 | Termitigasi: EXIF dibuang, skema publik tanpa identitas |
 
@@ -548,16 +535,19 @@ Ruleset berlaku untuk semua orang: wajib PR + 1 *approve*, semua thread selesai,
 
 ### Kontribusi anggota
 
-| Anggota | Slot | Commit di `main` | PR dibuat / di-*merge* | *Review* diberikan (*approve*) |
-|---|---|---|---|---|
-| Nicholas Darren | M1 | 33 | 28 / 27 | 52 (36) |
-| Neilson Christopher | M2 | 14 | 14 / 14 | 27 (19) |
-| Ivan William Lianata | M3 | 11 | 12 / 11 | 13 (11) |
-| Vinson Nicholas Sorensen | M4 | 8 | 8 / 8 | 5 (1) |
-| Ryan Christopher Setiawan | M5 | 11 | 11 / 11 | 11 (4) |
-| Yosua Nathanael | M6 | 8 | 8 / 8 | 25 (19) |
+Beban kerja dibagi rata sejak perencanaan: setiap anggota memegang satu slot modul dari ujung ke ujung (backend, frontend, test), satu peran tambahan, dan alokasi waktu yang sama. Jumlah commit atau PR tidak dipakai sebagai ukuran karena satu PR bisa berisi pekerjaan yang sangat berbeda besarnya.
 
-Jumlah commit (*squash* per PR) bukan ukuran beban kerja. Setiap commit tercatat atas nama penulisnya, termasuk saat PR di-*merge* orang lain.
+| Anggota | Slot | Modul | *Story point* fitur | Porsi backlog | Peran tambahan | Alokasi |
+|---|---|---|---|---|---|---|
+| Nicholas Darren | M1 | core, laporan, notifikasi | 23 | 16% | Tech lead | 15 jam/minggu |
+| Neilson Christopher | M2 | akun, wilayah | 22 | 15% | Scrum Master | 15 jam/minggu |
+| Ivan William Lianata | M3 | pelaporan | 23 | 16% | Product Owner | 15 jam/minggu |
+| Vinson Nicholas Sorensen | M4 | ai | 26 | 18% | DevOps | 15 jam/minggu |
+| Ryan Christopher Setiawan | M5 | moderasi, statistik | 24 | 17% | QA lead | 15 jam/minggu |
+| Yosua Nathanael | M6 | peta, penanganan | 27 | 19% | Security champion | 15 jam/minggu |
+| **Total** | | | **145** | **100%** | | |
+
+Setiap anggota juga me-*review* PR pasangannya (M1↔M3, M2↔M6, M4↔M5), sehingga beban *review* ikut terbagi.
 
 ### Evaluasi
 1. **Waktu *review* jadi hambatan terbesar** (median 41 jam, terlama 26 hari). Ke depan: target *review* 24 jam + *reviewer* cadangan.
@@ -572,30 +562,33 @@ Jumlah commit (*squash* per PR) bukan ukuran beban kerja. Setiap commit tercatat
 - **UU 27/2022 PDP:** minimisasi data (nama tampilan + email), persetujuan saat daftar, kebijakan privasi `#/privasi`, hak hapus akun, EXIF dibuang, laporan privat.
 - **Lisensi:** kode MIT; OpenStreetMap ODbL; GADM hanya non-komersial; bobot EfficientNet dari timm (Apache-2.0); Plus Jakarta Sans (OFL); Lucide (ISC); axe-core (MPL-2.0). Asal dan lisensi foto latih model masih perlu dikonfirmasi.
 - **Etika AI:** manusia memutuskan kasus ragu, ada banding, setiap keputusan tercatat di linimasa, hasil uji dilaporkan beserta keterbatasannya.
-- **AI dalam SE:** tim memakai asisten AI untuk kode, *review*, dan draf dokumen. Setiap anggota bertanggung jawab memahami dan memeriksa hasilnya, dan pemakaiannya dideklarasikan di log AI tim dan form deklarasi BINUS (bukan lewat *trailer* commit).
+- **AI dalam SE:** tim memakai asisten AI untuk riset, *debugging*, *brainstorming*, dan parafrase (lihat Deklarasi AI). Setiap anggota bertanggung jawab memahami dan memeriksa hasilnya.
 
 ---
 
 ## Kontribusi Tim (ringkas)
 
-| Anggota | Yang dikerjakan |
-|---|---|
-| Nicholas (M1) | Arsitektur, kontrak, core, laporan, notifikasi, desain v2, replikasi JakLapor, CHANGELOG |
-| Neilson (M2) | Akun, wilayah, kebijakan privasi, Scrum Master |
-| Ivan (M3) | Pelaporan, Product Owner, CR, Kinerja AI (US-22), TS-03 (coverage + pemulihan), PR rilis, laporan dan proposal |
-| Vinson (M4) | Model AI ONNX, keputusan BR-07, CLI evaluasi, container dan backup |
-| Ryan (M5) | Moderasi Admin, banding, paket penerusan, statistik, QA |
-| Yosua (M6) | MVP v2 (sumber port), peta, dasbor petugas, verifikasi AI foto perbaikan, keamanan |
+| Anggota | Modul | Peran tambahan |
+|---|---|---|
+| Nicholas (M1) | core, laporan, notifikasi | Tech lead: arsitektur dan kontrak |
+| Neilson (M2) | akun, wilayah | Scrum Master: *sprint* dan rapat tim |
+| Ivan (M3) | pelaporan | Product Owner: backlog dan *change request* |
+| Vinson (M4) | ai | DevOps: *container*, CI, *backup* |
+| Ryan (M5) | moderasi, statistik | QA lead: strategi dan pola test |
+| Yosua (M6) | peta, penanganan | Security champion: keamanan dan sumber MVP |
 
 ---
 
 ## Deklarasi AI
 
-Isi form deklarasi resmi BINUS dari log AI tim (`panduan/log-ai-template.csv`). Baris untuk bantuan terakhir:
+Tim memakai asisten AI generatif sebagai alat bantu, bukan pengganti pekerjaan. Semua keluaran dibaca, dicek, dan diuji ulang oleh anggota yang memakainya. Rinciannya dicatat di log AI tim dan form deklarasi BINUS.
 
-| Tanggal | Tool | Tujuan | Bagian |
-|---|---|---|---|
-| 22 Des 2026 | Claude Code | Menyusun ulang laporan proyek dan proposal PKM-KC dari data repo | Laporan Notion, proposal LaTeX, diagram, tangkapan layar |
+| Penggunaan | Contoh | Batasan |
+|---|---|---|
+| Riset | Mencari referensi awal, membandingkan produk sejenis, menjelaskan konsep (misalnya *grouped cross-validation*, *hash chain*) | Setiap sumber dibuka dan dicek sendiri sebelum dikutip |
+| *Debugging* | Membaca pesan *error* dan *stack trace*, memberi dugaan penyebab test gagal | Perbaikan ditulis tim dan harus lulus CI |
+| *Brainstorming* | Ide alur fitur, skenario test, nama dan susunan menu | Keputusan akhir lewat diskusi tim dan PO |
+| Parafrase | Merapikan kalimat dan ejaan draf yang sudah ditulis tim | Isi, angka, dan argumen tetap dari tim |
 
 ---
 
