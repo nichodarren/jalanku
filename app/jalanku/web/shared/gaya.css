@@ -1305,7 +1305,8 @@ select {
 }
 
 input[type="file"] {
-  max-width: 100%;
+  width: 100%; /* lebar bawaan ±370 px mendorong form keluar layar HP */
+  min-width: 0;
   font: inherit;
   font-size: var(--teks-kecil);
   color: var(--warna-teks-redup);
@@ -1893,6 +1894,7 @@ dialog.lembar.menutup::backdrop {
   justify-self: end;
   width: 32px;
   height: 32px;
+  min-height: 32px; /* tanpa ini, tinggi minimum tombol (44 px) membuatnya lonjong */
   background: var(--warna-isi);
   color: var(--warna-teks-redup);
 }
