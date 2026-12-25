@@ -18,6 +18,7 @@ Each release PR moves entries from **Unreleased** into a new version section; ca
 - Migrations can opt out of foreign-key enforcement with a `-- fk: off` first line, so a table can be rebuilt without cascading deletes; the runner checks `PRAGMA foreign_key_check` before committing.
 
 ### Changed
+- New JalanKu logo: a location pin marking a pothole on a road, replacing the letter-J road. App icons, PWA icons and a simplified favicon are updated.
 - `POST /api/laporan` now requires `keterangan` (20–2000 characters) and `pernyataan=true`, and accepts `detail_alamat` and `visibilitas`; `POST /api/lokasi` returns `alamat`. The privacy policy mentions Nominatim and private reports.
 - The progress tracker has six steps (Dikirim, Diperiksa, Diteruskan, Proses, Tindak lanjut, Selesai); after-repair photo checks (BR-08, US-31) now happen at the follow-up step; notifications cover follow-up, return and reopen.
 
