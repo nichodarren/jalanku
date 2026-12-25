@@ -2,7 +2,7 @@
 // Naikkan VERSI setiap kali daftar berkas inti berubah.
 // Strategi: jaringan dulu supaya kode terbaru selalu dipakai saat online; salinan terakhir setiap berkas
 // statis disimpan, jadi tampilan tetap terbuka saat sinyal hilang (data API tidak di-cache).
-const VERSI = "jalanku-v2.0.0";
+const VERSI = "jalanku-v2.0.1";
 const INTI = [
   "/",
   "/index.html",
